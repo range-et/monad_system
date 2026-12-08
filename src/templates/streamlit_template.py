@@ -27,9 +27,6 @@ Use:
     apply_monad_theme("dark")    # or "light"
 """
 
-from datetime import datetime
-
-
 # ─── config.toml ─────────────────────────────────────────────────────────────
 
 def create_streamlit_config(
@@ -59,10 +56,9 @@ def create_streamlit_config(
     is provided as a separate sibling block; users can swap by renaming or
     by maintaining ``config-light.toml`` alongside.
     """
-    today = datetime.now().strftime("%Y-%m-%d")
     return f"""\
 # Monad System — Streamlit theme
-# Generated from colors.json on {today}
+# Generated from colors.json — do not edit directly.
 #
 # Drop into your app at: .streamlit/config.toml
 # The default [theme] below is the Monad dark theme. To switch to light,
@@ -123,10 +119,9 @@ def create_streamlit_config_light(
     interactive_light,
 ):
     """Return a standalone Monad Light ``config.toml``."""
-    today = datetime.now().strftime("%Y-%m-%d")
     return f"""\
 # Monad System — Streamlit theme (Light)
-# Generated from colors.json on {today}
+# Generated from colors.json — do not edit directly.
 #
 # Drop into your app at: .streamlit/config.toml
 
@@ -200,7 +195,6 @@ def create_streamlit_helper(
     Monad token set and Atomos primitive styles via a single
     ``st.markdown`` call.
     """
-    today = datetime.now().strftime("%Y-%m-%d")
     return f'''\
 """
 monad_streamlit.py
@@ -208,7 +202,7 @@ monad_streamlit.py
 
 Apply the Monad System design language to a Streamlit app.
 
-Generated from colors.json on {today}.
+Generated from colors.json — do not edit directly.
 
 Usage
 -----
@@ -551,11 +545,10 @@ __all__ = ["apply_monad_theme", "get_tokens",
 # ─── README.md ───────────────────────────────────────────────────────────────
 
 def create_streamlit_readme():
-    today = datetime.now().strftime("%Y-%m-%d")
-    return f"""\
+    return """\
 # Monad System — Streamlit theme
 
-Generated from `colors.json` on {today}.
+Generated from `colors.json` — do not edit directly.
 
 Two artifacts ship in this directory:
 

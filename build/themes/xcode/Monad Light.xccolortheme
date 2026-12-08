@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Monad Light — Xcode Color Theme                                               -->
-<!-- Generated from Monad System colors.json                                  -->
-<!-- Generated 2026-12-08                                                      -->
+<!-- Generated from Monad System colors.json — do not edit directly.          -->
 <!--                                                                           -->
 <!-- Install: cp "Monad Light.xccolortheme"                                        -->
 <!--   ~/Library/Developer/Xcode/UserData/FontAndColorThemes/                 -->
@@ -34,7 +33,7 @@
 	<key>DVTSourceTextInvisiblesColor</key>
 	<string>0.7216 0.7059 0.6588 1</string>
 	<key>DVTSourceTextSelectionColor</key>
-	<string>0.7451 0.8000 0.8667 1</string>
+	<string>0.7451 0.8000 0.8706 1</string>
 	<key>DVTSourceTextSyntaxColors</key>
 	<dict>
 		<key>xcode.syntax.attribute</key>

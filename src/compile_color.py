@@ -67,7 +67,7 @@ from templates.sublime_template import (
 
 
 def load_json(json_path):
-    with open(json_path, "r") as file:
+    with open(json_path, "r", encoding="utf-8") as file:
         data = json.load(file)
     return data
 
@@ -94,9 +94,9 @@ def _blend(hex_fg, hex_bg, fg_opacity=0.3):
     bh = hex_bg.lstrip("#")
     fr, fg, fb = int(fh[0:2], 16), int(fh[2:4], 16), int(fh[4:6], 16)
     br, bg_, bb = int(bh[0:2], 16), int(bh[2:4], 16), int(bh[4:6], 16)
-    r = min(255, int(fr * fg_opacity + br * (1 - fg_opacity)))
-    g = min(255, int(fg * fg_opacity + bg_ * (1 - fg_opacity)))
-    b = min(255, int(fb * fg_opacity + bb * (1 - fg_opacity)))
+    r = min(255, max(0, round(fr * fg_opacity + br * (1 - fg_opacity))))
+    g = min(255, max(0, round(fg * fg_opacity + bg_ * (1 - fg_opacity))))
+    b = min(255, max(0, round(fb * fg_opacity + bb * (1 - fg_opacity))))
     return f"#{r:02X}{g:02X}{b:02X}"
 
 
@@ -104,9 +104,9 @@ def _shift_bg(hex_color, amount=30):
     """Add amount to each channel to derive a lighter dark-mode surface."""
     h = hex_color.lstrip("#")
     r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-    r = min(255, r + amount)
-    g = min(255, g + amount)
-    b = min(255, b + amount)
+    r = min(255, max(0, r + amount))
+    g = min(255, max(0, g + amount))
+    b = min(255, max(0, b + amount))
     return f"#{r:02X}{g:02X}{b:02X}"
 
 
@@ -876,14 +876,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    if not os.path.exists(args.output_path):
-        os.makedirs(args.output_path)
-    else:
-        print("Output directory already exists — clearing existing files")
-        for filename in os.listdir(args.output_path):
-            file_path = os.path.join(args.output_path, filename)
-            if os.path.isfile(file_path):
-                os.remove(file_path)
+    os.makedirs(args.output_path, exist_ok=True)
 
     try:
         json_data = load_json(args.json_path)
@@ -959,7 +952,7 @@ if __name__ == "__main__":
                 with open(path, "wb") as f:
                     f.write(content)
             else:
-                with open(path, "w") as f:
+                with open(path, "w", encoding="utf-8", newline="\n") as f:
                     f.write(content)
             print(f"Saved → {os.path.join(args.output_path, filename)}")
 

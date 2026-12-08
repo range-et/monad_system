@@ -14,9 +14,6 @@ Activate in your Ghostty config:
     theme = light:Monad Light,dark:Monad Dark
 """
 
-from datetime import datetime
-
-
 def create_ghostty_dark_theme(
     background="#0F1113",
     foreground="#EEF2F6",
@@ -47,8 +44,7 @@ def create_ghostty_dark_theme(
 
     return f"""\
 # Monad Dark
-# Generated from Monad System colors.json
-# Generated {datetime.now().strftime("%Y-%m-%d")}
+# Generated from Monad System colors.json — do not edit directly.
 #
 # Install:  cp "Monad Dark" ~/.config/ghostty/themes/
 # Activate: theme = Monad Dark
@@ -121,7 +117,7 @@ def create_ghostty_light_theme(
     return f"""\
 # Monad Light
 # Derived from the Monad System design language — colors.json
-# Generated {datetime.now().strftime("%Y-%m-%d")}
+# Generated — do not edit directly.
 #
 # Install:  cp "Monad Light" ~/.config/ghostty/themes/
 # Activate: theme = Monad Light

@@ -1,4 +1,4 @@
-.PHONY: venv bench-venv bench build serve open dev clean install install-vscode install-ghostty install-xcode install-unity install-zsh package-vscode publish-vscode
+.PHONY: venv bench-venv bench build test mutate lint-prose check serve open dev clean install install-vscode install-ghostty install-xcode install-unity install-zsh package-vscode publish-vscode
 
 # Use the project venv (Python 3.15) when it exists. Create it with `make venv`.
 PYTHON    := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
@@ -25,7 +25,21 @@ build:
 	$(PYTHON) src/gen_icon.py
 	$(PYTHON) $(SRC) --json_path $(JSON) --output_path $(OUT)/
 	$(PYTHON) src/gen_motion_gifs.py
-	@sips -z 128 128 assets/icon.png --out $(VSCODE_BUILD_DIR)/icon.png > /dev/null 2>&1 || true
+
+## test            — run unit, property, and target-language compiler tests
+test:
+	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
+
+## mutate          — run AST mutation testing across all compiler modules
+mutate:
+	$(PYTHON) -m tests.mutation_runner --min-score 90
+
+## lint-prose      — run ASD-STE100 structural prose checks on README.md
+lint-prose:
+	$(PYTHON) .agents/skills/asd-ste100/scripts/ste-lint.py README.md
+
+## check           — build, run all tests, run mutation suite, and lint prose
+check: build test mutate lint-prose
 
 ## venv            — create .venv on uv-managed Python 3.15 and install requirements.txt
 venv:

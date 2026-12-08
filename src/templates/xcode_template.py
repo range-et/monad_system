@@ -13,9 +13,6 @@ restart Xcode and select the theme via:
   Settings → Themes → Monad Dark / Monad Light
 """
 
-from datetime import datetime
-
-
 def _c(hex_color):
     """Convert #RRGGBB to Xcode's space-separated 'R G B A' float string (alpha=1)."""
     h = hex_color.lstrip("#")
@@ -27,7 +24,6 @@ def _c(hex_color):
 
 def _plist(colors, fonts, title="Monad Dark"):
     """Render the full .xccolortheme plist XML from resolved color/font dicts."""
-    date_str = datetime.now().strftime("%Y-%m-%d")
 
     def _kv(key, value):
         return f"\t<key>{key}</key>\n\t<string>{value}</string>"
@@ -87,8 +83,7 @@ def _plist(colors, fonts, title="Monad Dark"):
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- {title} — Xcode Color Theme                                               -->
-<!-- Generated from Monad System colors.json                                  -->
-<!-- Generated {date_str}                                                      -->
+<!-- Generated from Monad System colors.json — do not edit directly.          -->
 <!--                                                                           -->
 <!-- Install: cp "{title}.xccolortheme"                                        -->
 <!--   ~/Library/Developer/Xcode/UserData/FontAndColorThemes/                 -->

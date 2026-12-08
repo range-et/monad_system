@@ -1,6 +1,6 @@
 # Monad System — Streamlit theme
 
-Generated from `colors.json` on 2026-12-08.
+Generated from `colors.json` — do not edit directly.
 
 Two artifacts ship in this directory:
 

@@ -365,9 +365,13 @@ def _ui_theme(name, palette, variant="dark", texture_id="dot"):
             "border":         p["border"],
             "border_subtle":  p["border_subtle"],
             "interactive":    p["interactive"],
+            "info":           p["info"],
             "success":        p["success"],
             "warning":        p["warning"],
             "error":          p["error"],
+            "highlight":      p["highlight"],
+            "start":          p["start"],
+            "end":            p["end"],
         },
         "rules": [
             # ── Sidebar (textured layer behind the tinted base) ──────────

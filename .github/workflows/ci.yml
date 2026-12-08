@@ -1,0 +1,137 @@
+name: Compiler CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compiler-matrix:
+    name: Python ${{ matrix.python-version }} & Build Drift
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install compiler and runtime test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install Pillow matplotlib numpy seaborn
+
+      - name: Run unit, property, and language tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Verify deterministic build output and zero artifact drift
+        if: matrix.python-version == '3.13'
+        run: |
+          python src/gen_icon.py
+          python src/compile_color.py --json_path colors.json --output_path build/
+          python src/gen_motion_gifs.py
+          git diff --exit-code -- \
+            build/ColorPalette.css \
+            build/monad.css \
+            build/monad.js \
+            build/ColorPalette.cs \
+            build/ColorPaletteLight.cs \
+            build/TexturePatterns.cs \
+            build/MotionTokens.cs \
+            build/seaborn_palette.py \
+            build/cpp/ \
+            build/themes/vscode/*.json \
+            build/themes/vscode/README.md \
+            build/themes/vscode/LICENSE \
+            build/themes/ghostty/ \
+            build/themes/xcode/ \
+            build/themes/swiftui/ \
+            build/themes/streamlit/ \
+            build/themes/drawio/ \
+            build/themes/sublime/*.sublime-color-scheme \
+            build/themes/sublime/*.sublime-theme \
+            build/themes/sublime/README.md
+
+      - name: Lint prose with ASD-STE100 structural linter
+        if: matrix.python-version == '3.13'
+        run: python .agents/skills/asd-ste100/scripts/ste-lint.py README.md
+
+  native-compilers-linux:
+    name: Target Compilers (C++, C#, JS, Data Formats)
+    runs-on: ubuntu-latest
+    env:
+      MONAD_REQUIRE_TOOLCHAINS: linux
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up .NET 8 SDK (Roslyn C# compiler)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install Pillow
+        run: python -m pip install Pillow
+
+      - name: Verify C++ (g++ & clang++), C# (Roslyn), JS (Node), CSS, SVG, JSON, TOML, XML, Plist, and Ghostty
+        run: python -m unittest tests.test_target_languages -v
+
+  native-compilers-macos:
+    name: Apple Compilers (SwiftUI swiftc, Xcode plutil, Clang++)
+    runs-on: macos-latest
+    env:
+      MONAD_REQUIRE_TOOLCHAINS: macos
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: python -m pip install Pillow
+
+      - name: Compile and run SwiftUI, Xcode plist, and C++ artifacts
+        run: python -m unittest tests.test_target_languages -v
+
+  mutation-testing:
+    name: AST Compiler Mutation Testing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: python -m pip install Pillow
+
+      - name: Run AST mutation suite across all 15 compiler modules
+        run: |
+          python -m tests.mutation_runner --min-score 90 --summary-file mutation_report.md
+          cat mutation_report.md >> "$GITHUB_STEP_SUMMARY"

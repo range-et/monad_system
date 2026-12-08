@@ -36,17 +36,18 @@ def _load_theme_ink() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
         return (13, 13, 12), (242, 240, 232)
 
 
-def generate(out_path: str) -> None:
+def generate(out_path: str, size: int = SIZE) -> None:
     bg, ink = _load_theme_ink()
-    cx = cy = S // 2
-    outer_r = int(S * 0.35)
-    stroke  = int(S * 0.020)
-    dot_r   = int(S * 0.032)
+    s = size * SCALE
+    cx = cy = s // 2
+    outer_r = int(s * 0.35)
+    stroke  = int(s * 0.020)
+    dot_r   = int(s * 0.032)
 
     hi = []
-    for y in range(S):
+    for y in range(s):
         row = []
-        for x in range(S):
+        for x in range(s):
             dx, dy = x - cx, y - cy
             d = (dx * dx + dy * dy) ** 0.5
             if d <= dot_r or (outer_r - stroke / 2 <= d <= outer_r + stroke / 2):
@@ -56,9 +57,9 @@ def generate(out_path: str) -> None:
         hi.append(row)
 
     scanlines = []
-    for y in range(SIZE):
+    for y in range(size):
         row = []
-        for x in range(SIZE):
+        for x in range(size):
             rs = gs = bs = 0
             for dy in range(SCALE):
                 for dx in range(SCALE):
@@ -78,7 +79,7 @@ def generate(out_path: str) -> None:
 
     png = (
         b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", struct.pack(">IIBBBBB", SIZE, SIZE, 8, 2, 0, 0, 0))
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
         + chunk(b"IDAT", raw)
         + chunk(b"IEND", b"")
     )
@@ -89,6 +90,12 @@ def generate(out_path: str) -> None:
 
 
 if __name__ == "__main__":
-    path = os.path.join(os.path.dirname(__file__), "..", "assets", "icon.png")
-    generate(os.path.normpath(path))
-    print(f"Icon saved → {os.path.normpath(path)}")
+    root = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
+    targets = [
+        (os.path.join(root, "assets", "icon.png"), 512),
+        (os.path.join(root, "assets", "icon_128.png"), 128),
+        (os.path.join(root, "build", "themes", "vscode", "icon.png"), 128),
+    ]
+    for target_path, target_size in targets:
+        generate(target_path, size=target_size)
+        print(f"Icon saved ({target_size}x{target_size}) -> {target_path}")

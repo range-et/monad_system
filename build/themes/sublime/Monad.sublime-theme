@@ -11,9 +11,13 @@
     "border": "#383734",
     "border_subtle": "#242421",
     "interactive": "#3586E8",
+    "info": "#3586E8",
     "success": "#2FA35E",
     "warning": "#E0A419",
-    "error": "#E4002B"
+    "error": "#E4002B",
+    "highlight": "#E0A419",
+    "start": "#2FA35E",
+    "end": "#9B6BE0"
   },
   "rules": [
     {

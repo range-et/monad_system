@@ -21,8 +21,14 @@ make                    # or: make build
 # Build + serve + open browser
 make dev
 
-# Run tests
-.venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v
+# Run unit, property, and target-language compiler tests
+make test               # or: .venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v
+
+# Run AST mutation testing across all 15 compiler modules (>= 90% kill gate)
+make mutate             # or: .venv/bin/python -m tests.mutation_runner --min-score 90
+
+# Full verification gate (build + test + mutate + ASD-STE100 prose lint)
+make check
 
 # Run a single test
 .venv/bin/python -m unittest tests.test_compile_color_pipeline.CompileColorPipelineTests.test_name
