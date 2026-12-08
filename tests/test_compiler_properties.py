@@ -1159,11 +1159,13 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
                 self.assertEqual(img.getpixel((0, 0)), bg)
                 self.assertEqual(img.getpixel((24, 24)), ink)
                 self.assertEqual(img.getpixel((39, 24)), bg)
-                # Hand-derived 4x supersampled outer-ring subpixel averages:
-                # At x=40 (subpixels 160..163, dx=64..67, ring [65.5, 68.5]): 8/16 subpixels hit ink -> (127, 126, 122).
-                # At x=41 (subpixels 164..167, dx=68..71, ring [65.5, 68.5]): 4/16 subpixels hit ink -> (70, 69, 67).
-                self.assertEqual(img.getpixel((40, 24)), (127, 126, 122))
-                self.assertEqual(img.getpixel((41, 24)), (70, 69, 67))
+                # Hand-derived 4x supersampled outer-ring subpixel averages from bg and ink:
+                # At x=40 (subpixels 160..163, dx=64..67, ring [65.5, 68.5]): 8/16 subpixels hit ink, 8/16 hit bg.
+                # At x=41 (subpixels 164..167, dx=68..71, ring [65.5, 68.5]): 4/16 subpixels hit ink, 12/16 hit bg.
+                expected_x40 = tuple((8 * i + 8 * b) // 16 for i, b in zip(ink, bg, strict=True))
+                expected_x41 = tuple((4 * i + 12 * b) // 16 for i, b in zip(ink, bg, strict=True))
+                self.assertEqual(img.getpixel((40, 24)), expected_x40)
+                self.assertEqual(img.getpixel((41, 24)), expected_x41)
                 self.assertEqual(img.getpixel((42, 24)), bg)
 
     def test_gen_motion_gifs_branches_missing_motion_and_font_fallbacks(self):
