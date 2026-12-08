@@ -1,45 +1,51 @@
 def create_python_template(
     # Dark theme
-    bg_dark="#121212",
-    layer01_dark="#1e1e1e",
-    layer02_dark="#262626",
-    layer03_dark="#333333",
-    text_primary_dark="#E0E0E0",
-    text_secondary_dark="#B0B0B0",
-    text_disabled_dark="#757575",
+    bg_dark="#0D0D0C",
+    layer01_dark="#151514",
+    layer02_dark="#1E1E1C",
+    layer03_dark="#282825",
+    text_primary_dark="#F2F0E8",
+    text_secondary_dark="#A6A49D",
+    text_disabled_dark="#817F78",
+    border_dark="#383734",
+    border_subtle_dark="#242421",
     # Light theme
-    bg_light="#f4f4f4",
-    layer01_light="#ffffff",
-    layer02_light="#f4f4f4",
-    layer03_light="#e8e8e8",
-    text_primary_light="#161616",
-    text_secondary_light="#525252",
-    text_disabled_light="#8d8d8d",
-    border_light="#c6c6c6",
-    border_subtle_light="#e0e0e0",
-    # Shared semantic colors
-    interactive="#03A9F4",
-    support_info="#00BCD4",
-    support_info_alt="#03A9F4",
-    support_success="#8BC34A",
-    support_warning="#FFC107",
-    support_error="#F44336",
-    highlight="#FFEB3B",
-    disabled="#757575",
-    # Movement colors
-    move_start="#4CAF50",
-    move_hand="#03A9F4",
-    move_foot="#FFEB3B",
-    move_finish="#9C27B0",
+    bg_light="#F4F2EC",
+    layer01_light="#FAF9F5",
+    layer02_light="#EAE7DF",
+    layer03_light="#DDD9CE",
+    text_primary_light="#121210",
+    text_secondary_light="#5A5A56",
+    text_disabled_light="#706E68",
+    border_light="#B8B4A8",
+    border_subtle_light="#D8D4C9",
+    # Canonical agnostic signal colors
+    interactive="#3586E8",
+    support_info="#3586E8",
+    support_success="#2FA35E",
+    support_warning="#E0A419",
+    support_error="#E4002B",
+    start="#2FA35E",
+    end="#9B6BE0",
+    highlight="#E0A419",
+    disabled="#817F78",
+    # Light-mode contrast-verified inks
+    interactive_text_light="#0047AB",
+    info_text_light="#0047AB",
+    success_text_light="#1A6B37",
+    warning_text_light="#855600",
+    start_text_light="#1A6B37",
+    end_text_light="#5E2D9C",
+    error_text_light="#C40024",
 ):
     return f'''"""
-Design System Color Palette
+Monad System Color Palette
 Generated from colors.json — do not edit directly.
 
 Usage:
     from seaborn_palette import (
         PALETTE_DARK, PALETTE_LIGHT,
-        CATEGORICAL, STATUS_COLORS, MOVEMENT_COLORS,
+        CATEGORICAL, SIGNAL_COLORS, STATUS_COLORS,
         make_sequential_cmap,
     )
     import seaborn as sns
@@ -62,58 +68,69 @@ PALETTE_DARK = {{
     "text_primary":   "{text_primary_dark}",
     "text_secondary": "{text_secondary_dark}",
     "text_disabled":  "{text_disabled_dark}",
+    "border":         "{border_dark}",
+    "border_subtle":  "{border_subtle_dark}",
     "interactive":    "{interactive}",
     "info":           "{support_info}",
-    "success":        "{support_success}",
     "warning":        "{support_warning}",
-    "error":          "{support_error}",
     "highlight":      "{highlight}",
+    "start":          "{start}",
+    "success":        "{support_success}",
+    "end":            "{end}",
+    "error":          "{support_error}",
     "disabled":       "{disabled}",
 }}
 
 PALETTE_LIGHT = {{
-    "bg":             "{bg_light}",
-    "layer_01":       "{layer01_light}",
-    "layer_02":       "{layer02_light}",
-    "layer_03":       "{layer03_light}",
-    "text_primary":   "{text_primary_light}",
-    "text_secondary": "{text_secondary_light}",
-    "text_disabled":  "{text_disabled_light}",
-    "interactive":    "{interactive}",
-    "info":           "{support_info}",
-    "success":        "{support_success}",
-    "warning":        "{support_warning}",
-    "error":          "{support_error}",
-    "highlight":      "{highlight}",
-    "disabled":       "{disabled}",
+    "bg":               "{bg_light}",
+    "layer_01":         "{layer01_light}",
+    "layer_02":         "{layer02_light}",
+    "layer_03":         "{layer03_light}",
+    "text_primary":     "{text_primary_light}",
+    "text_secondary":   "{text_secondary_light}",
+    "text_disabled":    "{text_disabled_light}",
+    "border":           "{border_light}",
+    "border_subtle":    "{border_subtle_light}",
+    "interactive":      "{interactive}",
+    "interactive_text": "{interactive_text_light}",
+    "info":             "{support_info}",
+    "info_text":        "{info_text_light}",
+    "warning":          "{support_warning}",
+    "warning_text":     "{warning_text_light}",
+    "highlight":        "{highlight}",
+    "start":            "{start}",
+    "start_text":       "{start_text_light}",
+    "success":          "{support_success}",
+    "success_text":     "{success_text_light}",
+    "end":              "{end}",
+    "end_text":         "{end_text_light}",
+    "error":            "{support_error}",
+    "error_text":       "{error_text_light}",
+    "disabled":         "{disabled}",
+}}
+
+SIGNAL_COLORS = {{
+    "info":    "{support_info}",
+    "warning": "{support_warning}",
+    "start":   "{start}",
+    "end":     "{end}",
+    "error":   "{support_error}",
 }}
 
 STATUS_COLORS = {{
-    "info":     "{support_info}",
-    "info_alt": "{support_info_alt}",
-    "success":  "{support_success}",
-    "warning":  "{support_warning}",
-    "error":    "{support_error}",
+    "info":    "{support_info}",
+    "success": "{support_success}",
+    "warning": "{support_warning}",
+    "error":   "{support_error}",
 }}
 
-MOVEMENT_COLORS = {{
-    "start":  "{move_start}",
-    "hand":   "{move_hand}",
-    "foot":   "{move_foot}",
-    "finish": "{move_finish}",
-}}
-
-# Ordered categorical palette — use with sns.set_palette() or as bar/line colors.
-# Order: interactive → info → success → warning → error → highlight → finish
+# Ordered five-hue canonical palette for bar and line series.
 CATEGORICAL = [
-    "{interactive}",
     "{support_info}",
-    "{support_success}",
+    "{start}",
     "{support_warning}",
+    "{end}",
     "{support_error}",
-    "{highlight}",
-    "{move_finish}",
-    "{move_start}",
 ]
 
 
@@ -123,36 +140,26 @@ CATEGORICAL = [
 
 def make_sequential_cmap(dark: bool = True, name: str = "ds_sequential") -> LinearSegmentedColormap:
     """
-    Create a perceptually sequential colormap from the design system palette.
-
-    dark=True:  dark background → cyan/blue accent (suitable for dark figures)
-    dark=False: light background → teal/cyan accent (suitable for light figures)
-
-    Example:
-        cmap = make_sequential_cmap(dark=True)
-        plt.imshow(data, cmap=cmap)
+    Create a sequential colormap from the design system palette.
     """
     if dark:
-        colors = ["{bg_dark}", "{layer02_dark}", "{support_info}", "{interactive}"]
+        colors = ["{bg_dark}", "{layer02_dark}", "{support_info}"]
     else:
-        colors = ["{bg_light}", "{layer03_light}", "{support_info}", "{interactive}"]
+        colors = ["{bg_light}", "{layer03_light}", "{interactive_text_light}"]
     return LinearSegmentedColormap.from_list(name, colors)
 
 
 def make_diverging_cmap(name: str = "ds_diverging") -> LinearSegmentedColormap:
     """
-    Create a diverging colormap: error (red) → neutral → success (green).
-
-    Useful for correlation matrices, diff views, and gain/loss charts.
+    Create a diverging colormap: error (NASA Red) -> neutral -> start (green).
     """
-    colors = ["{support_error}", "{disabled}", "{support_success}"]
+    colors = ["{support_error}", "{disabled}", "{start}"]
     return LinearSegmentedColormap.from_list(name, colors)
 
 
 def make_status_cmap(name: str = "ds_status") -> ListedColormap:
     """
-    Discrete 4-step colormap: info → success → warning → error.
-    Useful for categorical heatmaps with severity levels.
+    Discrete 4-step colormap: info -> success -> warning -> error.
     """
     colors = [
         STATUS_COLORS["info"],
@@ -169,13 +176,7 @@ def make_status_cmap(name: str = "ds_status") -> ListedColormap:
 
 def apply_dark_theme(fig=None, ax=None):
     """
-    Apply dark-theme styling to a matplotlib figure/axes pair.
-    Call after creating your figure.
-
-    Example:
-        fig, ax = plt.subplots()
-        apply_dark_theme(fig, ax)
-        ax.plot(x, y)
+    Apply dark-theme styling to a matplotlib figure and axes pair.
     """
     bg = PALETTE_DARK["bg"]
     layer = PALETTE_DARK["layer_01"]
@@ -185,15 +186,16 @@ def apply_dark_theme(fig=None, ax=None):
     plt.rcParams.update({{
         "figure.facecolor": bg,
         "axes.facecolor":   layer,
-        "axes.edgecolor":   PALETTE_DARK.get("border", "#3d3d3d"),
+        "axes.edgecolor":   PALETTE_DARK["border"],
         "axes.labelcolor":  text,
         "xtick.color":      subtext,
         "ytick.color":      subtext,
         "text.color":       text,
-        "grid.color":       "#2a2a2a",
-        "grid.linestyle":   "--",
+        "grid.color":       PALETTE_DARK["border_subtle"],
+        "grid.linestyle":   "-",
         "grid.linewidth":   0.5,
-        "font.family":      "Inter",
+        "font.family":      "sans-serif",
+        "font.sans-serif":  ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
     }})
 
     if fig is not None:
@@ -204,7 +206,7 @@ def apply_dark_theme(fig=None, ax=None):
 
 def apply_light_theme(fig=None, ax=None):
     """
-    Apply light-theme styling to a matplotlib figure/axes pair.
+    Apply warm-paper light-theme styling to a matplotlib figure and axes pair.
     """
     bg = PALETTE_LIGHT["bg"]
     layer = PALETTE_LIGHT["layer_01"]
@@ -214,15 +216,16 @@ def apply_light_theme(fig=None, ax=None):
     plt.rcParams.update({{
         "figure.facecolor": bg,
         "axes.facecolor":   layer,
-        "axes.edgecolor":   "{border_light}",
+        "axes.edgecolor":   PALETTE_LIGHT["border"],
         "axes.labelcolor":  text,
         "xtick.color":      subtext,
         "ytick.color":      subtext,
         "text.color":       text,
-        "grid.color":       "{border_subtle_light}",
-        "grid.linestyle":   "--",
+        "grid.color":       PALETTE_LIGHT["border_subtle"],
+        "grid.linestyle":   "-",
         "grid.linewidth":   0.5,
-        "font.family":      "Inter",
+        "font.family":      "sans-serif",
+        "font.sans-serif":  ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
     }})
 
     if fig is not None:

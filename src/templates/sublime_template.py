@@ -68,7 +68,7 @@ def _color_scheme(name, variant, p):
         border, border_subtle,
         interactive, interactive_hover, interactive_active,
         info, success, warning, error, highlight,
-        move_start, move_hand, move_foot, move_finish.
+        start, end.
 
     Sublime supports CSS-like color() adjusters — used for translucent washes
     so we don't have to pre-compute alpha hex.
@@ -98,10 +98,8 @@ def _color_scheme(name, variant, p):
             "warning":   p["warning"],
             "error":     p["error"],
             "highlight": p["highlight"],
-            "move_start":  p["move_start"],
-            "move_hand":   p["move_hand"],
-            "move_foot":   p["move_foot"],
-            "move_finish": p["move_finish"],
+            "start":     p["start"],
+            "end":       p["end"],
         },
         # Editor canvas + gutter + diagnostics
         "globals": {
@@ -236,7 +234,7 @@ def _color_scheme(name, variant, p):
             {"name": "Decorator / annotation",
              "scope": "meta.annotation, punctuation.definition.annotation, "
                       "entity.name.function.decorator",
-             "foreground": "var(move_finish)"},
+             "foreground": "var(end)"},
 
             {"name": "Module / namespace",
              "scope": "entity.name.namespace, entity.name.module, "
@@ -275,7 +273,7 @@ def _color_scheme(name, variant, p):
              "foreground": "var(highlight)"},
             {"name": "CSS at-rule",
              "scope": "keyword.control.at-rule",
-             "foreground": "var(move_finish)"},
+             "foreground": "var(end)"},
 
             # Markdown
             {"name": "Markdown heading",
@@ -749,7 +747,7 @@ def build_sublime_palette(
     border, border_subtle,
     interactive, interactive_hover, interactive_active,
     info, success, warning, error, highlight,
-    move_start, move_hand, move_foot, move_finish,
+    start, end,
 ):
     """Assemble the flat palette dict consumed by _color_scheme / _ui_theme."""
     return {
@@ -770,10 +768,8 @@ def build_sublime_palette(
         "warning":   warning,
         "error":     error,
         "highlight": highlight,
-        "move_start":  move_start,
-        "move_hand":   move_hand,
-        "move_foot":   move_foot,
-        "move_finish": move_finish,
+        "start":     start,
+        "end":       end,
     }
 
 

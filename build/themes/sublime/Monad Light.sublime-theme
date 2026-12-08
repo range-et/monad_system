@@ -1,19 +1,19 @@
 {
   "extends": "Adaptive.sublime-theme",
   "variables": {
-    "bg": "#F2F4F7",
-    "layer01": "#ffffff",
-    "layer02": "#EDF1F5",
-    "layer03": "#E3E8EE",
-    "text_primary": "#141A22",
-    "text_secondary": "#4F5A69",
-    "text_disabled": "#7E8998",
-    "border": "#BCC6D2",
-    "border_subtle": "#D8DFE7",
-    "interactive": "#1973AA",
-    "success": "#47702C",
-    "warning": "#C19025",
-    "error": "#9F001E"
+    "bg": "#F4F2EC",
+    "layer01": "#FAF9F5",
+    "layer02": "#EAE7DF",
+    "layer03": "#DDD9CE",
+    "text_primary": "#121210",
+    "text_secondary": "#5A5A56",
+    "text_disabled": "#706E68",
+    "border": "#B8B4A8",
+    "border_subtle": "#D8D4C9",
+    "interactive": "#0047AB",
+    "success": "#1A6B37",
+    "warning": "#855600",
+    "error": "#C40024"
   },
   "rules": [
     {

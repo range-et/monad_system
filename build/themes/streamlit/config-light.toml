@@ -1,24 +1,24 @@
 # Monad System — Streamlit theme (Light)
-# Generated from colors.json on 2026-06-03
+# Generated from colors.json on 2026-12-08
 #
 # Drop into your app at: .streamlit/config.toml
 
 [theme]
 base                     = "light"
-primaryColor             = "#1973AA"
-backgroundColor          = "#F2F4F7"
-secondaryBackgroundColor = "#EDF1F5"
-textColor                = "#141A22"
-linkColor                = "#1973AA"
-borderColor              = "#BCC6D2"
-codeBackgroundColor      = "#ffffff"
+primaryColor             = "#0047AB"
+backgroundColor          = "#F4F2EC"
+secondaryBackgroundColor = "#EAE7DF"
+textColor                = "#121210"
+linkColor                = "#0047AB"
+borderColor              = "#B8B4A8"
+codeBackgroundColor      = "#FAF9F5"
 font                     = "sans serif"
 codeFont                 = "monospace"
 baseRadius               = "none"
 showWidgetBorder         = true
 
 [theme.sidebar]
-backgroundColor          = "#ffffff"
-secondaryBackgroundColor = "#EDF1F5"
-textColor                = "#141A22"
-borderColor              = "#BCC6D2"
+backgroundColor          = "#FAF9F5"
+secondaryBackgroundColor = "#EAE7DF"
+textColor                = "#121210"
+borderColor              = "#B8B4A8"

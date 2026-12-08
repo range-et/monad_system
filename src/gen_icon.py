@@ -2,27 +2,47 @@
 Generate assets/icon.png — the Monad System icon.
 
 Leibniz monad: a circle with a center point.
+Rendered in warm white ink on carbon ground from colors.json.
 Pure Python, no dependencies. Supersampled 4x for anti-aliasing.
 """
 
+import json
+import os
 import struct
 import zlib
-import os
 
 SIZE  = 512
 SCALE = 4
 S     = SIZE * SCALE
 
-BG   = (18, 18, 18)    # #121212
-BLUE = (3, 169, 244)   # #03A9F4
+
+def _hex_rgb(hex_str: str, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
+    h = (hex_str or "").strip().lstrip("#")
+    if len(h) == 6:
+        return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return fallback
+
+
+def _load_theme_ink() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    json_path = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "colors.json"))
+    try:
+        with open(json_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        ui = data["Default_Colors"]["General_UI_Colors"]
+        bg = _hex_rgb(ui["Background"]["hex"], (13, 13, 12))
+        ink = _hex_rgb(ui["Primary_Text"]["hex"], (242, 240, 232))
+        return bg, ink
+    except Exception:
+        return (13, 13, 12), (242, 240, 232)
+
 
 def generate(out_path: str) -> None:
+    bg, ink = _load_theme_ink()
     cx = cy = S // 2
     outer_r = int(S * 0.35)
-    stroke  = int(S * 0.018)
-    dot_r   = int(S * 0.030)
+    stroke  = int(S * 0.020)
+    dot_r   = int(S * 0.032)
 
-    # render at SCALE×
     hi = []
     for y in range(S):
         row = []
@@ -30,12 +50,11 @@ def generate(out_path: str) -> None:
             dx, dy = x - cx, y - cy
             d = (dx * dx + dy * dy) ** 0.5
             if d <= dot_r or (outer_r - stroke / 2 <= d <= outer_r + stroke / 2):
-                row.append(BLUE)
+                row.append(ink)
             else:
-                row.append(BG)
+                row.append(bg)
         hi.append(row)
 
-    # downsample → SIZE × SIZE
     scanlines = []
     for y in range(SIZE):
         row = []
@@ -44,7 +63,9 @@ def generate(out_path: str) -> None:
             for dy in range(SCALE):
                 for dx in range(SCALE):
                     r, g, b = hi[y * SCALE + dy][x * SCALE + dx]
-                    rs += r; gs += g; bs += b
+                    rs += r
+                    gs += g
+                    bs += b
             n = SCALE * SCALE
             row.extend([rs // n, gs // n, bs // n])
         scanlines.append(bytes([0]) + bytes(row))

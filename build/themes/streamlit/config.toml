@@ -1,5 +1,5 @@
 # Monad System — Streamlit theme
-# Generated from colors.json on 2026-06-03
+# Generated from colors.json on 2026-12-08
 #
 # Drop into your app at: .streamlit/config.toml
 # The default [theme] below is the Monad dark theme. To switch to light,
@@ -11,23 +11,23 @@
 
 [theme]
 base                     = "dark"
-primaryColor             = "#1E88C8"
-backgroundColor          = "#0F1113"
-secondaryBackgroundColor = "#1F242B"
-textColor                = "#EEF2F6"
-linkColor                = "#1973AA"
-borderColor              = "#3A434F"
-codeBackgroundColor      = "#171A1E"
+primaryColor             = "#3586E8"
+backgroundColor          = "#0D0D0C"
+secondaryBackgroundColor = "#1E1E1C"
+textColor                = "#F2F0E8"
+linkColor                = "#2D71C5"
+borderColor              = "#383734"
+codeBackgroundColor      = "#151514"
 font                     = "sans serif"
 codeFont                 = "monospace"
 baseRadius               = "none"
 showWidgetBorder         = true
 
 [theme.sidebar]
-backgroundColor          = "#171A1E"
-secondaryBackgroundColor = "#1F242B"
-textColor                = "#EEF2F6"
-borderColor              = "#3A434F"
+backgroundColor          = "#151514"
+secondaryBackgroundColor = "#1E1E1C"
+textColor                = "#F2F0E8"
+borderColor              = "#383734"
 
 # ── Reference: Monad Light theme ─────────────────────────────────────────────
 # These values mirror Light_Mode in colors.json. To activate, paste them into
@@ -36,13 +36,13 @@ borderColor              = "#3A434F"
 #
 # [theme]
 # base                     = "light"
-# primaryColor             = "#1973AA"
-# backgroundColor          = "#F2F4F7"
-# secondaryBackgroundColor = "#EDF1F5"
-# textColor                = "#141A22"
-# linkColor                = "#1973AA"
-# borderColor              = "#BCC6D2"
-# codeBackgroundColor      = "#ffffff"
+# primaryColor             = "#0047AB"
+# backgroundColor          = "#F4F2EC"
+# secondaryBackgroundColor = "#EAE7DF"
+# textColor                = "#121210"
+# linkColor                = "#0047AB"
+# borderColor              = "#B8B4A8"
+# codeBackgroundColor      = "#FAF9F5"
 # font                     = "sans serif"
 # codeFont                 = "monospace"
 # baseRadius               = "none"

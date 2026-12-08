@@ -70,7 +70,7 @@ colors.json → src/compile_color.py → src/templates/*_template.py → build/
 - All transitions use `var(--threshold-fast)` (80ms linear)
 - Type follows the NASA Graphics Standards Manual: Helvetica (`--font-sans`), flush left, sentence case. Headings and labels use Helvetica Medium (500). Do not use uppercase letter-spaced labels or overlines.
 - Mono font (`--font-mono`) only for data: numeric values, IDs, tokens, code, timestamps
-- Movement hold colors (`atomos-hold--*`) are domain-specific — never repurpose for UI status
+- Chromatic signals stay domain-agnostic (`--strata-info`, `--strata-warning`/`--strata-highlight`, `--strata-start`, `--strata-end`, `--strata-error`). Domain applications (such as climbing waypoints) borrow these canonical signals directly instead of adding domain-specific color categories.
 - `ds-*` classes are retired — do not use
 - **Status colors follow NASA-discipline restraint.** `--strata-error` is **NASA Red (`#E4002B`, PMS 179)** — saturated and uncompromising, reserved for stop-now signaling. It pairs with `--strata-on-error` (near-white) for high-impact white-on-red warning chrome. Other on-* tokens (on-info, on-success, on-warning) stay near-black because their bases pair better with dark foregrounds. The warning IS the red field — don't dress it up with trims or icons; let the colour and the type do the work.
 

@@ -78,22 +78,25 @@ def create_cpp_palette_header(
     text_disabled_light,
     border_light,
     border_subtle_light,
-    # Shared semantic / brand tokens
+    # Canonical agnostic signal tokens
     interactive,
     support_info,
     support_success,
     support_warning,
     support_error,
+    start,
+    end,
     highlight,
     disabled,
-    move_start,
-    move_hand,
-    move_foot,
-    move_finish,
 ):
     """Return the contents of ``MonadPalette.h``."""
 
     shared = [
+        ("INFORMATION",     support_info),
+        ("WARNING",         support_warning),
+        ("START",           start),
+        ("END",             end),
+        ("ALERT",           support_error),
         ("INTERACTIVE",     interactive),
         ("SUPPORT_INFO",    support_info),
         ("SUPPORT_SUCCESS", support_success),
@@ -101,10 +104,6 @@ def create_cpp_palette_header(
         ("SUPPORT_ERROR",   support_error),
         ("HIGHLIGHT",       highlight),
         ("DISABLED",        disabled),
-        ("MOVE_START",      move_start),
-        ("MOVE_HAND",       move_hand),
-        ("MOVE_FOOT",       move_foot),
-        ("MOVE_FINISH",     move_finish),
     ]
     dark = [
         ("BACKGROUND",     bg_dark),
@@ -397,6 +396,11 @@ def create_cpp_keywords():
         "TEXT_DISABLED\tLITERAL1\n"
         "BORDER\tLITERAL1\n"
         "BORDER_SUBTLE\tLITERAL1\n"
+        "INFORMATION\tLITERAL1\n"
+        "WARNING\tLITERAL1\n"
+        "START\tLITERAL1\n"
+        "END\tLITERAL1\n"
+        "ALERT\tLITERAL1\n"
         "INTERACTIVE\tLITERAL1\n"
         "SUPPORT_INFO\tLITERAL1\n"
         "SUPPORT_SUCCESS\tLITERAL1\n"
@@ -404,10 +408,6 @@ def create_cpp_keywords():
         "SUPPORT_ERROR\tLITERAL1\n"
         "HIGHLIGHT\tLITERAL1\n"
         "DISABLED\tLITERAL1\n"
-        "MOVE_START\tLITERAL1\n"
-        "MOVE_HAND\tLITERAL1\n"
-        "MOVE_FOOT\tLITERAL1\n"
-        "MOVE_FINISH\tLITERAL1\n"
         "DURATION_FAST_MS\tLITERAL1\n"
         "DURATION_BASE_MS\tLITERAL1\n"
         "DURATION_SLOW_MS\tLITERAL1\n"

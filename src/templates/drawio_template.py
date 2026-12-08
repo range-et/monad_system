@@ -92,10 +92,9 @@ def _build_palette(
     highlight,
     disabled,
     on_strong,
-    move_start,
-    move_hand,
-    move_foot,
-    move_finish,
+    on_error="#FAF9F5",
+    start="#2FA35E",
+    end="#9B6BE0",
 ):
     """Return an ordered dict of Monad token → drawio style string."""
     return {
@@ -105,14 +104,16 @@ def _build_palette(
         "monad.layer-02":    _node(layer02, border_subtle, text_primary),
         "monad.layer-03":    _node(layer03, border_subtle, text_primary),
 
-        # Signal-bearing nodes
+        # Canonical signal nodes
         "monad.interactive": _node(interactive, interactive, on_strong),
         "monad.info":        _node(support_info, support_info, on_strong),
-        "monad.success":     _node(support_success, support_success, on_strong),
         "monad.warning":     _node(support_warning, support_warning, on_strong),
-        "monad.error":       _node(support_error, support_error, on_strong),
-        "monad.highlight":   _node(highlight, highlight, text_primary),
-        "monad.disabled":    _node(disabled, border_subtle, text_disabled),
+        "monad.highlight":   _node(highlight, highlight, on_strong),
+        "monad.start":       _node(start, start, on_strong),
+        "monad.success":     _node(support_success, support_success, on_strong),
+        "monad.end":         _node(end, end, on_strong),
+        "monad.error":       _node(support_error, support_error, on_error),
+        "monad.disabled":    _node(layer02, border_subtle, text_disabled),
 
         # Text-only labels
         "monad.text-primary":   _text(text_primary),
@@ -124,12 +125,6 @@ def _build_palette(
         "monad.edge-subtle":      _edge(border_subtle),
         "monad.edge-interactive": _edge(interactive),
         "monad.edge-dashed":      _edge(border, extra="dashed=1"),
-
-        # Movement (domain-specific — never repurpose for UI status)
-        "monad.move-start":  _node(move_start, move_start, on_strong),
-        "monad.move-hand":   _node(move_hand, move_hand, on_strong),
-        "monad.move-foot":   _node(move_foot, move_foot, text_primary),
-        "monad.move-finish": _node(move_finish, move_finish, on_strong),
     }
 
 
@@ -144,7 +139,7 @@ def create_drawio_styles_json(
     border_light, border_subtle_light,
     interactive, support_info, support_success, support_warning, support_error,
     highlight, disabled,
-    move_start, move_hand, move_foot, move_finish,
+    start, end,
 ):
     """Return a JSON string mapping {dark,light} → token → style string."""
     dark = _build_palette(
@@ -159,8 +154,7 @@ def create_drawio_styles_json(
         support_warning=support_warning, support_error=support_error,
         highlight=highlight, disabled=disabled,
         on_strong=bg_dark,
-        move_start=move_start, move_hand=move_hand,
-        move_foot=move_foot, move_finish=move_finish,
+        start=start, end=end,
     )
     light = _build_palette(
         background=bg_light,
@@ -174,8 +168,7 @@ def create_drawio_styles_json(
         support_warning=support_warning, support_error=support_error,
         highlight=highlight, disabled=disabled,
         on_strong=bg_dark,
-        move_start=move_start, move_hand=move_hand,
-        move_foot=move_foot, move_finish=move_finish,
+        start=start, end=end,
     )
     return json.dumps({"dark": dark, "light": light}, indent=2) + "\n"
 
@@ -197,7 +190,7 @@ def create_drawio_stylesheet(
     border_dark, border_subtle_dark,
     interactive, support_info, support_success, support_warning, support_error,
     highlight, disabled,
-    move_start, move_hand, move_foot, move_finish,
+    start, end,
 ):
     """Return an `<mxStylesheet>` XML snippet for the dark Monad palette.
 
@@ -216,8 +209,7 @@ def create_drawio_stylesheet(
         support_warning=support_warning, support_error=support_error,
         highlight=highlight, disabled=disabled,
         on_strong=bg_dark,
-        move_start=move_start, move_hand=move_hand,
-        move_foot=move_foot, move_finish=move_finish,
+        start=start, end=end,
     )
 
     style_blocks = []
@@ -242,7 +234,7 @@ def create_drawio_example_diagram(
     border_dark, border_subtle_dark,
     interactive, support_info, support_success, support_warning, support_error,
     highlight, disabled,
-    move_start, move_hand, move_foot, move_finish,
+    start, end,
 ):
     """Return a self-contained `<mxGraphModel>` document showcasing every
     Monad-styled style. Conforms to drawio-amp plugin validation:
@@ -264,8 +256,7 @@ def create_drawio_example_diagram(
         support_warning=support_warning, support_error=support_error,
         highlight=highlight, disabled=disabled,
         on_strong=bg_dark,
-        move_start=move_start, move_hand=move_hand,
-        move_foot=move_foot, move_finish=move_finish,
+        start=start, end=end,
     )
 
     # Lay nodes out in a 4-column grid so the example renders cleanly when
@@ -358,18 +349,15 @@ cell_style = styles["monad.layer-02"]
 Surface containers:
   monad.surface, monad.layer-01, monad.layer-02, monad.layer-03
 
-Signal-bearing nodes:
-  monad.interactive, monad.info, monad.success, monad.warning, monad.error,
-  monad.highlight, monad.disabled
+Canonical signal nodes:
+  monad.interactive, monad.info, monad.warning, monad.highlight, monad.start,
+  monad.success, monad.end, monad.error, monad.disabled
 
 Text-only labels:
   monad.text-primary, monad.text-secondary, monad.text-disabled
 
 Edges:
   monad.edge, monad.edge-subtle, monad.edge-interactive, monad.edge-dashed
-
-Movement (domain-specific — never repurpose for UI status):
-  monad.move-start, monad.move-hand, monad.move-foot, monad.move-finish
 
 ## Design rules enforced
 

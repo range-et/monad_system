@@ -245,7 +245,7 @@ def _workbench_dark(p):
         "gitDecoration.addedResourceForeground":      succ,
         "gitDecoration.modifiedResourceForeground":   ia,
         "gitDecoration.deletedResourceForeground":    err,
-        "gitDecoration.untrackedResourceForeground":  p["move_start"],
+        "gitDecoration.untrackedResourceForeground":  p["start"],
         "gitDecoration.ignoredResourceForeground":    txt_d,
         "gitDecoration.conflictingResourceForeground": warn,
         "gitDecoration.submoduleResourceForeground":  info,
@@ -335,7 +335,7 @@ def _workbench_dark(p):
         "charts.blue":                                ia,
         "charts.yellow":                              warn,
         "charts.green":                               succ,
-        "charts.purple":                              p["move_finish"],
+        "charts.purple":                              p["end"],
         "charts.foreground":                          txt_p,
         "charts.lines":                               brd,
     }
@@ -543,7 +543,7 @@ def _workbench_light(p):
         "charts.blue":                                ia,
         "charts.yellow":                              warn,
         "charts.green":                               p["success_dark"],
-        "charts.purple":                              p["move_finish_dark"],
+        "charts.purple":                              p["end_dark"],
         "charts.foreground":                          txt_p,
         "charts.lines":                               brd,
     }
@@ -560,13 +560,13 @@ def _token_colors_dark(p):
     warn  = p["warning"]
     err   = p["error"]
     hi    = p["highlight"]
-    fin   = p["move_finish"]
+    fin   = p["end"]
 
     # Derived shades used for syntax
     info_light  = p.get("info_light",  "#4DD0E1")
     ia_light    = p.get("ia_light",    "#29B6F6")
     succ_vivid  = p.get("succ_vivid",  "#4CAF50")
-    fin_light   = p.get("fin_light",   "#CE93D8")
+    fin_light   = p.get("end_light",   "#CE93D8")
 
     return [
         {"name": "Text base",
@@ -781,7 +781,7 @@ def _token_colors_light(p):
     warn  = p["warning"]
     err   = p["error_dark"]
     hi    = p["highlight_dark"]
-    fin   = p["move_finish_dark"]
+    fin   = p["end_dark"]
 
     return [
         {"name": "Text base",
@@ -888,7 +888,7 @@ def _semantic_dark(p):
     hi        = p["highlight"]
     ia_light  = p.get("ia_light",   "#29B6F6")
     info_lt   = p.get("info_light", "#4DD0E1")
-    fin_light = p.get("fin_light",  "#CE93D8")
+    fin_light = p.get("end_light",  "#CE93D8")
     txt_s     = p["text_secondary"]
     txt_d     = p["text_disabled"]
 
@@ -930,7 +930,7 @@ def _semantic_light(p):
     succ = p["success_dark"]
     warn = p["warning"]
     err  = p["error_dark"]
-    fin  = p["move_finish_dark"]
+    fin  = p["end_dark"]
 
     return {
         "class":              p["ia_dark"],
@@ -956,35 +956,33 @@ def _semantic_light(p):
 # ─── Public API ──────────────────────────────────────────────────────────────
 
 def build_dark_palette(
-    bg="#0F1113",
-    text_primary="#EEF2F6",
-    text_secondary="#B6BFCC",
-    text_disabled="#7D8794",
-    border="#3A434F",
-    border_subtle="#2B323A",
-    interactive="#1E88C8",
-    interactive_hover="#1A74AA",
-    interactive_active="#176696",
-    info="#2B9ED1",
-    success="#6EAD45",
-    warning="#D7A12A",
-    error="#D64C45",
-    highlight="#FFEB3B",
-    move_start="#4CAF50",
-    move_hand="#03A9F4",
-    move_foot="#FFEB3B",
-    move_finish="#9C27B0",
+    bg="#0D0D0C",
+    text_primary="#F2F0E8",
+    text_secondary="#A6A49D",
+    text_disabled="#817F78",
+    border="#383734",
+    border_subtle="#242421",
+    interactive="#3586E8",
+    interactive_hover="#2D71C5",
+    interactive_active="#2764AE",
+    info="#3586E8",
+    success="#2FA35E",
+    warning="#E0A419",
+    error="#E4002B",
+    highlight="#E0A419",
+    start="#2FA35E",
+    end="#9B6BE0",
     # Derived dark surface layers (computed by caller if absent)
-    layer01="#171A1E",
-    layer02="#1F242B",
-    layer03="#2A313A",
-    activity_bar_bg="#0A0C0E",
+    layer01="#151514",
+    layer02="#1E1E1C",
+    layer03="#282825",
+    activity_bar_bg="#080807",
 ):
     """Assemble the full dark palette dict including derived/computed values."""
     ia_light = _mix(interactive, "#FFFFFF", 0.20)
     info_light = _mix(info, "#FFFFFF", 0.25)
     succ_vivid = _mix(success, "#FFFFFF", 0.15)
-    fin_light = _mix(move_finish, "#FFFFFF", 0.35)
+    end_light = _mix(end, "#FFFFFF", 0.35)
 
     return {
         "bg":              bg,
@@ -1005,66 +1003,62 @@ def build_dark_palette(
         "warning":         warning,
         "error":           error,
         "highlight":       highlight,
-        "move_start":      move_start,
-        "move_hand":       move_hand,
-        "move_foot":       move_foot,
-        "move_finish":     move_finish,
+        "start":           start,
+        "end":             end,
         # Derived syntax shades (lighter for dark bg context)
         "ia_light":        ia_light,
         "info_light":      info_light,
         "succ_vivid":      succ_vivid,
-        "fin_light":       fin_light,
+        "end_light":       end_light,
         # Terminal ANSI 0-7 (normal — slightly muted)
         "ansi_black":      bg,
         "ansi_red":        error,
         "ansi_green":      success,
         "ansi_yellow":     warning,
         "ansi_blue":       interactive,
-        "ansi_magenta":    move_finish,
+        "ansi_magenta":    end,
         "ansi_cyan":       info,
         "ansi_white":      text_secondary,
         # Terminal ANSI 8-15 (bright — vivid palette values)
         "ansi_bright_black":   layer03,
         "ansi_bright_red":     _mix(error, "#FFFFFF", 0.15),
-        "ansi_bright_green":   move_start,
+        "ansi_bright_green":   start,
         "ansi_bright_yellow":  highlight,
         "ansi_bright_blue":    ia_light,
-        "ansi_bright_magenta": fin_light,
+        "ansi_bright_magenta": end_light,
         "ansi_bright_cyan":    info_light,
         "ansi_bright_white":   text_primary,
     }
 
 
 def build_light_palette(
-    bg="#F2F4F7",
-    layer01="#ffffff",
-    layer02="#EDF1F5",
-    layer03="#E3E8EE",
-    text_primary="#141A22",
-    text_secondary="#4F5A69",
-    text_disabled="#7E8998",
-    border="#BCC6D2",
-    border_subtle="#D8DFE7",
-    # Light theme uses dark shades of vivid colors for contrast
-    interactive="#1A74AA",
-    interactive_hover="#176696",
-    interactive_active="#145A88",
-    info="#1C6788",
-    success="#47702D",
-    warning="#C29126",
-    error="#963531",
-    highlight="#A17920",
-    move_start="#317232",
-    move_hand="#176696",
-    move_foot="#A17920",
-    move_finish="#6D1B7B",
+    bg="#F4F2EC",
+    layer01="#FAF9F5",
+    layer02="#EAE7DF",
+    layer03="#DDD9CE",
+    text_primary="#121210",
+    text_secondary="#5A5A56",
+    text_disabled="#706E68",
+    border="#B8B4A8",
+    border_subtle="#D8D4C9",
+    # Light theme uses contrast-verified signal inks on warm paper
+    interactive="#0047AB",
+    interactive_hover="#003C91",
+    interactive_active="#00337B",
+    info="#0047AB",
+    success="#1A6B37",
+    warning="#855600",
+    error="#C40024",
+    highlight="#855600",
+    start="#1A6B37",
+    end="#5E2D9C",
     # Full-vivid versions used in bright ANSI slots
-    vivid_interactive="#1E88C8",
-    vivid_info="#2B9ED1",
-    vivid_success="#6EAD45",
-    vivid_warning="#D7A12A",
-    vivid_error="#D64C45",
-    vivid_finish="#9C27B0",
+    vivid_interactive="#3586E8",
+    vivid_info="#3586E8",
+    vivid_success="#2FA35E",
+    vivid_warning="#E0A419",
+    vivid_error="#E4002B",
+    vivid_end="#9B6BE0",
 ):
     """Assemble the full light palette dict."""
     on_interactive = _on_color(interactive)
@@ -1091,7 +1085,8 @@ def build_light_palette(
         "error_dark":      error,
         "highlight_dark":  highlight,
         "ia_dark":         interactive_active,
-        "move_finish_dark": move_finish,
+        "start_dark":      start,
+        "end_dark":        end,
         "on_interactive":  on_interactive,
         "on_warning":      on_warning,
         "on_error":        on_error,
@@ -1101,7 +1096,7 @@ def build_light_palette(
         "ansi_green":      success,
         "ansi_yellow":     warning,
         "ansi_blue":       interactive,
-        "ansi_magenta":    move_finish,
+        "ansi_magenta":    end,
         "ansi_cyan":       info,
         "ansi_white":      text_secondary,
         # Terminal ANSI 8-15 (vivid — full palette values)
@@ -1110,7 +1105,7 @@ def build_light_palette(
         "ansi_bright_green":   vivid_success,
         "ansi_bright_yellow":  vivid_warning,
         "ansi_bright_blue":    vivid_interactive,
-        "ansi_bright_magenta": vivid_finish,
+        "ansi_bright_magenta": vivid_end,
         "ansi_bright_cyan":    vivid_info,
         "ansi_bright_white":   layer01,
     }
@@ -1293,21 +1288,11 @@ SwiftUI, Ghostty, and Xcode outputs.
 | Primary Text | {swatch(dp['text_primary'], 'text_primary')} |
 | Secondary Text | {swatch(dp['text_secondary'], 'text_secondary')} |
 | Disabled Text | {swatch(dp['text_disabled'], 'text_disabled')} |
-| Interactive (blue) | {swatch(dp['interactive'], 'interactive')} |
-| Info (cyan) | {swatch(dp['info'], 'info')} |
-| Success (green) | {swatch(dp['success'], 'success')} |
-| Warning (amber) | {swatch(dp['warning'], 'warning')} |
-| Error (red) | {swatch(dp['error'], 'error')} |
-| Highlight (yellow) | {swatch(dp['highlight'], 'highlight')} |
-
-### Domain Colors (Movement)
-
-| Role | Color |
-|---|---|
-| Start | {swatch(dp['move_start'], 'start')} |
-| Hand | {swatch(dp['move_hand'], 'hand')} |
-| Foot | {swatch(dp['move_foot'], 'foot')} |
-| Finish | {swatch(dp['move_finish'], 'finish')} |
+| Information (blue) | {swatch(dp['info'], 'info')} |
+| Warn / Highlight (amber) | {swatch(dp['warning'], 'warning')} |
+| Start (green) | {swatch(dp['start'], 'start')} |
+| End (violet) | {swatch(dp['end'], 'end')} |
+| Alert (NASA Red) | {swatch(dp['error'], 'error')} |
 
 ---
 

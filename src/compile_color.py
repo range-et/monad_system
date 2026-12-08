@@ -130,69 +130,79 @@ def _rgba_alpha(color_value, default=0.5):
 def prepare_templates(json_data):
     d = json_data.get("Default_Colors", {})
     dm = d.get("General_UI_Colors", {})
-    lm = json_data.get("Light_Mode", {}).get("General_UI_Colors", {})
+    sig = d.get("Signal_Colors", {})
+    light_root = json_data.get("Light_Mode", {})
+    lm = light_root.get("General_UI_Colors", {})
+    lm_sig = light_root.get("Signal_Text_Colors", {})
     textures = json_data.get("Textures", {})
     motion = json_data.get("Motion", None)
 
-    # Dark theme values from Default_Colors
-    background_color = dm.get("Background", {}).get("hex", "#121212")
-    primary_text_color = dm.get("Primary_Text", {}).get("hex", "#E0E0E0")
-    secondary_text_color = dm.get("Secondary_Text", {}).get("hex", "#B0B0B0")
-    information_1_color = d.get("Information_Indicators", {}).get("Information_1", {}).get("hex", "#00BCD4")
-    information_2_color = d.get("Information_Indicators", {}).get("Information_2", {}).get("hex", "#03A9F4")
-    information_3_color = d.get("Information_Indicators", {}).get("Information_3", {}).get("hex", "#8BC34A")
-    warning_color = d.get("Warnings_and_Alerts", {}).get("Warning_1", {}).get("hex", "#FFC107")
-    alert_color = d.get("Warnings_and_Alerts", {}).get("Alert_1", {}).get("hex", "#F44336")
-    highlight_color = d.get("Highlights_and_Disabled", {}).get("Highlight", {}).get("hex", "#FFEB3B")
-    disabled_color = d.get("Highlights_and_Disabled", {}).get("Disabled", {}).get("hex", "#757575")
-
-    # Optional explicit dark-mode base layer overrides
+    # Dark theme ground, ink, and structural rules from Default_Colors
+    background_color = dm.get("Background", {}).get("hex", "#0D0D0C")
+    primary_text_color = dm.get("Primary_Text", {}).get("hex", "#F2F0E8")
+    secondary_text_color = dm.get("Secondary_Text", {}).get("hex", "#A6A49D")
     layer01_dark = dm.get("Layer_01", {}).get("hex", _shift_bg(background_color, 18))
     layer02_dark = dm.get("Layer_02", {}).get("hex", _shift_bg(background_color, 26))
     layer03_dark = dm.get("Layer_03", {}).get("hex", _shift_bg(background_color, 33))
-    text_disabled_dark = dm.get("Disabled_Text", {}).get("hex", disabled_color)
+    disabled_color = dm.get("Disabled_Text", {}).get("hex", "#817F78")
+    text_disabled_dark = disabled_color
     border_dark = dm.get("Border", {}).get("hex", _shift_bg(background_color, 49))
     border_subtle_dark = dm.get("Border_Subtle", {}).get("hex", _shift_bg(background_color, 24))
     overlay_dark = dm.get("Overlay", {}).get("hex", "rgba(0,0,0,0.72)")
-    start_color = d.get("Movement_Colors", {}).get("Start", {}).get("hex", "#4CAF50")
-    end_color = d.get("Movement_Colors", {}).get("Finish", {}).get("hex", "#9C27B0")
-    foot_color = d.get("Movement_Colors", {}).get("Foot", {}).get("hex", "#FFEB3B")
-    hand_color = d.get("Movement_Colors", {}).get("Hand", {}).get("hex", "#03A9F4")
+
+    # Five canonical agnostic signals from Default_Colors.Signal_Colors
+    info_color = sig.get("Information", {}).get("hex", "#3586E8")
+    warning_color = sig.get("Warning", {}).get("hex", "#E0A419")
+    start_color = sig.get("Start", {}).get("hex", "#2FA35E")
+    end_color = sig.get("End", {}).get("hex", "#9B6BE0")
+    alert_color = sig.get("Alert", {}).get("hex", "#E4002B")
+    error_text_dark = sig.get("Alert_Text_Dark", {}).get("hex", "#FF5263")
+    highlight_color = warning_color
 
     # Light theme values from Light_Mode
-    bg_light = lm.get("Background", {}).get("hex", "#f4f4f4")
-    layer01_light = lm.get("Layer_01", {}).get("hex", "#ffffff")
-    layer02_light = lm.get("Layer_02", {}).get("hex", "#f4f4f4")
-    layer03_light = lm.get("Layer_03", {}).get("hex", "#e8e8e8")
-    text_primary_light = lm.get("Primary_Text", {}).get("hex", "#161616")
-    text_secondary_light = lm.get("Secondary_Text", {}).get("hex", "#525252")
-    text_disabled_light = lm.get("Disabled_Text", {}).get("hex", "#8d8d8d")
-    border_light = lm.get("Border", {}).get("hex", "#c6c6c6")
+    bg_light = lm.get("Background", {}).get("hex", "#F4F2EC")
+    layer01_light = lm.get("Layer_01", {}).get("hex", "#FAF9F5")
+    layer02_light = lm.get("Layer_02", {}).get("hex", "#EAE7DF")
+    layer03_light = lm.get("Layer_03", {}).get("hex", "#DDD9CE")
+    text_primary_light = lm.get("Primary_Text", {}).get("hex", "#121210")
+    text_secondary_light = lm.get("Secondary_Text", {}).get("hex", "#5A5A56")
+    text_disabled_light = lm.get("Disabled_Text", {}).get("hex", "#706E68")
+    border_light = lm.get("Border", {}).get("hex", "#B8B4A8")
     border_subtle_light = lm.get("Border_Subtle", {}).get("hex", _shift_bg(border_light, 26))
-    overlay_light = lm.get("Overlay", {}).get("hex", "rgba(0,0,0,0.5)")
+    overlay_light = lm.get("Overlay", {}).get("hex", "rgba(18,18,16,0.32)")
     overlay_dark_alpha = _rgba_alpha(overlay_dark, default=0.72)
-    overlay_light_alpha = _rgba_alpha(overlay_light, default=0.50)
+    overlay_light_alpha = _rgba_alpha(overlay_light, default=0.32)
+
+    # Light-mode contrast-verified signal inks (fall back to darkened base signals)
+    info_text_light = lm_sig.get("Information_Text", {}).get("hex", _darken(info_color, 0.65))
+    warning_text_light = lm_sig.get("Warning_Text", {}).get("hex", _darken(warning_color, 0.55))
+    start_text_light = lm_sig.get("Start_Text", {}).get("hex", _darken(start_color, 0.60))
+    end_text_light = lm_sig.get("End_Text", {}).get("hex", _darken(end_color, 0.65))
+    error_text_light = lm_sig.get("Alert_Text", {}).get("hex", _darken(alert_color, 0.85))
+    interactive_text_light = info_text_light
+    success_text_light = start_text_light
 
     # ── Derived interactive hover/active shades ───────────────────────────────
-    ia_hover  = _darken(information_2_color, 0.85)   # #0288d1 for #03A9F4
-    ia_active = _darken(information_2_color, 0.75)   # #0277bd
+    ia_hover  = _darken(info_color, 0.85)
+    ia_active = _darken(info_color, 0.75)
 
     # --- Build: raw tokens CSS (ColorPalette.css) ---
     css_tokens = create_css_template(
         background_color=background_color,
+        layer01_color=layer01_dark,
+        layer02_color=layer02_dark,
+        layer03_color=layer03_dark,
         primary_text_color=primary_text_color,
         secondary_text_color=secondary_text_color,
-        information_1_color=information_1_color,
-        information_2_color=information_2_color,
-        information_3_color=information_3_color,
-        warning_color=warning_color,
-        alert_color=alert_color,
-        highlight_color=highlight_color,
         disabled_color=disabled_color,
+        border_color=border_dark,
+        border_subtle_color=border_subtle_dark,
+        information_color=info_color,
+        warning_color=warning_color,
+        highlight_color=highlight_color,
         start_color=start_color,
         end_color=end_color,
-        foot_color=foot_color,
-        hand_color=hand_color,
+        alert_color=alert_color,
     )
 
     # --- Build: Texture CSS fragment (injected into monad.css) ---
@@ -224,19 +234,25 @@ def prepare_templates(json_data):
         border_light=border_light,
         border_subtle_light=border_subtle_light,
         overlay_light=overlay_light,
-        interactive=information_2_color,
+        interactive=info_color,
         interactive_hover=ia_hover,
         interactive_active=ia_active,
-        support_info=information_1_color,
-        support_success=information_3_color,
+        support_info=info_color,
+        support_success=start_color,
         support_warning=warning_color,
         support_error=alert_color,
+        start=start_color,
+        end=end_color,
+        error_text_dark=error_text_dark,
+        interactive_text_light=interactive_text_light,
+        info_text_light=info_text_light,
+        success_text_light=success_text_light,
+        warning_text_light=warning_text_light,
+        start_text_light=start_text_light,
+        end_text_light=end_text_light,
+        error_text_light=error_text_light,
         highlight=highlight_color,
         disabled=disabled_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
         texture_css_fragment=texture_css,
         motion_css_tokens=motion_css,
         motion_css_reduced=motion_reduced,
@@ -247,20 +263,18 @@ def prepare_templates(json_data):
         background_color=background_color,
         primary_text_color=primary_text_color,
         secondary_text_color=secondary_text_color,
-        information_1_color=information_1_color,
-        information_2_color=information_2_color,
-        information_3_color=information_3_color,
-        warning_color=warning_color,
-        alert_color=alert_color,
-        highlight_color=highlight_color,
         disabled_color=disabled_color,
-        start_color=start_color,
-        end_color=end_color,
-        foot_color=foot_color,
-        hand_color=hand_color,
+        border_color=border_dark,
+        border_subtle_color=border_subtle_dark,
         layer01_color=layer01_dark,
         layer02_color=layer02_dark,
         layer03_color=layer03_dark,
+        information_color=info_color,
+        warning_color=warning_color,
+        highlight_color=highlight_color,
+        start_color=start_color,
+        end_color=end_color,
+        alert_color=alert_color,
     )
 
     # --- Build: C# (light theme) ---
@@ -268,29 +282,32 @@ def prepare_templates(json_data):
         background_color=bg_light,
         primary_text_color=text_primary_light,
         secondary_text_color=text_secondary_light,
-        information_1_color=information_1_color,
-        information_2_color=information_2_color,
-        information_3_color=information_3_color,
-        warning_color=warning_color,
-        alert_color=alert_color,
-        highlight_color=highlight_color,
         disabled_color=text_disabled_light,
-        start_color=start_color,
-        end_color=end_color,
-        foot_color=foot_color,
-        hand_color=hand_color,
+        border_color=border_light,
+        border_subtle_color=border_subtle_light,
         layer01_color=layer01_light,
         layer02_color=layer02_light,
         layer03_color=layer03_light,
+        information_color=info_color,
+        warning_color=warning_color,
+        highlight_color=highlight_color,
+        start_color=start_color,
+        end_color=end_color,
+        alert_color=alert_color,
         class_name="ColorPaletteLight",
     )
 
     # --- Build: Python seaborn/matplotlib helpers ---
     python_code = create_python_template(
         bg_dark=background_color,
+        layer01_dark=layer01_dark,
+        layer02_dark=layer02_dark,
+        layer03_dark=layer03_dark,
         text_primary_dark=primary_text_color,
         text_secondary_dark=secondary_text_color,
         text_disabled_dark=text_disabled_dark,
+        border_dark=border_dark,
+        border_subtle_dark=border_subtle_dark,
         bg_light=bg_light,
         layer01_light=layer01_light,
         layer02_light=layer02_light,
@@ -300,18 +317,22 @@ def prepare_templates(json_data):
         text_disabled_light=text_disabled_light,
         border_light=border_light,
         border_subtle_light=border_subtle_light,
-        interactive=information_2_color,
-        support_info=information_1_color,
-        support_info_alt=information_2_color,
-        support_success=information_3_color,
+        interactive=info_color,
+        support_info=info_color,
+        support_success=start_color,
         support_warning=warning_color,
         support_error=alert_color,
+        start=start_color,
+        end=end_color,
         highlight=highlight_color,
         disabled=disabled_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
+        interactive_text_light=interactive_text_light,
+        info_text_light=info_text_light,
+        success_text_light=success_text_light,
+        warning_text_light=warning_text_light,
+        start_text_light=start_text_light,
+        end_text_light=end_text_light,
+        error_text_light=error_text_light,
     )
 
     motion_js = create_motion_js(motion)
@@ -326,26 +347,27 @@ def prepare_templates(json_data):
         bg=background_color,
         text_primary=primary_text_color,
         text_secondary=secondary_text_color,
-        text_disabled=disabled_color,
-        border=_shift_bg(background_color, 49),      # #3d3d3d for #121212
-        border_subtle=_shift_bg(background_color, 24),
-        interactive=information_2_color,
+        text_disabled=text_disabled_dark,
+        border=border_dark,
+        border_subtle=border_subtle_dark,
+        interactive=info_color,
         interactive_hover=ia_hover,
         interactive_active=ia_active,
-        info=information_1_color,
-        success=information_3_color,
+        info=info_color,
+        success=start_color,
         warning=warning_color,
         error=alert_color,
         highlight=highlight_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
+        start=start_color,
+        end=end_color,
         layer01=layer01_dark,
         layer02=layer02_dark,
         layer03=layer03_dark,
         activity_bar_bg=activity_bar_dark,
     )
+
+    ia_light_hover  = _darken(interactive_text_light, 0.85)
+    ia_light_active = _darken(interactive_text_light, 0.72)
 
     light_pal = vsc_light_palette(
         bg=bg_light,
@@ -356,26 +378,24 @@ def prepare_templates(json_data):
         text_secondary=text_secondary_light,
         text_disabled=text_disabled_light,
         border=border_light,
-        border_subtle=_shift_bg(border_light, 20),
-        # Light theme uses pre-darkened accent shades for contrast
-        interactive=ia_hover,
-        interactive_hover=ia_active,
-        interactive_active=_darken(information_2_color, 0.65),
-        info=_darken(information_1_color, 0.65),
-        success=_darken(information_3_color, 0.65),
-        warning=_darken(warning_color, 0.90),
-        error=_darken(alert_color, 0.70),
-        highlight=_darken(highlight_color, 0.85),
-        move_start=_darken(start_color, 0.65),
-        move_hand=_darken(hand_color, 0.75),
-        move_foot=_darken(foot_color, 0.85),
-        move_finish=_darken(end_color, 0.70),
-        vivid_interactive=information_2_color,
-        vivid_info=information_1_color,
-        vivid_success=information_3_color,
+        border_subtle=border_subtle_light,
+        # Light theme reads contrast-verified Signal_Text_Colors from colors.json
+        interactive=interactive_text_light,
+        interactive_hover=ia_light_hover,
+        interactive_active=ia_light_active,
+        info=info_text_light,
+        success=success_text_light,
+        warning=warning_text_light,
+        error=error_text_light,
+        highlight=warning_text_light,
+        start=start_text_light,
+        end=end_text_light,
+        vivid_interactive=info_color,
+        vivid_info=info_color,
+        vivid_success=start_color,
         vivid_warning=warning_color,
         vivid_error=alert_color,
-        vivid_finish=end_color,
+        vivid_end=end_color,
     )
 
     vscode_dark    = create_vscode_dark_theme(palette=dark_pal)
@@ -388,50 +408,50 @@ def prepare_templates(json_data):
     ghostty_dark = create_ghostty_dark_theme(
         background=background_color,
         foreground=primary_text_color,
-        cursor_color=information_2_color,
+        cursor_color=info_color,
         cursor_text=background_color,
-        selection_background=_blend(information_2_color, background_color, 0.30),
+        selection_background=_blend(info_color, background_color, 0.30),
         selection_foreground=primary_text_color,
         ansi_black=background_color,
         ansi_red=alert_color,
-        ansi_green=information_3_color,
+        ansi_green=start_color,
         ansi_yellow=warning_color,
-        ansi_blue=information_2_color,
+        ansi_blue=info_color,
         ansi_magenta=end_color,
-        ansi_cyan=information_1_color,
+        ansi_cyan=info_color,
         ansi_white=secondary_text_color,
         ansi_bright_black=layer03_dark,
-        ansi_bright_red=_darken(alert_color, 1.05),       # slightly brighter
-        ansi_bright_green=start_color,
-        ansi_bright_yellow=highlight_color,
-        ansi_bright_blue=_shift_bg(information_2_color, 20),
-        ansi_bright_magenta=_darken(end_color, 0.60),     # lighter purple
-        ansi_bright_cyan=_darken(information_1_color, 0.60),
+        ansi_bright_red=_darken(alert_color, 1.05),
+        ansi_bright_green=_shift_bg(start_color, 20),
+        ansi_bright_yellow=_shift_bg(warning_color, 20),
+        ansi_bright_blue=_shift_bg(info_color, 20),
+        ansi_bright_magenta=_shift_bg(end_color, 24),
+        ansi_bright_cyan=_shift_bg(info_color, 24),
         ansi_bright_white=primary_text_color,
     )
 
     ghostty_light = create_ghostty_light_theme(
         background=bg_light,
         foreground=text_primary_light,
-        cursor_color=ia_hover,
+        cursor_color=interactive_text_light,
         cursor_text=layer01_light,
-        selection_background=_blend(ia_hover, bg_light, 0.30),
+        selection_background=_blend(interactive_text_light, bg_light, 0.22),
         selection_foreground=text_primary_light,
         ansi_black=text_primary_light,
-        ansi_red=_darken(alert_color, 0.70),
-        ansi_green=_darken(information_3_color, 0.65),
-        ansi_yellow=_darken(warning_color, 0.90),
-        ansi_blue=ia_hover,
-        ansi_magenta=_darken(end_color, 0.70),
-        ansi_cyan=_darken(information_1_color, 0.65),
+        ansi_red=error_text_light,
+        ansi_green=start_text_light,
+        ansi_yellow=warning_text_light,
+        ansi_blue=interactive_text_light,
+        ansi_magenta=end_text_light,
+        ansi_cyan=info_text_light,
         ansi_white=text_secondary_light,
         ansi_bright_black=text_disabled_light,
         ansi_bright_red=alert_color,
-        ansi_bright_green=information_3_color,
+        ansi_bright_green=start_color,
         ansi_bright_yellow=warning_color,
-        ansi_bright_blue=information_2_color,
+        ansi_bright_blue=info_color,
         ansi_bright_magenta=end_color,
-        ansi_bright_cyan=information_1_color,
+        ansi_bright_cyan=info_color,
         ansi_bright_white=layer01_light,
     )
 
@@ -439,25 +459,25 @@ def prepare_templates(json_data):
     xcode_dark = create_xcode_dark_theme(
         background=background_color,
         line_highlight=layer01_dark,
-        insertion_point=information_2_color,
+        insertion_point=info_color,
         invisibles=layer03_dark,
-        selection=_blend(information_2_color, background_color, 0.30),
+        selection=_blend(info_color, background_color, 0.30),
         plain_text=primary_text_color,
         comment=disabled_color,
         comment_doc=disabled_color,
-        comment_doc_keyword=information_2_color,
-        keyword=information_2_color,
+        comment_doc_keyword=info_color,
+        keyword=info_color,
         preprocessor=end_color,
-        string=information_3_color,
-        character=information_3_color,
+        string=start_color,
+        character=start_color,
         number=warning_color,
-        url=information_2_color,
-        identifier_class=information_1_color,
-        identifier_class_system=information_1_color,
-        identifier_type=information_1_color,
-        identifier_type_system=information_1_color,
-        identifier_function=information_1_color,
-        identifier_function_system=information_1_color,
+        url=info_color,
+        identifier_class=info_color,
+        identifier_class_system=info_color,
+        identifier_type=info_color,
+        identifier_type_system=info_color,
+        identifier_function=info_color,
+        identifier_function_system=info_color,
         identifier_constant=highlight_color,
         identifier_constant_system=highlight_color,
         identifier_variable=primary_text_color,
@@ -465,16 +485,16 @@ def prepare_templates(json_data):
         identifier_macro=end_color,
         identifier_macro_system=end_color,
         declaration_other=primary_text_color,
-        declaration_type=information_1_color,
+        declaration_type=info_color,
         attribute=secondary_text_color,
         gutter_bg=activity_bar_dark,
         gutter_fg=disabled_color,
         console_bg=background_color,
         console_fg=primary_text_color,
-        console_input=information_2_color,
+        console_input=info_color,
         console_output=secondary_text_color,
         console_exec_status=disabled_color,
-        console_cursor=information_2_color,
+        console_cursor=info_color,
     )
 
     # SwiftUI Strata — layers/borders match create_monad_system defaults (monad.css)
@@ -499,60 +519,66 @@ def prepare_templates(json_data):
         border_subtle_light=border_subtle_light,
         overlay_dark_alpha=overlay_dark_alpha,
         overlay_light_alpha=overlay_light_alpha,
-        interactive=information_2_color,
+        interactive=info_color,
         interactive_hover=ia_hover,
         interactive_active=ia_active,
-        support_info=information_1_color,
-        support_success=information_3_color,
+        support_info=info_color,
+        support_success=start_color,
         support_warning=warning_color,
         support_error=alert_color,
+        start=start_color,
+        end=end_color,
+        error_text_dark=error_text_dark,
+        interactive_text_light=interactive_text_light,
+        info_text_light=info_text_light,
+        success_text_light=success_text_light,
+        warning_text_light=warning_text_light,
+        start_text_light=start_text_light,
+        end_text_light=end_text_light,
+        error_text_light=error_text_light,
         highlight=highlight_color,
         disabled=disabled_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
     )
 
     xcode_light = create_xcode_light_theme(
         background=bg_light,
         line_highlight=layer02_light,
-        insertion_point=ia_hover,
+        insertion_point=interactive_text_light,
         invisibles=border_light,
-        selection=_blend(ia_hover, bg_light, 0.30),
+        selection=_blend(interactive_text_light, bg_light, 0.22),
         plain_text=text_primary_light,
         comment=text_disabled_light,
         comment_doc=text_disabled_light,
-        comment_doc_keyword=ia_hover,
-        keyword=ia_hover,
-        preprocessor=_darken(end_color, 0.70),
-        string=_darken(information_3_color, 0.65),
-        character=_darken(information_3_color, 0.65),
-        number=_darken(warning_color, 0.75),
-        url=ia_hover,
-        identifier_class=_darken(information_1_color, 0.65),
-        identifier_class_system=_darken(information_1_color, 0.65),
-        identifier_type=_darken(information_1_color, 0.65),
-        identifier_type_system=_darken(information_1_color, 0.65),
-        identifier_function=_darken(information_1_color, 0.65),
-        identifier_function_system=_darken(information_1_color, 0.65),
-        identifier_constant=_darken(warning_color, 0.55),
-        identifier_constant_system=_darken(warning_color, 0.55),
+        comment_doc_keyword=interactive_text_light,
+        keyword=interactive_text_light,
+        preprocessor=end_text_light,
+        string=start_text_light,
+        character=start_text_light,
+        number=warning_text_light,
+        url=interactive_text_light,
+        identifier_class=info_text_light,
+        identifier_class_system=info_text_light,
+        identifier_type=info_text_light,
+        identifier_type_system=info_text_light,
+        identifier_function=info_text_light,
+        identifier_function_system=info_text_light,
+        identifier_constant=warning_text_light,
+        identifier_constant_system=warning_text_light,
         identifier_variable=text_primary_light,
         identifier_variable_system=text_primary_light,
-        identifier_macro=_darken(end_color, 0.70),
-        identifier_macro_system=_darken(end_color, 0.70),
+        identifier_macro=end_text_light,
+        identifier_macro_system=end_text_light,
         declaration_other=text_primary_light,
-        declaration_type=_darken(information_1_color, 0.65),
+        declaration_type=info_text_light,
         attribute=text_secondary_light,
         gutter_bg=layer01_light,
         gutter_fg=text_disabled_light,
         console_bg=bg_light,
         console_fg=text_primary_light,
-        console_input=ia_hover,
+        console_input=interactive_text_light,
         console_output=text_secondary_light,
         console_exec_status=text_disabled_light,
-        console_cursor=ia_hover,
+        console_cursor=interactive_text_light,
     )
 
     # --- Build: Texture artifacts (Python, C#, SwiftUI) ---
@@ -585,17 +611,15 @@ def prepare_templates(json_data):
         text_disabled_light=text_disabled_light,
         border_light=border_light,
         border_subtle_light=border_subtle_light,
-        interactive=information_2_color,
-        support_info=information_1_color,
-        support_success=information_3_color,
+        interactive=info_color,
+        support_info=info_color,
+        support_success=start_color,
         support_warning=warning_color,
         support_error=alert_color,
+        start=start_color,
+        end=end_color,
         highlight=highlight_color,
         disabled=disabled_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
     )
     cpp_motion             = create_cpp_motion_header(motion)
     cpp_umbrella           = create_cpp_umbrella_header()
@@ -609,7 +633,7 @@ def prepare_templates(json_data):
         layer02_dark=layer02_dark,
         text_primary_dark=primary_text_color,
         border_dark=border_dark,
-        interactive=information_2_color,
+        interactive=info_color,
         interactive_hover=ia_hover,
         support_error=alert_color,
         bg_light=bg_light,
@@ -617,7 +641,7 @@ def prepare_templates(json_data):
         layer02_light=layer02_light,
         text_primary_light=text_primary_light,
         border_light=border_light,
-        interactive_light=ia_hover,
+        interactive_light=interactive_text_light,
     )
     streamlit_config_light = create_streamlit_config_light(
         bg_light=bg_light,
@@ -625,7 +649,7 @@ def prepare_templates(json_data):
         layer02_light=layer02_light,
         text_primary_light=text_primary_light,
         border_light=border_light,
-        interactive_light=ia_hover,
+        interactive_light=interactive_text_light,
     )
     streamlit_helper = create_streamlit_helper(
         bg_dark=background_color,
@@ -646,14 +670,16 @@ def prepare_templates(json_data):
         text_disabled_light=text_disabled_light,
         border_light=border_light,
         border_subtle_light=border_subtle_light,
-        interactive=information_2_color,
+        interactive=info_color,
         interactive_hover=ia_hover,
         interactive_active=ia_active,
-        interactive_light=ia_hover,
-        support_info=information_1_color,
-        support_success=information_3_color,
+        interactive_light=interactive_text_light,
+        support_info=info_color,
+        support_success=start_color,
         support_warning=warning_color,
         support_error=alert_color,
+        start=start_color,
+        end=end_color,
         highlight=highlight_color,
         disabled=disabled_color,
     )
@@ -679,17 +705,15 @@ def prepare_templates(json_data):
         text_disabled_light=text_disabled_light,
         border_light=border_light,
         border_subtle_light=border_subtle_light,
-        interactive=information_2_color,
-        support_info=information_1_color,
-        support_success=information_3_color,
+        interactive=info_color,
+        support_info=info_color,
+        support_success=start_color,
         support_warning=warning_color,
         support_error=alert_color,
         highlight=highlight_color,
         disabled=disabled_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
+        start=start_color,
+        end=end_color,
     )
     drawio_stylesheet = create_drawio_stylesheet(
         bg_dark=background_color,
@@ -701,17 +725,15 @@ def prepare_templates(json_data):
         text_disabled_dark=text_disabled_dark,
         border_dark=border_dark,
         border_subtle_dark=border_subtle_dark,
-        interactive=information_2_color,
-        support_info=information_1_color,
-        support_success=information_3_color,
+        interactive=info_color,
+        support_info=info_color,
+        support_success=start_color,
         support_warning=warning_color,
         support_error=alert_color,
         highlight=highlight_color,
         disabled=disabled_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
+        start=start_color,
+        end=end_color,
     )
     drawio_example = create_drawio_example_diagram(
         bg_dark=background_color,
@@ -723,17 +745,15 @@ def prepare_templates(json_data):
         text_disabled_dark=text_disabled_dark,
         border_dark=border_dark,
         border_subtle_dark=border_subtle_dark,
-        interactive=information_2_color,
-        support_info=information_1_color,
-        support_success=information_3_color,
+        interactive=info_color,
+        support_info=info_color,
+        support_success=start_color,
         support_warning=warning_color,
         support_error=alert_color,
         highlight=highlight_color,
         disabled=disabled_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
+        start=start_color,
+        end=end_color,
     )
     drawio_readme = create_drawio_readme()
 
@@ -748,18 +768,16 @@ def prepare_templates(json_data):
         text_disabled=text_disabled_dark,
         border=border_dark,
         border_subtle=border_subtle_dark,
-        interactive=information_2_color,
+        interactive=info_color,
         interactive_hover=ia_hover,
         interactive_active=ia_active,
-        info=information_1_color,
-        success=information_3_color,
+        info=info_color,
+        success=start_color,
         warning=warning_color,
         error=alert_color,
         highlight=highlight_color,
-        move_start=start_color,
-        move_hand=hand_color,
-        move_foot=foot_color,
-        move_finish=end_color,
+        start=start_color,
+        end=end_color,
     )
     sublime_light_pal = build_sublime_palette(
         bg=bg_light,
@@ -771,18 +789,16 @@ def prepare_templates(json_data):
         text_disabled=text_disabled_light,
         border=border_light,
         border_subtle=border_subtle_light,
-        interactive=ia_hover,
-        interactive_hover=ia_active,
-        interactive_active=_darken(information_2_color, 0.65),
-        info=_darken(information_1_color, 0.65),
-        success=_darken(information_3_color, 0.65),
-        warning=_darken(warning_color, 0.90),
-        error=_darken(alert_color, 0.70),
-        highlight=_darken(highlight_color, 0.85),
-        move_start=_darken(start_color, 0.65),
-        move_hand=_darken(hand_color, 0.75),
-        move_foot=_darken(foot_color, 0.85),
-        move_finish=_darken(end_color, 0.70),
+        interactive=interactive_text_light,
+        interactive_hover=ia_light_hover,
+        interactive_active=ia_light_active,
+        info=info_text_light,
+        success=success_text_light,
+        warning=warning_text_light,
+        error=error_text_light,
+        highlight=warning_text_light,
+        start=start_text_light,
+        end=end_text_light,
     )
     sublime_dark_scheme  = create_sublime_color_scheme(
         "Monad Dark",  "dark",  sublime_dark_pal,

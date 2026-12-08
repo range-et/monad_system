@@ -1,11 +1,11 @@
 """
-Design System Color Palette
+Monad System Color Palette
 Generated from colors.json — do not edit directly.
 
 Usage:
     from seaborn_palette import (
         PALETTE_DARK, PALETTE_LIGHT,
-        CATEGORICAL, STATUS_COLORS, MOVEMENT_COLORS,
+        CATEGORICAL, SIGNAL_COLORS, STATUS_COLORS,
         make_sequential_cmap,
     )
     import seaborn as sns
@@ -21,65 +21,76 @@ import matplotlib.pyplot as plt
 # ---------------------------------------------------------------------------
 
 PALETTE_DARK = {
-    "bg":             "#0F1113",
-    "layer_01":       "#1e1e1e",
-    "layer_02":       "#262626",
-    "layer_03":       "#333333",
-    "text_primary":   "#EEF2F6",
-    "text_secondary": "#B6BFCC",
-    "text_disabled":  "#7D8794",
-    "interactive":    "#1E88C8",
-    "info":           "#2B9ED1",
-    "success":        "#6EAD45",
-    "warning":        "#D7A12A",
+    "bg":             "#0D0D0C",
+    "layer_01":       "#151514",
+    "layer_02":       "#1E1E1C",
+    "layer_03":       "#282825",
+    "text_primary":   "#F2F0E8",
+    "text_secondary": "#A6A49D",
+    "text_disabled":  "#817F78",
+    "border":         "#383734",
+    "border_subtle":  "#242421",
+    "interactive":    "#3586E8",
+    "info":           "#3586E8",
+    "warning":        "#E0A419",
+    "highlight":      "#E0A419",
+    "start":          "#2FA35E",
+    "success":        "#2FA35E",
+    "end":            "#9B6BE0",
     "error":          "#E4002B",
-    "highlight":      "#FFEB3B",
-    "disabled":       "#757575",
+    "disabled":       "#817F78",
 }
 
 PALETTE_LIGHT = {
-    "bg":             "#F2F4F7",
-    "layer_01":       "#ffffff",
-    "layer_02":       "#EDF1F5",
-    "layer_03":       "#E3E8EE",
-    "text_primary":   "#141A22",
-    "text_secondary": "#4F5A69",
-    "text_disabled":  "#7E8998",
-    "interactive":    "#1E88C8",
-    "info":           "#2B9ED1",
-    "success":        "#6EAD45",
-    "warning":        "#D7A12A",
-    "error":          "#E4002B",
-    "highlight":      "#FFEB3B",
-    "disabled":       "#757575",
+    "bg":               "#F4F2EC",
+    "layer_01":         "#FAF9F5",
+    "layer_02":         "#EAE7DF",
+    "layer_03":         "#DDD9CE",
+    "text_primary":     "#121210",
+    "text_secondary":   "#5A5A56",
+    "text_disabled":    "#706E68",
+    "border":           "#B8B4A8",
+    "border_subtle":    "#D8D4C9",
+    "interactive":      "#3586E8",
+    "interactive_text": "#0047AB",
+    "info":             "#3586E8",
+    "info_text":        "#0047AB",
+    "warning":          "#E0A419",
+    "warning_text":     "#855600",
+    "highlight":        "#E0A419",
+    "start":            "#2FA35E",
+    "start_text":       "#1A6B37",
+    "success":          "#2FA35E",
+    "success_text":     "#1A6B37",
+    "end":              "#9B6BE0",
+    "end_text":         "#5E2D9C",
+    "error":            "#E4002B",
+    "error_text":       "#C40024",
+    "disabled":         "#817F78",
+}
+
+SIGNAL_COLORS = {
+    "info":    "#3586E8",
+    "warning": "#E0A419",
+    "start":   "#2FA35E",
+    "end":     "#9B6BE0",
+    "error":   "#E4002B",
 }
 
 STATUS_COLORS = {
-    "info":     "#2B9ED1",
-    "info_alt": "#1E88C8",
-    "success":  "#6EAD45",
-    "warning":  "#D7A12A",
-    "error":    "#E4002B",
+    "info":    "#3586E8",
+    "success": "#2FA35E",
+    "warning": "#E0A419",
+    "error":   "#E4002B",
 }
 
-MOVEMENT_COLORS = {
-    "start":  "#4CAF50",
-    "hand":   "#03A9F4",
-    "foot":   "#FFEB3B",
-    "finish": "#9C27B0",
-}
-
-# Ordered categorical palette — use with sns.set_palette() or as bar/line colors.
-# Order: interactive → info → success → warning → error → highlight → finish
+# Ordered five-hue canonical palette for bar and line series.
 CATEGORICAL = [
-    "#1E88C8",
-    "#2B9ED1",
-    "#6EAD45",
-    "#D7A12A",
+    "#3586E8",
+    "#2FA35E",
+    "#E0A419",
+    "#9B6BE0",
     "#E4002B",
-    "#FFEB3B",
-    "#9C27B0",
-    "#4CAF50",
 ]
 
 
@@ -89,36 +100,26 @@ CATEGORICAL = [
 
 def make_sequential_cmap(dark: bool = True, name: str = "ds_sequential") -> LinearSegmentedColormap:
     """
-    Create a perceptually sequential colormap from the design system palette.
-
-    dark=True:  dark background → cyan/blue accent (suitable for dark figures)
-    dark=False: light background → teal/cyan accent (suitable for light figures)
-
-    Example:
-        cmap = make_sequential_cmap(dark=True)
-        plt.imshow(data, cmap=cmap)
+    Create a sequential colormap from the design system palette.
     """
     if dark:
-        colors = ["#0F1113", "#262626", "#2B9ED1", "#1E88C8"]
+        colors = ["#0D0D0C", "#1E1E1C", "#3586E8"]
     else:
-        colors = ["#F2F4F7", "#E3E8EE", "#2B9ED1", "#1E88C8"]
+        colors = ["#F4F2EC", "#DDD9CE", "#0047AB"]
     return LinearSegmentedColormap.from_list(name, colors)
 
 
 def make_diverging_cmap(name: str = "ds_diverging") -> LinearSegmentedColormap:
     """
-    Create a diverging colormap: error (red) → neutral → success (green).
-
-    Useful for correlation matrices, diff views, and gain/loss charts.
+    Create a diverging colormap: error (NASA Red) -> neutral -> start (green).
     """
-    colors = ["#E4002B", "#757575", "#6EAD45"]
+    colors = ["#E4002B", "#817F78", "#2FA35E"]
     return LinearSegmentedColormap.from_list(name, colors)
 
 
 def make_status_cmap(name: str = "ds_status") -> ListedColormap:
     """
-    Discrete 4-step colormap: info → success → warning → error.
-    Useful for categorical heatmaps with severity levels.
+    Discrete 4-step colormap: info -> success -> warning -> error.
     """
     colors = [
         STATUS_COLORS["info"],
@@ -135,13 +136,7 @@ def make_status_cmap(name: str = "ds_status") -> ListedColormap:
 
 def apply_dark_theme(fig=None, ax=None):
     """
-    Apply dark-theme styling to a matplotlib figure/axes pair.
-    Call after creating your figure.
-
-    Example:
-        fig, ax = plt.subplots()
-        apply_dark_theme(fig, ax)
-        ax.plot(x, y)
+    Apply dark-theme styling to a matplotlib figure and axes pair.
     """
     bg = PALETTE_DARK["bg"]
     layer = PALETTE_DARK["layer_01"]
@@ -151,15 +146,16 @@ def apply_dark_theme(fig=None, ax=None):
     plt.rcParams.update({
         "figure.facecolor": bg,
         "axes.facecolor":   layer,
-        "axes.edgecolor":   PALETTE_DARK.get("border", "#3d3d3d"),
+        "axes.edgecolor":   PALETTE_DARK["border"],
         "axes.labelcolor":  text,
         "xtick.color":      subtext,
         "ytick.color":      subtext,
         "text.color":       text,
-        "grid.color":       "#2a2a2a",
-        "grid.linestyle":   "--",
+        "grid.color":       PALETTE_DARK["border_subtle"],
+        "grid.linestyle":   "-",
         "grid.linewidth":   0.5,
-        "font.family":      "Inter",
+        "font.family":      "sans-serif",
+        "font.sans-serif":  ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
     })
 
     if fig is not None:
@@ -170,7 +166,7 @@ def apply_dark_theme(fig=None, ax=None):
 
 def apply_light_theme(fig=None, ax=None):
     """
-    Apply light-theme styling to a matplotlib figure/axes pair.
+    Apply warm-paper light-theme styling to a matplotlib figure and axes pair.
     """
     bg = PALETTE_LIGHT["bg"]
     layer = PALETTE_LIGHT["layer_01"]
@@ -180,15 +176,16 @@ def apply_light_theme(fig=None, ax=None):
     plt.rcParams.update({
         "figure.facecolor": bg,
         "axes.facecolor":   layer,
-        "axes.edgecolor":   "#BCC6D2",
+        "axes.edgecolor":   PALETTE_LIGHT["border"],
         "axes.labelcolor":  text,
         "xtick.color":      subtext,
         "ytick.color":      subtext,
         "text.color":       text,
-        "grid.color":       "#D8DFE7",
-        "grid.linestyle":   "--",
+        "grid.color":       PALETTE_LIGHT["border_subtle"],
+        "grid.linestyle":   "-",
         "grid.linewidth":   0.5,
-        "font.family":      "Inter",
+        "font.family":      "sans-serif",
+        "font.sans-serif":  ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
     })
 
     if fig is not None:

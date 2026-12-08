@@ -52,23 +52,28 @@ class CompileColorPipelineTests(unittest.TestCase):
         }
         self.assertTrue(expected_keys.issubset(outputs.keys()))
 
-    def test_information_2_propagates_to_ghostty_css_and_swiftui(self):
+    def test_information_signal_propagates_to_ghostty_css_and_swiftui(self):
         data = self._load_colors()
         modified = copy.deepcopy(data)
-        info2 = "#1A2B3C"
+        info_hex = "#1A2B3C"
 
-        modified["Default_Colors"]["Information_Indicators"]["Information_2"]["hex"] = info2
+        modified["Default_Colors"]["Signal_Colors"]["Information"]["hex"] = info_hex
         outputs = cc.prepare_templates(modified)
 
-        hover = cc._darken(info2, 0.85)
-        active = cc._darken(info2, 0.75)
+        hover = cc._darken(info_hex, 0.85)
+        active = cc._darken(info_hex, 0.75)
 
-        self.assertIn(f"cursor-color       = {info2}", outputs["ghostty_dark"])
-        self.assertIn(f"--strata-interactive:        {info2};", outputs["css_library"])
+        self.assertIn(f"cursor-color       = {info_hex}", outputs["ghostty_dark"])
+        self.assertIn(f"--strata-info:       {info_hex};", outputs["css_library"])
+        self.assertIn(f"--strata-interactive:        {info_hex};", outputs["css_library"])
         self.assertIn(f"--strata-interactive-hover:  {hover};", outputs["css_library"])
         self.assertIn(f"--strata-interactive-active: {active};", outputs["css_library"])
         self.assertIn(
-            f'public static let interactive = Color(hex: "{info2}")',
+            f'public static let info = Color(hex: "{info_hex}")',
+            outputs["swiftui_strata"],
+        )
+        self.assertIn(
+            f'public static let interactive = Color(hex: "{info_hex}")',
             outputs["swiftui_strata"],
         )
         self.assertIn(
@@ -137,8 +142,10 @@ class CompileColorPipelineTests(unittest.TestCase):
 
         self.assertIn("--strata-on-interactive:", css)
         self.assertIn("--strata-on-info:", css)
+        self.assertIn("--strata-on-start:", css)
         self.assertIn("--strata-on-success:", css)
         self.assertIn("--strata-on-warning:", css)
+        self.assertIn("--strata-on-end:", css)
         self.assertIn("--strata-on-error:", css)
         self.assertIn(".atomos-switch input:focus-visible + .atomos-switch__track", css)
 
@@ -146,21 +153,24 @@ class CompileColorPipelineTests(unittest.TestCase):
         data = self._load_colors()
         modified = copy.deepcopy(data)
 
-        info2 = "#13579B"
-        modified["Default_Colors"]["Information_Indicators"]["Information_2"]["hex"] = info2
+        info_hex = "#13579B"
+        modified["Default_Colors"]["Signal_Colors"]["Information"]["hex"] = info_hex
 
         outputs = cc.prepare_templates(modified)
 
-        self.assertIn(f"--strata-interactive:        {info2};", outputs["css_library"])
-        self.assertIn(f"Information2 = ColorFromHex(\"{info2}\");", outputs["c_sharp_dark"])
-        self.assertIn(f'"interactive":    "{info2}"', outputs["python"])
-        self.assertIn(f'public static let interactive = Color(hex: "{info2}")', outputs["swiftui_strata"])
-        self.assertIn(f"cursor-color       = {info2}", outputs["ghostty_dark"])
-        self.assertIn(f'"button.background": "{info2}"', outputs["vscode_dark"])
+        self.assertIn(f"--strata-info:       {info_hex};", outputs["css_library"])
+        self.assertIn(f"--strata-interactive:        {info_hex};", outputs["css_library"])
+        self.assertIn(f'Information = ColorFromHex("{info_hex}");', outputs["c_sharp_dark"])
+        self.assertIn(f'"info":           "{info_hex}"', outputs["python"])
+        self.assertIn(f'"interactive":    "{info_hex}"', outputs["python"])
+        self.assertIn(f'public static let info = Color(hex: "{info_hex}")', outputs["swiftui_strata"])
+        self.assertIn(f'public static let interactive = Color(hex: "{info_hex}")', outputs["swiftui_strata"])
+        self.assertIn(f"cursor-color       = {info_hex}", outputs["ghostty_dark"])
+        self.assertIn(f'"button.background": "{info_hex}"', outputs["vscode_dark"])
 
         # Xcode themes store normalized RGBA floats, not hex literals.
-        xcode_info2 = self._xcode_color(info2)
-        self.assertIn(xcode_info2, outputs["xcode_dark"])
+        xcode_info = self._xcode_color(info_hex)
+        self.assertIn(xcode_info, outputs["xcode_dark"])
 
     def test_light_base_tokens_propagate_across_light_targets(self):
         data = self._load_colors()
@@ -255,7 +265,8 @@ class CompileColorPipelineTests(unittest.TestCase):
         html_path = REPO_ROOT / "samples" / "components.html"
         html = html_path.read_text(encoding="utf-8")
         for token in ("--strata-bg", "--strata-interactive", "--strata-info",
-                      "--strata-success", "--strata-warning", "--strata-error",
+                      "--strata-start", "--strata-success", "--strata-warning",
+                      "--strata-end", "--strata-error",
                       "--strata-text-primary", "--strata-border"):
             self.assertIn(token, html, f"components.html missing token {token}")
 
@@ -266,10 +277,14 @@ class CompileColorPipelineTests(unittest.TestCase):
         d = data["Default_Colors"]
         # Verify key hex values from colors.json appear in the CSS
         bg = d["General_UI_Colors"]["Background"]["hex"]
-        interactive = d["Information_Indicators"]["Information_2"]["hex"]
-        error = d["Warnings_and_Alerts"]["Alert_1"]["hex"]
+        info = d["Signal_Colors"]["Information"]["hex"]
+        start = d["Signal_Colors"]["Start"]["hex"]
+        end = d["Signal_Colors"]["End"]["hex"]
+        error = d["Signal_Colors"]["Alert"]["hex"]
         self.assertIn(bg, css, "Background hex missing from CSS")
-        self.assertIn(interactive, css, "Interactive hex missing from CSS")
+        self.assertIn(info, css, "Information hex missing from CSS")
+        self.assertIn(start, css, "Start hex missing from CSS")
+        self.assertIn(end, css, "End hex missing from CSS")
         self.assertIn(error, css, "Error hex missing from CSS")
 
     # ── Palette render tests ────────────────────────────────────────────────
@@ -521,26 +536,27 @@ class CompileColorPipelineTests(unittest.TestCase):
         self.assertIn("constexpr uint8_t gray8(uint32_t c)", h)
         self.assertIn("constexpr bool mono(uint32_t c", h)
 
-        # All semantic and surface tokens present in both themes
+        # All canonical signal and surface tokens present in both themes
         for token in ("BACKGROUND", "LAYER_01", "LAYER_02", "LAYER_03",
                       "TEXT_PRIMARY", "TEXT_SECONDARY", "TEXT_DISABLED",
-                      "BORDER", "BORDER_SUBTLE", "INTERACTIVE",
-                      "SUPPORT_INFO", "SUPPORT_SUCCESS", "SUPPORT_WARNING",
-                      "SUPPORT_ERROR", "HIGHLIGHT", "DISABLED",
-                      "MOVE_START", "MOVE_HAND", "MOVE_FOOT", "MOVE_FINISH"):
+                      "BORDER", "BORDER_SUBTLE",
+                      "INFORMATION", "WARNING", "START", "END", "ALERT",
+                      "INTERACTIVE", "SUPPORT_INFO", "SUPPORT_SUCCESS",
+                      "SUPPORT_WARNING", "SUPPORT_ERROR", "HIGHLIGHT", "DISABLED"):
             self.assertIn(token, h, f"missing token {token} in MonadPalette.h")
+        for retired in ("MOVE_START", "MOVE_HAND", "MOVE_FOOT", "MOVE_FINISH"):
+            self.assertNotIn(retired, h, f"retired domain token {retired} still in MonadPalette.h")
 
     def test_cpp_palette_hex_propagates_from_json(self):
         data = self._load_colors()
         modified = copy.deepcopy(data)
-        info2 = "#13579B"
-        modified["Default_Colors"]["Information_Indicators"]["Information_2"]["hex"] = info2
+        end_hex = "#7A45C9"
+        modified["Default_Colors"]["Signal_Colors"]["End"]["hex"] = end_hex
         outputs = cc.prepare_templates(modified)
 
-        # 0x13579B should appear as the INTERACTIVE constant in both namespaces
-        self.assertIn("INTERACTIVE       = 0x13579B;", outputs["cpp_palette"])
-        # Counts: shared block is emitted in both dark and light → 2 occurrences
-        self.assertEqual(outputs["cpp_palette"].count("0x13579B"), 2)
+        # 0x7A45C9 appears as the END constant in both dark and light namespaces
+        self.assertIn("END               = 0x7A45C9;", outputs["cpp_palette"])
+        self.assertEqual(outputs["cpp_palette"].count("0x7A45C9"), 2)
 
     def test_cpp_palette_dark_background_propagates(self):
         data = self._load_colors()
@@ -726,8 +742,8 @@ class CompileColorPipelineTests(unittest.TestCase):
                       "--strata-text-primary", "--strata-text-secondary",
                       "--strata-text-disabled",
                       "--strata-interactive", "--strata-on-interactive",
-                      "--strata-info", "--strata-success",
-                      "--strata-warning", "--strata-error",
+                      "--strata-info", "--strata-start", "--strata-success",
+                      "--strata-warning", "--strata-end", "--strata-error",
                       "--threshold-fast"):
             self.assertIn(token, html,
                           f"dashboard.html missing token {token}")
@@ -814,13 +830,11 @@ class CompileColorPipelineTests(unittest.TestCase):
 
         expected_tokens = {
             "monad.surface", "monad.layer-01", "monad.layer-02", "monad.layer-03",
-            "monad.interactive", "monad.info", "monad.success",
-            "monad.warning", "monad.error", "monad.highlight", "monad.disabled",
+            "monad.interactive", "monad.info", "monad.start", "monad.success",
+            "monad.warning", "monad.end", "monad.error", "monad.highlight", "monad.disabled",
             "monad.text-primary", "monad.text-secondary", "monad.text-disabled",
             "monad.edge", "monad.edge-subtle",
             "monad.edge-interactive", "monad.edge-dashed",
-            "monad.move-start", "monad.move-hand",
-            "monad.move-foot", "monad.move-finish",
         }
         self.assertEqual(set(data["dark"].keys()), expected_tokens)
         self.assertEqual(set(data["light"].keys()), expected_tokens)
@@ -844,19 +858,20 @@ class CompileColorPipelineTests(unittest.TestCase):
         import json as _json
         data = self._load_colors()
         modified = copy.deepcopy(data)
-        info2 = "#13579B"
-        modified["Default_Colors"]["Information_Indicators"]["Information_2"]["hex"] = info2
+        info_hex = "#13579B"
+        modified["Default_Colors"]["Signal_Colors"]["Information"]["hex"] = info_hex
         outputs = cc.prepare_templates(modified)
         styles = _json.loads(outputs["drawio_styles_json"])
 
-        # interactive node + edge in dark theme use the new hex
-        self.assertIn(f"fillColor={info2}", styles["dark"]["monad.interactive"])
-        self.assertIn(f"strokeColor={info2}", styles["dark"]["monad.interactive"])
-        self.assertIn(f"strokeColor={info2}", styles["dark"]["monad.edge-interactive"])
+        # info + interactive node + edge in dark theme use the new hex
+        self.assertIn(f"fillColor={info_hex}", styles["dark"]["monad.info"])
+        self.assertIn(f"fillColor={info_hex}", styles["dark"]["monad.interactive"])
+        self.assertIn(f"strokeColor={info_hex}", styles["dark"]["monad.interactive"])
+        self.assertIn(f"strokeColor={info_hex}", styles["dark"]["monad.edge-interactive"])
         # And in the stylesheet snippet
-        self.assertIn(f'value="{info2}"', outputs["drawio_stylesheet"])
+        self.assertIn(f'value="{info_hex}"', outputs["drawio_stylesheet"])
         # Same token shared across themes — also present in light palette
-        self.assertIn(f"fillColor={info2}", styles["light"]["monad.interactive"])
+        self.assertIn(f"fillColor={info_hex}", styles["light"]["monad.interactive"])
 
     def test_drawio_light_layer_token_propagates(self):
         import json as _json
@@ -921,6 +936,178 @@ class CompileColorPipelineTests(unittest.TestCase):
         ids = [c.get("id") for c in root.iter("mxCell")]
         self.assertEqual(len(ids), len(set(ids)),
                          "duplicate mxCell ids in example")
+
+    # ── Print / milspec discipline & WCAG AA contrast tests ────────────────
+
+    @staticmethod
+    def _contrast_ratio(hex_a, hex_b):
+        def _rel_lum(h):
+            h = h.lstrip("#")
+            rgb = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+            lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+            return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+        la, lb = _rel_lum(hex_a), _rel_lum(hex_b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+    def test_css_enforces_offline_fonts_ink_buttons_and_swiss_primitives(self):
+        outputs = cc.prepare_templates(self._load_colors())
+        css = outputs["css_library"]
+
+        # No external Google Fonts network fetch
+        self.assertNotIn("fonts.googleapis.com", css)
+        # No legacy pastel 10% alpha wash tokens
+        self.assertNotIn("--strata-info-bg:", css)
+
+        # Swiss & milspec structural primitives exist
+        for selector in (".monad-section", ".monad-matrix", ".monad-rule--heavy",
+                         ".atomos-kv", ".atomos-table--compact"):
+            self.assertIn(selector, css, f"monad.css missing {selector}")
+
+        # Primary button uses monochrome ink inversion
+        self.assertIn(
+            ".atomos-btn--primary {\n  background: var(--strata-text-primary);\n  color: var(--strata-bg);",
+            css,
+        )
+
+    def test_all_foreground_text_and_signal_inks_meet_wcag_aa_in_both_themes(self):
+        data = self._load_colors()
+        d = data["Default_Colors"]
+        g_dark = d["General_UI_Colors"]
+        g_light = data["Light_Mode"]["General_UI_Colors"]
+        s_light = data["Light_Mode"]["Signal_Text_Colors"]
+        sig = d["Signal_Colors"]
+
+        dark_surfaces = [g_dark["Background"]["hex"], g_dark["Layer_01"]["hex"]]
+        dark_inks = {
+            "dark_primary": g_dark["Primary_Text"]["hex"],
+            "dark_secondary": g_dark["Secondary_Text"]["hex"],
+            "dark_disabled": g_dark["Disabled_Text"]["hex"],
+            "dark_info": sig["Information"]["hex"],
+            "dark_warning": sig["Warning"]["hex"],
+            "dark_start": sig["Start"]["hex"],
+            "dark_end": sig["End"]["hex"],
+            "dark_error_text": sig["Alert_Text_Dark"]["hex"],
+        }
+        for name, fg in dark_inks.items():
+            for surf in dark_surfaces:
+                ratio = self._contrast_ratio(fg, surf)
+                self.assertGreaterEqual(
+                    ratio, 4.5, f"{name} ({fg}) on {surf} is {ratio:.2f}:1 (< 4.5:1)"
+                )
+
+        light_surfaces = [g_light["Background"]["hex"], g_light["Layer_01"]["hex"]]
+        light_inks = {
+            "light_primary": g_light["Primary_Text"]["hex"],
+            "light_secondary": g_light["Secondary_Text"]["hex"],
+            "light_disabled": g_light["Disabled_Text"]["hex"],
+            "light_info_text": s_light["Information_Text"]["hex"],
+            "light_warning_text": s_light["Warning_Text"]["hex"],
+            "light_start_text": s_light["Start_Text"]["hex"],
+            "light_end_text": s_light["End_Text"]["hex"],
+            "light_error_text": s_light["Alert_Text"]["hex"],
+        }
+        for name, fg in light_inks.items():
+            for surf in light_surfaces:
+                ratio = self._contrast_ratio(fg, surf)
+                self.assertGreaterEqual(
+                    ratio, 4.5, f"{name} ({fg}) on {surf} is {ratio:.2f}:1 (< 4.5:1)"
+                )
+
+        # NASA Red master-alarm callout field contrast with warm white on-error ink
+        nasa_red = sig["Alert"]["hex"]
+        on_error = g_light["Layer_01"]["hex"]
+        self.assertGreaterEqual(self._contrast_ratio(on_error, nasa_red), 4.5)
+
+    def test_texture_mask_renders_on_pseudo_element_for_light_mode_surfaces(self):
+        outputs = cc.prepare_templates(self._load_colors())
+        css = outputs["css_library"]
+
+        # Mask must live on ::before so background-color on .atomos-texture
+        # sets the underlying surface rather than overwriting pattern ink.
+        self.assertIn(".atomos-texture::before {", css)
+        self.assertIn("mask-image: var(--strata-texture-mask);", css)
+        self.assertIn("--strata-texture-mask: var(--strata-texture-mask-dot);", css)
+
+    def test_single_source_light_signal_and_dark_layers_propagate_everywhere(self):
+        data = self._load_colors()
+        modified = copy.deepcopy(data)
+
+        custom_dark_l1 = "#191816"
+        custom_dark_border = "#41403C"
+        custom_light_info = "#063C8F"
+        modified["Default_Colors"]["General_UI_Colors"]["Layer_01"]["hex"] = custom_dark_l1
+        modified["Default_Colors"]["General_UI_Colors"]["Border"]["hex"] = custom_dark_border
+        modified["Light_Mode"]["Signal_Text_Colors"]["Information_Text"]["hex"] = custom_light_info
+
+        outputs = cc.prepare_templates(modified)
+
+        # Dark layer + border propagate to Python/Seaborn and VS Code without hardcodes
+        self.assertIn(f'"layer_01":       "{custom_dark_l1}"', outputs["python"])
+        self.assertIn(f'"border":         "{custom_dark_border}"', outputs["python"])
+        self.assertNotIn('"Inter"', outputs["python"])
+        self.assertIn(custom_dark_border, outputs["vscode_dark"])
+
+        # Light signal ink propagates identically across all dual-theme targets
+        self.assertIn(f"--strata-link:           {custom_light_info};", outputs["css_library"])
+        self.assertIn(f'light: "{custom_light_info}"', outputs["swiftui_strata"])
+        self.assertIn(f'"info_text":        "{custom_light_info}"', outputs["python"])
+        self.assertIn(custom_light_info, outputs["vscode_light"])
+        self.assertIn(f"cursor-color       = {custom_light_info}", outputs["ghostty_light"])
+        self.assertIn(self._xcode_color(custom_light_info), outputs["xcode_light"])
+        self.assertIn(f'primaryColor             = "{custom_light_info}"', outputs["streamlit_config_light"])
+        self.assertIn(custom_light_info, outputs["sublime_light_scheme"])
+
+    def test_canonical_agnostic_signals_replace_movement_tokens(self):
+        data = self._load_colors()
+        self.assertNotIn("Movement_Colors", data["Default_Colors"])
+        self.assertEqual(
+            set(data["Default_Colors"]["Signal_Colors"].keys()),
+            {"Information", "Warning", "Start", "End", "Alert", "Alert_Text_Dark"},
+        )
+        self.assertEqual(
+            set(data["Light_Mode"]["Signal_Text_Colors"].keys()),
+            {"Information_Text", "Warning_Text", "Start_Text", "End_Text", "Alert_Text"},
+        )
+
+        modified = copy.deepcopy(data)
+        custom_start = "#249B52"
+        custom_end = "#8B57D8"
+        modified["Default_Colors"]["Signal_Colors"]["Start"]["hex"] = custom_start
+        modified["Default_Colors"]["Signal_Colors"]["End"]["hex"] = custom_end
+        outputs = cc.prepare_templates(modified)
+
+        # Canonical Start and End propagate across all compiled targets
+        self.assertIn(f"--start: {custom_start};", outputs["css_tokens"])
+        self.assertIn(f"--end: {custom_end};", outputs["css_tokens"])
+        self.assertIn(f"--strata-start:      {custom_start};", outputs["css_library"])
+        self.assertIn(f"--strata-end:        {custom_end};", outputs["css_library"])
+        self.assertIn(f'Start = ColorFromHex("{custom_start}");', outputs["c_sharp_dark"])
+        self.assertIn(f'End = ColorFromHex("{custom_end}");', outputs["c_sharp_dark"])
+        self.assertIn(f'"start":          "{custom_start}"', outputs["python"])
+        self.assertIn(f'"end":            "{custom_end}"', outputs["python"])
+        self.assertIn(f'public static let start = Color(hex: "{custom_start}")', outputs["swiftui_strata"])
+        self.assertIn(f'public static let end = Color(hex: "{custom_end}")', outputs["swiftui_strata"])
+        self.assertIn("START             = 0x249B52;", outputs["cpp_palette"])
+        self.assertIn("END               = 0x8B57D8;", outputs["cpp_palette"])
+        self.assertIn(custom_end, outputs["vscode_dark"])
+        self.assertIn(custom_end, outputs["ghostty_dark"])
+        self.assertIn(self._xcode_color(custom_end), outputs["xcode_dark"])
+        self.assertIn(custom_end, outputs["sublime_dark_scheme"])
+        self.assertIn(custom_end, outputs["streamlit_helper"])
+        self.assertIn(custom_end, outputs["drawio_styles_json"])
+
+        # Zero domain-coupled movement tokens remain in any artifact
+        self.assertNotIn("--strata-move-", outputs["css_library"])
+        self.assertNotIn(".atomos-hold", outputs["css_library"])
+        self.assertNotIn("MOVEMENT_COLORS", outputs["python"])
+        self.assertNotIn("moveStart", outputs["swiftui_strata"])
+        self.assertNotIn("MOVE_START", outputs["cpp_palette"])
+        self.assertNotIn("monad.move-", outputs["drawio_styles_json"])
+        self.assertNotIn("move_finish", outputs["sublime_dark_scheme"])
+        self.assertNotIn("Hand =", outputs["c_sharp_dark"])
+        self.assertNotIn("Foot =", outputs["c_sharp_dark"])
+        self.assertNotIn("Finish =", outputs["c_sharp_dark"])
 
 
 if __name__ == "__main__":

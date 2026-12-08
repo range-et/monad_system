@@ -7,203 +7,168 @@
   <link rel="stylesheet" href="../build/monad.css">
   <script src="../build/monad.js"></script>
   <style>
-    .section {
-      margin-bottom: var(--space-8);
-      padding-bottom: var(--space-4);
-      border-bottom: 1px solid var(--strata-border-subtle);
+    .sheet {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-4) var(--space-8);
     }
-    .section:last-child { border-bottom: none; }
-    .section__head {
-      display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-1);
-    }
-    .section__title {
-      font-size: var(--type-lg); font-weight: 500; color: var(--strata-text-primary);
-    }
-    .section__tier {
-      font-size: var(--type-sm); color: var(--strata-text-secondary);
-    }
-    .section__desc {
-      font-size: var(--type-sm); color: var(--strata-text-secondary); margin-bottom: var(--space-3); max-width: 640px;
-    }
-    .code-block {
-      background: var(--strata-layer-02);
-      border-left: 2px solid var(--strata-interactive);
-      padding: var(--space-2) var(--space-3);
-      font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary);
-      margin-top: var(--space-2); overflow-x: auto; white-space: pre;
-    }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+    @media (max-width: 672px) { .sheet { padding: 0 var(--space-2) var(--space-6); } }
 
-    /* ── Duration visualizer ── */
-    .dur-grid { display: flex; flex-direction: column; gap: var(--space-2); max-width: 600px; }
-    .dur-row { display: flex; align-items: center; gap: var(--space-2); }
+    .sheet-head {
+      padding: var(--space-6) 0 var(--space-6);
+    }
+    .sheet-head__meta {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: var(--space-1);
+      border-bottom: 1px solid var(--strata-text-primary);
+      font-family: var(--font-mono);
+      font-size: var(--type-xs);
+      color: var(--strata-text-secondary);
+      margin-bottom: var(--space-4);
+    }
+    .sheet-head h1 {
+      font-size: clamp(2.25rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .sheet-head p {
+      margin-top: var(--space-2);
+      max-width: 58ch;
+      font-size: var(--type-base);
+    }
+
+    .code-block {
+      background: var(--strata-layer-01);
+      border: 1px solid var(--strata-border-subtle);
+      border-left: 2px solid var(--strata-text-primary);
+      padding: var(--space-15) var(--space-2);
+      font-family: var(--font-mono);
+      font-size: var(--type-xs);
+      color: var(--strata-text-primary);
+      margin-top: var(--space-2);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Duration visualizer */
+    .dur-grid { display: flex; flex-direction: column; gap: var(--space-15); max-width: 620px; }
+    .dur-row { display: grid; grid-template-columns: 72px 1fr 56px; align-items: center; gap: var(--space-2); }
     .dur-label {
-      width: 110px; flex-shrink: 0; font-size: var(--type-xs); font-family: var(--font-mono);
-      color: var(--strata-text-secondary); text-align: right;
+      font-size: var(--type-xs); font-family: var(--font-mono);
+      color: var(--strata-text-secondary);
     }
     .dur-track {
-      flex: 1; height: 32px; background: var(--strata-layer-01); border: 1px solid var(--strata-border-subtle);
+      height: 26px; background: var(--strata-layer-01); border: 1px solid var(--strata-border);
       position: relative; overflow: hidden;
     }
     .dur-fill {
       position: absolute; top: 0; left: 0; height: 100%; width: 0;
-      background: var(--strata-interactive);
-      /* animation set via JS */
+      background: var(--strata-text-primary);
     }
     .dur-fill.is-running { width: 100%; }
     .dur-ms {
-      width: 56px; flex-shrink: 0; font-size: var(--type-xs); font-family: var(--font-mono);
-      color: var(--strata-text-disabled); text-align: left;
+      font-size: var(--type-xs); font-family: var(--font-mono);
+      color: var(--strata-text-disabled); text-align: right;
     }
 
-    /* ── Easing curve canvas ── */
+    /* Easing curve canvas */
     .ease-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3);
       margin-bottom: var(--space-3);
     }
     @media (max-width: 720px) { .ease-grid { grid-template-columns: repeat(2, 1fr); } }
-    .ease-cell {
-      display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
-    }
+    .ease-cell { display: flex; flex-direction: column; gap: var(--space-05); }
     .ease-canvas {
       width: 100%; aspect-ratio: 1; background: var(--strata-layer-01);
-      border: 1px solid var(--strata-border-subtle);
+      border: 1px solid var(--strata-border);
     }
     .ease-label {
-      font-size: var(--type-xs); font-family: var(--font-mono); color: var(--strata-text-secondary);
+      font-size: var(--type-xs); font-family: var(--font-mono); font-weight: 500; color: var(--strata-text-primary);
+      margin-top: 4px;
     }
     .ease-css {
-      font-size: 10px; font-family: var(--font-mono); color: var(--strata-text-disabled);
-      word-break: break-all; text-align: center;
+      font-size: 11px; font-family: var(--font-mono); color: var(--strata-text-disabled);
+      word-break: break-all;
     }
 
-    /* ── Live transition demos ── */
+    /* Live transition demos */
     .demo-stage {
-      display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-3);
+      display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-3);
+      padding: var(--space-3);
+      background: var(--strata-layer-01);
+      border: 1px solid var(--strata-border);
     }
     .demo-box-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+      display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-05);
     }
     .demo-box {
-      width: 64px; height: 64px; background: var(--strata-interactive); opacity: 1;
+      width: 56px; height: 56px; background: var(--strata-text-primary); opacity: 1;
       transform: translateY(0);
     }
+    .demo-box--signal {
+      background: var(--strata-interactive);
+    }
     .demo-box--enter {
-      opacity: 0; transform: translateY(24px);
+      opacity: 0; transform: translateY(20px);
       transition: opacity var(--threshold-duration-slow) var(--threshold-ease-out),
                   transform var(--threshold-duration-slow) var(--threshold-ease-out);
     }
-    .demo-box--enter.is-visible {
-      opacity: 1; transform: translateY(0);
-    }
+    .demo-box--enter.is-visible { opacity: 1; transform: translateY(0); }
     .demo-box--exit {
       opacity: 1; transform: translateY(0);
       transition: opacity var(--threshold-duration-base) var(--threshold-ease-in),
                   transform var(--threshold-duration-base) var(--threshold-ease-in);
     }
-    .demo-box--exit.is-hidden {
-      opacity: 0; transform: translateY(-24px);
-    }
+    .demo-box--exit.is-hidden { opacity: 0; transform: translateY(-20px); }
     .demo-box--toggle {
       transition: transform var(--threshold-duration-base) var(--threshold-ease-in-out);
     }
-    .demo-box--toggle.is-moved {
-      transform: translateX(120px);
-    }
+    .demo-box--toggle.is-moved { transform: translateX(96px); }
     .demo-box--scale {
       transition: transform var(--threshold-duration-base) var(--threshold-ease-out);
     }
-    .demo-box--scale.is-scaled {
-      transform: scale(1.3);
-    }
+    .demo-box--scale.is-scaled { transform: scale(1.25); }
 
-    /* ── Stagger demo ── */
-    .stagger-row { display: flex; gap: 2px; margin-bottom: var(--space-2); }
+    /* Stagger demo */
+    .stagger-row { display: flex; align-items: flex-end; gap: 3px; height: 72px; margin-bottom: var(--space-2); }
     .stagger-bar {
-      width: 32px; height: 48px; background: var(--strata-interactive);
+      width: 28px; height: 48px; background: var(--strata-text-primary);
       opacity: 0; transform: scaleY(0); transform-origin: bottom;
       transition: opacity var(--threshold-duration-slow) var(--threshold-ease-out),
                   transform var(--threshold-duration-slow) var(--threshold-ease-out);
       transition-delay: calc(var(--i, 0) * 50ms);
     }
-    .stagger-bar.is-visible {
-      opacity: 1; transform: scaleY(1);
-    }
+    .stagger-bar.is-visible { opacity: 1; transform: scaleY(1); }
 
-    /* ── Composed transition demos ── */
+    /* Composed transition demos */
     .shorthand-demo {
-      display: flex; gap: var(--space-3); flex-wrap: wrap;
-      margin-bottom: var(--space-3);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      margin-bottom: var(--space-2);
     }
+    @media (max-width: 680px) { .shorthand-demo { grid-template-columns: 1fr; } }
     .sh-card {
-      flex: 1; min-width: 180px; padding: var(--space-3);
-      background: var(--strata-layer-01); border: 1px solid var(--strata-border-subtle);
-      transition: background var(--threshold-fast), border-color var(--threshold-fast);
+      padding: var(--space-2) var(--space-3);
+      background: var(--strata-layer-01);
+      transition: background var(--threshold-fast);
       cursor: pointer;
     }
-    .sh-card:hover {
-      background: var(--strata-layer-02); border-color: var(--strata-interactive);
-    }
-    .sh-card__title {
-      font-size: var(--type-sm); font-weight: 600; color: var(--strata-text-primary);
-      margin-bottom: 4px;
-    }
-    .sh-card__sub {
-      font-size: var(--type-xs); font-family: var(--font-mono); color: var(--strata-text-disabled);
-    }
+    .sh-card:hover { background: var(--strata-layer-02); }
+    .sh-card__title { font-size: var(--type-xs); font-family: var(--font-mono); font-weight: 500; color: var(--strata-text-primary); margin-bottom: 4px; }
+    .sh-card__sub { font-size: var(--type-xs); color: var(--strata-text-secondary); }
 
-    /* ── Token reference table ── */
-    .token-grid {
-      display: grid; grid-template-columns: auto 1fr auto; gap: 0;
-      border: 1px solid var(--strata-border); margin-bottom: var(--space-3);
-    }
-    .token-grid > div {
-      padding: 8px var(--space-2); border-bottom: 1px solid var(--strata-border-subtle);
-      font-size: var(--type-xs); font-family: var(--font-mono);
-    }
-    .token-grid > div:nth-child(-n+3) {
-      background: var(--strata-layer-01); font-weight: 600;
-      color: var(--strata-text-secondary); font-family: var(--font-sans); font-size: var(--type-sm); font-weight: 500;
-    }
-    .token-name { color: var(--strata-interactive); }
-    .token-value { color: var(--strata-text-secondary); }
-    .token-use { color: var(--strata-text-disabled); }
-
-    /* ── Reduced motion indicator ── */
-    .rm-indicator {
-      display: inline-flex; align-items: center; gap: var(--space-1);
-      font-size: var(--type-xs); font-family: var(--font-mono);
-      padding: 4px var(--space-2); background: var(--strata-layer-01);
-      border: 1px solid var(--strata-border-subtle);
-    }
-    .rm-dot {
-      width: 8px; height: 8px;
-      background: var(--strata-success);
-      animation: rm-pulse 1s infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .rm-dot { animation: none; background: var(--strata-warning); }
-      .rm-indicator::after { content: " (reduced motion active)"; color: var(--strata-warning); }
-    }
-    @keyframes rm-pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
-    /* ── GIF section ── */
+    /* GIF section */
     .gif-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);
-      margin-bottom: var(--space-3);
     }
     @media (max-width: 720px) { .gif-grid { grid-template-columns: 1fr; } }
     .gif-wrap {
-      background: var(--strata-layer-01); border: 1px solid var(--strata-border-subtle);
-      overflow: hidden;
+      background: var(--strata-layer-01); border: 1px solid var(--strata-border);
     }
     .gif-wrap img { width: 100%; display: block; }
     .gif-caption {
-      padding: 6px var(--space-2); font-size: var(--type-xs); font-family: var(--font-mono);
-      color: var(--strata-text-disabled); border-top: 1px solid var(--strata-border-subtle);
+      padding: 6px var(--space-15); font-size: var(--type-xs); font-family: var(--font-mono);
+      color: var(--strata-text-secondary); border-top: 1px solid var(--strata-border-subtle);
     }
   </style>
 </head>
@@ -215,280 +180,233 @@
       <span class="threshold-toggle__bar"></span>
       <span class="threshold-toggle__bar"></span>
     </button>
-    <span class="monad-header__name">Monad System</span>
+    <span class="monad-header__name">Monad</span>
     <nav class="threshold-nav" data-mn-threshold-nav aria-label="Sections">
-      <a href="#tokens">Tokens</a>
+      <a href="../index.html">Index</a>
+      <a href="#tokens" class="active">Tokens</a>
       <a href="#durations">Durations</a>
       <a href="#easings">Easings</a>
-      <a href="#live">Live Demos</a>
+      <a href="#live">Transitions</a>
       <a href="#stagger">Stagger</a>
       <a href="#reduced">Reduced Motion</a>
       <a href="components.html">Components</a>
     </nav>
     <div class="monad-header__actions">
+      <a class="atomos-btn atomos-btn--ghost atomos-btn--sm mn-hide-sm" href="dashboard.html">Dashboard</a>
       <button class="strata-toggle" data-mn-theme-toggle aria-label="Toggle theme">&#9681;</button>
     </div>
   </header>
 
-  <main style="max-width:1200px; margin:0 auto; padding:var(--space-6) var(--space-4);">
+  <main class="sheet">
 
-    <!-- ═══════════════════════════════════════════════════════════
-         INTRO
-         ═══════════════════════════════════════════════════════════ -->
-    <div style="margin-bottom:var(--space-6);">
-      <h1 style="font-size:var(--type-3xl); font-weight:500; margin-bottom:var(--space-1);">Motion tokens</h1>
-      <p style="font-size:var(--type-base); color:var(--strata-text-secondary); max-width:640px; margin-bottom:var(--space-2);">
-        The compiler reads durations and easing curves from <code style="font-family:var(--font-mono); font-size:var(--type-sm);">colors.json</code>. It writes them to CSS, SwiftUI, C#/Unity, Python and JS. All transitions use these tokens.
-      </p>
-      <div class="rm-indicator">
-        <div class="rm-dot"></div>
-        <span style="color:var(--strata-text-secondary);">motion status</span>
+    <header class="sheet-head">
+      <div class="sheet-head__meta">
+        <span>MOTION TOKENS</span>
+        <span>DEFAULT: 80 MS LINEAR</span>
       </div>
-    </div>
+      <h1>Motion tokens</h1>
+      <p>Four durations and four cubic-bezier curves compiled from <code>colors.json</code> to CSS, JavaScript, Unity C#, SwiftUI, Python, and C++.</p>
+    </header>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         ANIMATED GIF VISUALIZATIONS
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="gifs">
-      <div class="section__head">
-        <span class="section__title">Curve visualizations</span>
-        <span class="section__tier">Threshold / Reference</span>
-      </div>
-      <p class="section__desc">The compiler draws these images from the Motion tokens in <code>colors.json</code>. The curves show progress from 0 to 1. The bars show relative duration.</p>
-      <div class="gif-grid">
-        <div class="gif-wrap">
-          <img src="../build/motion_easing_curves.gif" alt="Easing curves visualization">
-          <div class="gif-caption">motion_easing_curves.gif — cubic-bezier curves with animated progress</div>
+    <!-- 1 TOKENS -->
+    <section class="monad-section" id="tokens">
+      <header>
+        <span class="monad-section__num">1</span>
+        <h2 class="monad-section__title">Tokens</h2>
+        <p class="monad-section__intro">Duration and easing variables emitted in <code>build/monad.css</code>.</p>
+      </header>
+      <div class="monad-section__body">
+        <div class="atomos-table-wrap" style="margin-bottom:var(--space-4);">
+          <table class="atomos-table">
+            <thead>
+              <tr><th>Token</th><th>Value</th><th>Typical use</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>--threshold-duration-fast</code></td><td class="mn-text-mono">80ms</td><td>Hover, focus, toggle, color change</td></tr>
+              <tr><td><code>--threshold-duration-base</code></td><td class="mn-text-mono">160ms</td><td>Menu, tooltip, modal</td></tr>
+              <tr><td><code>--threshold-duration-slow</code></td><td class="mn-text-mono">280ms</td><td>Drawer, accordion</td></tr>
+              <tr><td><code>--threshold-duration-slower</code></td><td class="mn-text-mono">440ms</td><td>Page entrance</td></tr>
+              <tr><td><code>--threshold-ease-linear</code></td><td class="mn-text-mono">linear</td><td>Constant-rate transitions</td></tr>
+              <tr><td><code>--threshold-ease-out</code></td><td class="mn-text-mono">cubic-bezier(0.16, 1, 0.3, 1)</td><td>Decelerating entrance</td></tr>
+              <tr><td><code>--threshold-ease-in</code></td><td class="mn-text-mono">cubic-bezier(0.7, 0, 0.84, 0)</td><td>Accelerating exit</td></tr>
+              <tr><td><code>--threshold-ease-in-out</code></td><td class="mn-text-mono">cubic-bezier(0.65, 0, 0.35, 1)</td><td>Symmetric toggle</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="gif-wrap">
-          <img src="../build/motion_durations.gif" alt="Duration visualization">
-          <div class="gif-caption">motion_durations.gif — relative duration comparison</div>
+
+        <div class="gif-grid" id="gifs">
+          <div class="gif-wrap">
+            <img src="../build/motion_easing_curves.gif" alt="Easing curves visualization">
+            <div class="gif-caption">Fig 1.1 · build/motion_easing_curves.gif</div>
+          </div>
+          <div class="gif-wrap">
+            <img src="../build/motion_durations.gif" alt="Duration bars visualization">
+            <div class="gif-caption">Fig 1.2 · build/motion_durations.gif</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         TOKEN REFERENCE
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="tokens">
-      <div class="section__head">
-        <span class="section__title">Token reference</span>
-        <span class="section__tier">Threshold / Tokens</span>
-      </div>
-      <p class="section__desc">Duration and easing tokens are in <code>:root</code> with the Strata colour tokens. The shorthand tokens keep <code>var(--threshold-fast)</code> working in older code.</p>
-
-      <p style="font-size:var(--type-sm); font-weight:500; color:var(--strata-text-primary); margin-bottom:var(--space-1);">Durations</p>
-      <div class="token-grid">
-        <div>Token</div><div>Value</div><div>Use</div>
-        <div class="token-name">--threshold-duration-fast</div><div class="token-value">80ms</div><div class="token-use">Toggle, hover, color</div>
-        <div class="token-name">--threshold-duration-base</div><div class="token-value">160ms</div><div class="token-use">Menu, tooltip, state</div>
-        <div class="token-name">--threshold-duration-slow</div><div class="token-value">280ms</div><div class="token-use">Accordion, drawer</div>
-        <div class="token-name">--threshold-duration-slower</div><div class="token-value">440ms</div><div class="token-use">Page transitions</div>
-      </div>
-
-      <p style="font-size:var(--type-sm); font-weight:500; color:var(--strata-text-primary); margin-bottom:var(--space-1); margin-top:var(--space-3);">Easing curves</p>
-      <div class="token-grid">
-        <div>Token</div><div>Value</div><div>Use</div>
-        <div class="token-name">--threshold-ease-linear</div><div class="token-value">linear</div><div class="token-use">Data updates, progress</div>
-        <div class="token-name">--threshold-ease-out</div><div class="token-value">cubic-bezier(0.16, 1, 0.3, 1)</div><div class="token-use">Elements entering</div>
-        <div class="token-name">--threshold-ease-in</div><div class="token-value">cubic-bezier(0.7, 0, 0.84, 0)</div><div class="token-use">Elements leaving</div>
-        <div class="token-name">--threshold-ease-in-out</div><div class="token-value">cubic-bezier(0.65, 0, 0.35, 1)</div><div class="token-use">State toggles</div>
-      </div>
-
-      <p style="font-size:var(--type-sm); font-weight:500; color:var(--strata-text-primary); margin-bottom:var(--space-1); margin-top:var(--space-3);">Composed shorthands</p>
-      <div class="token-grid">
-        <div>Token</div><div>Expands To</div><div>Use</div>
-        <div class="token-name">--threshold-fast</div><div class="token-value">var(--threshold-duration-fast) var(--threshold-ease-linear)</div><div class="token-use">Micro-interactions</div>
-        <div class="token-name">--threshold-base</div><div class="token-value">var(--threshold-duration-base) var(--threshold-ease-linear)</div><div class="token-use">State changes</div>
-        <div class="token-name">--threshold-slow</div><div class="token-value">var(--threshold-duration-slow) var(--threshold-ease-linear)</div><div class="token-use">Layout shifts</div>
+    <!-- 2 DURATIONS -->
+    <section class="monad-section" id="durations">
+      <header>
+        <span class="monad-section__num">2</span>
+        <h2 class="monad-section__title">Durations</h2>
+        <p class="monad-section__intro">Click Run to fill all four bars at real speed.</p>
+      </header>
+      <div class="monad-section__body">
+        <div style="margin-bottom:var(--space-2); display:flex; gap:var(--space-1);">
+          <button class="atomos-btn atomos-btn--primary atomos-btn--sm" id="dur-play">Run</button>
+          <button class="atomos-btn atomos-btn--ghost atomos-btn--sm" id="dur-reset">Reset</button>
+        </div>
+        <div class="dur-grid">
+          <div class="dur-row">
+            <div class="dur-label">fast</div>
+            <div class="dur-track"><div class="dur-fill" style="transition: width var(--threshold-duration-fast) var(--threshold-ease-linear);"></div></div>
+            <div class="dur-ms">80ms</div>
+          </div>
+          <div class="dur-row">
+            <div class="dur-label">base</div>
+            <div class="dur-track"><div class="dur-fill" style="transition: width var(--threshold-duration-base) var(--threshold-ease-linear);"></div></div>
+            <div class="dur-ms">160ms</div>
+          </div>
+          <div class="dur-row">
+            <div class="dur-label">slow</div>
+            <div class="dur-track"><div class="dur-fill" style="transition: width var(--threshold-duration-slow) var(--threshold-ease-linear);"></div></div>
+            <div class="dur-ms">280ms</div>
+          </div>
+          <div class="dur-row">
+            <div class="dur-label">slower</div>
+            <div class="dur-track"><div class="dur-fill" style="transition: width var(--threshold-duration-slower) var(--threshold-ease-linear);"></div></div>
+            <div class="dur-ms">440ms</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         DURATION VISUALIZER
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="durations">
-      <div class="section__head">
-        <span class="section__title">Duration comparison</span>
-        <span class="section__tier">Threshold / Duration</span>
+    <!-- 3 EASING CURVES -->
+    <section class="monad-section" id="easings">
+      <header>
+        <span class="monad-section__num">3</span>
+        <h2 class="monad-section__title">Easing curves</h2>
+        <p class="monad-section__intro">Canvas plots read <code>--strata-*</code> tokens when the theme changes.</p>
+      </header>
+      <div class="monad-section__body">
+        <div style="margin-bottom:var(--space-2);">
+          <button class="atomos-btn atomos-btn--primary atomos-btn--sm" id="ease-play">Trace curves</button>
+        </div>
+        <div class="ease-grid">
+          <div class="ease-cell">
+            <canvas class="ease-canvas" data-ease="linear" width="200" height="200"></canvas>
+            <div class="ease-label">linear</div>
+            <div class="ease-css">y = x</div>
+          </div>
+          <div class="ease-cell">
+            <canvas class="ease-canvas" data-ease="ease-out" width="200" height="200"></canvas>
+            <div class="ease-label">ease-out</div>
+            <div class="ease-css">cubic-bezier(0.16, 1, 0.3, 1)</div>
+          </div>
+          <div class="ease-cell">
+            <canvas class="ease-canvas" data-ease="ease-in" width="200" height="200"></canvas>
+            <div class="ease-label">ease-in</div>
+            <div class="ease-css">cubic-bezier(0.7, 0, 0.84, 0)</div>
+          </div>
+          <div class="ease-cell">
+            <canvas class="ease-canvas" data-ease="ease-in-out" width="200" height="200"></canvas>
+            <div class="ease-label">ease-in-out</div>
+            <div class="ease-css">cubic-bezier(0.65, 0, 0.35, 1)</div>
+          </div>
+        </div>
       </div>
-      <p class="section__desc">Click "Play" to start all four durations at the same time. Each bar fills at its real speed.</p>
-      <div style="margin-bottom:var(--space-2);">
-        <button class="atomos-btn atomos-btn--primary atomos-btn--sm" id="dur-play">Play</button>
-        <button class="atomos-btn atomos-btn--ghost atomos-btn--sm" id="dur-reset">Reset</button>
-      </div>
-      <div class="dur-grid">
-        <div class="dur-row">
-          <div class="dur-label">fast</div>
-          <div class="dur-track"><div class="dur-fill" data-dur="fast" style="transition: width var(--threshold-duration-fast) linear;"></div></div>
-          <div class="dur-ms">80ms</div>
-        </div>
-        <div class="dur-row">
-          <div class="dur-label">base</div>
-          <div class="dur-track"><div class="dur-fill" data-dur="base" style="transition: width var(--threshold-duration-base) linear;"></div></div>
-          <div class="dur-ms">160ms</div>
-        </div>
-        <div class="dur-row">
-          <div class="dur-label">slow</div>
-          <div class="dur-track"><div class="dur-fill" data-dur="slow" style="transition: width var(--threshold-duration-slow) linear;"></div></div>
-          <div class="dur-ms">280ms</div>
-        </div>
-        <div class="dur-row">
-          <div class="dur-label">slower</div>
-          <div class="dur-track"><div class="dur-fill" data-dur="slower" style="transition: width var(--threshold-duration-slower) linear;"></div></div>
-          <div class="dur-ms">440ms</div>
-        </div>
-      </div>
-      <div class="code-block">transition: width var(--threshold-duration-base) linear;</div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         EASING CURVES (live canvas)
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="easings">
-      <div class="section__head">
-        <span class="section__title">Easing curves</span>
-        <span class="section__tier">Threshold / Easing</span>
+    <!-- 4 TRANSITIONS -->
+    <section class="monad-section" id="live">
+      <header>
+        <span class="monad-section__num">4</span>
+        <h2 class="monad-section__title">Transitions</h2>
+        <p class="monad-section__intro">Combine duration and easing tokens for enter, exit, toggle, and scale states.</p>
+      </header>
+      <div class="monad-section__body">
+        <div style="margin-bottom:var(--space-2); display:flex; gap:var(--space-1);">
+          <button class="atomos-btn atomos-btn--primary atomos-btn--sm" id="demo-trigger">Trigger</button>
+          <button class="atomos-btn atomos-btn--ghost atomos-btn--sm" id="demo-reset">Reset</button>
+        </div>
+        <div class="demo-stage">
+          <div class="demo-box-wrap">
+            <div class="demo-box demo-box--enter" id="demo-enter"></div>
+            <span class="mn-text-mono" style="font-size:var(--type-xs); color:var(--strata-text-secondary);">enter · slow + ease-out</span>
+          </div>
+          <div class="demo-box-wrap">
+            <div class="demo-box demo-box--exit" id="demo-exit"></div>
+            <span class="mn-text-mono" style="font-size:var(--type-xs); color:var(--strata-text-secondary);">exit · base + ease-in</span>
+          </div>
+          <div class="demo-box-wrap" style="min-width:170px;">
+            <div class="demo-box demo-box--toggle demo-box--signal" id="demo-toggle"></div>
+            <span class="mn-text-mono" style="font-size:var(--type-xs); color:var(--strata-text-secondary);">toggle · base + ease-in-out</span>
+          </div>
+          <div class="demo-box-wrap">
+            <div class="demo-box demo-box--scale" id="demo-scale"></div>
+            <span class="mn-text-mono" style="font-size:var(--type-xs); color:var(--strata-text-secondary);">scale · base + ease-out</span>
+          </div>
+        </div>
+
+        <div class="monad-matrix shorthand-demo">
+          <div class="sh-card">
+            <div class="sh-card__title">--threshold-fast</div>
+            <div class="sh-card__sub">80 ms linear hover</div>
+          </div>
+          <div class="sh-card" style="transition: background var(--threshold-base);">
+            <div class="sh-card__title">--threshold-base</div>
+            <div class="sh-card__sub">160 ms linear hover</div>
+          </div>
+          <div class="sh-card" style="transition: background var(--threshold-slow);">
+            <div class="sh-card__title">--threshold-slow</div>
+            <div class="sh-card__sub">280 ms linear hover</div>
+          </div>
+        </div>
       </div>
-      <p class="section__desc">Each canvas draws a curve from 0 to 1 and moves a dot along it. Click "Animate" to start.</p>
-      <div style="margin-bottom:var(--space-2);">
-        <button class="atomos-btn atomos-btn--primary atomos-btn--sm" id="ease-play">Animate</button>
-      </div>
-      <div class="ease-grid">
-        <div class="ease-cell">
-          <canvas class="ease-canvas" data-ease="linear" width="200" height="200"></canvas>
-          <div class="ease-label">linear</div>
-          <div class="ease-css">y = x</div>
-        </div>
-        <div class="ease-cell">
-          <canvas class="ease-canvas" data-ease="ease-out" width="200" height="200"></canvas>
-          <div class="ease-label">ease-out</div>
-          <div class="ease-css">cubic-bezier(0.16, 1, 0.3, 1)</div>
-        </div>
-        <div class="ease-cell">
-          <canvas class="ease-canvas" data-ease="ease-in" width="200" height="200"></canvas>
-          <div class="ease-label">ease-in</div>
-          <div class="ease-css">cubic-bezier(0.7, 0, 0.84, 0)</div>
-        </div>
-        <div class="ease-cell">
-          <canvas class="ease-canvas" data-ease="ease-in-out" width="200" height="200"></canvas>
-          <div class="ease-label">ease-in-out</div>
-          <div class="ease-css">cubic-bezier(0.65, 0, 0.35, 1)</div>
-        </div>
-      </div>
-      <div class="code-block">transition: transform var(--threshold-duration-slow) var(--threshold-ease-out);</div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         LIVE TRANSITION DEMOS
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="live">
-      <div class="section__head">
-        <span class="section__title">Live transitions</span>
-        <span class="section__tier">Threshold / Interactive</span>
-      </div>
-      <p class="section__desc">These demos use CSS transitions with the motion tokens. Each demo combines one duration token with one easing token.</p>
-
-      <p style="font-size:var(--type-sm); font-weight:500; color:var(--strata-text-primary); margin-bottom:var(--space-2);">Entrance / Exit / Toggle / Scale</p>
-      <div style="margin-bottom:var(--space-2);">
-        <button class="atomos-btn atomos-btn--primary atomos-btn--sm" id="demo-trigger">Trigger All</button>
-        <button class="atomos-btn atomos-btn--ghost atomos-btn--sm" id="demo-reset">Reset</button>
-      </div>
-      <div class="demo-stage">
-        <div class="demo-box-wrap">
-          <div class="demo-box demo-box--enter" id="demo-enter"></div>
-          <span style="font-size:var(--type-xs); font-family:var(--font-mono); color:var(--strata-text-disabled);">enter</span>
-          <span style="font-size:10px; font-family:var(--font-mono); color:var(--strata-text-disabled);">slow + ease-out</span>
+    <!-- 5 STAGGER -->
+    <section class="monad-section" id="stagger">
+      <header>
+        <span class="monad-section__num">5</span>
+        <h2 class="monad-section__title">Stagger</h2>
+        <p class="monad-section__intro">Offset each item delay with <code>calc(var(--i) * 50ms)</code>.</p>
+      </header>
+      <div class="monad-section__body">
+        <div style="margin-bottom:var(--space-2); display:flex; gap:var(--space-1);">
+          <button class="atomos-btn atomos-btn--primary atomos-btn--sm" id="stagger-play">Run</button>
+          <button class="atomos-btn atomos-btn--ghost atomos-btn--sm" id="stagger-reset">Reset</button>
         </div>
-        <div class="demo-box-wrap">
-          <div class="demo-box demo-box--exit" id="demo-exit"></div>
-          <span style="font-size:var(--type-xs); font-family:var(--font-mono); color:var(--strata-text-disabled);">exit</span>
-          <span style="font-size:10px; font-family:var(--font-mono); color:var(--strata-text-disabled);">base + ease-in</span>
+        <div class="stagger-row" id="stagger-row">
+          <div class="stagger-bar" style="--i:0; height:20px;"></div>
+          <div class="stagger-bar" style="--i:1; height:28px;"></div>
+          <div class="stagger-bar" style="--i:2; height:44px;"></div>
+          <div class="stagger-bar" style="--i:3; height:36px;"></div>
+          <div class="stagger-bar" style="--i:4; height:56px;"></div>
+          <div class="stagger-bar" style="--i:5; height:48px;"></div>
+          <div class="stagger-bar" style="--i:6; height:64px;"></div>
+          <div class="stagger-bar" style="--i:7; height:40px;"></div>
+          <div class="stagger-bar" style="--i:8; height:52px;"></div>
+          <div class="stagger-bar" style="--i:9; height:32px;"></div>
         </div>
-        <div class="demo-box-wrap" style="min-width:200px;">
-          <div class="demo-box demo-box--toggle" id="demo-toggle"></div>
-          <span style="font-size:var(--type-xs); font-family:var(--font-mono); color:var(--strata-text-disabled);">toggle</span>
-          <span style="font-size:10px; font-family:var(--font-mono); color:var(--strata-text-disabled);">base + ease-in-out</span>
-        </div>
-        <div class="demo-box-wrap">
-          <div class="demo-box demo-box--scale" id="demo-scale"></div>
-          <span style="font-size:var(--type-xs); font-family:var(--font-mono); color:var(--strata-text-disabled);">scale</span>
-          <span style="font-size:10px; font-family:var(--font-mono); color:var(--strata-text-disabled);">base + ease-out</span>
-        </div>
-      </div>
-
-      <p style="font-size:var(--type-sm); font-weight:500; color:var(--strata-text-primary); margin-bottom:var(--space-2); margin-top:var(--space-3);">Hover — composed shorthands</p>
-      <div class="shorthand-demo">
-        <div class="sh-card">
-          <div class="sh-card__title">--threshold-fast</div>
-          <div class="sh-card__sub">80ms linear — hover me</div>
-        </div>
-        <div class="sh-card" style="transition: background var(--threshold-base), border-color var(--threshold-base);">
-          <div class="sh-card__title">--threshold-base</div>
-          <div class="sh-card__sub">160ms linear — hover me</div>
-        </div>
-        <div class="sh-card" style="transition: background var(--threshold-slow), border-color var(--threshold-slow);">
-          <div class="sh-card__title">--threshold-slow</div>
-          <div class="sh-card__sub">280ms linear — hover me</div>
-        </div>
-      </div>
-      <div class="code-block">/* Entrance — decelerate into position */
-transition: opacity var(--threshold-duration-slow) var(--threshold-ease-out),
+        <div class="code-block">transition: opacity var(--threshold-duration-slow) var(--threshold-ease-out),
             transform var(--threshold-duration-slow) var(--threshold-ease-out);
-
-/* Exit — accelerate out */
-transition: opacity var(--threshold-duration-base) var(--threshold-ease-in),
-            transform var(--threshold-duration-base) var(--threshold-ease-in);
-
-/* Toggle — symmetric motion */
-transition: transform var(--threshold-duration-base) var(--threshold-ease-in-out);
-
-/* Hover — composed shorthand (backward compat) */
-transition: background var(--threshold-fast), border-color var(--threshold-fast);</div>
+transition-delay: calc(var(--i, 0) * 50ms);</div>
+      </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         STAGGERED ANIMATIONS
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="stagger">
-      <div class="section__head">
-        <span class="section__title">Staggered entrance</span>
-        <span class="section__tier">Threshold / Pattern</span>
-      </div>
-      <p class="section__desc">Each bar starts <code>50ms * index</code> after the first. A CSS custom property sets the index. Limit the total delay. For example, 10 items at 50ms take 500ms. The demo uses <code>--threshold-duration-slow</code> and <code>--threshold-ease-out</code>.</p>
-      <div style="margin-bottom:var(--space-2);">
-        <button class="atomos-btn atomos-btn--primary atomos-btn--sm" id="stagger-play">Play</button>
-        <button class="atomos-btn atomos-btn--ghost atomos-btn--sm" id="stagger-reset">Reset</button>
-      </div>
-      <div class="stagger-row" id="stagger-row">
-        <div class="stagger-bar" style="--i:0; height:20px;"></div>
-        <div class="stagger-bar" style="--i:1; height:28px;"></div>
-        <div class="stagger-bar" style="--i:2; height:44px;"></div>
-        <div class="stagger-bar" style="--i:3; height:36px;"></div>
-        <div class="stagger-bar" style="--i:4; height:56px;"></div>
-        <div class="stagger-bar" style="--i:5; height:48px;"></div>
-        <div class="stagger-bar" style="--i:6; height:64px;"></div>
-        <div class="stagger-bar" style="--i:7; height:40px;"></div>
-        <div class="stagger-bar" style="--i:8; height:52px;"></div>
-        <div class="stagger-bar" style="--i:9; height:32px;"></div>
-      </div>
-      <div class="code-block">.bar {
-  transition: opacity var(--threshold-duration-slow) var(--threshold-ease-out),
-              transform var(--threshold-duration-slow) var(--threshold-ease-out);
-  transition-delay: calc(var(--i, 0) * 50ms);
-}</div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════
-         REDUCED MOTION
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="reduced">
-      <div class="section__head">
-        <span class="section__title">Reduced motion</span>
-        <span class="section__tier">Threshold / Accessibility</span>
-      </div>
-      <p class="section__desc">When <code>prefers-reduced-motion: reduce</code> is on, all <code>--threshold-duration-*</code> tokens change to <code>0.01ms</code>. The shorthand tokens use the same values. Components do not need their own overrides.</p>
-      <div class="code-block">@media (prefers-reduced-motion: reduce) {
+    <!-- 6 REDUCED MOTION & PLATFORMS -->
+    <section class="monad-section" id="reduced">
+      <header>
+        <span class="monad-section__num">6</span>
+        <h2 class="monad-section__title">Reduced motion and outputs</h2>
+        <p class="monad-section__intro">Under <code>prefers-reduced-motion: reduce</code>, all duration variables resolve to <code>0.01ms</code>.</p>
+      </header>
+      <div class="monad-section__body">
+        <div class="code-block" style="margin-top:0; margin-bottom:var(--space-4);">@media (prefers-reduced-motion: reduce) {
   :root, [data-strata="light"] {
     --threshold-duration-fast:   0.01ms;
     --threshold-duration-base:   0.01ms;
@@ -496,70 +414,21 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
     --threshold-duration-slower: 0.01ms;
   }
 }</div>
-      <div class="atomos-notice atomos-notice--info" style="margin-top:var(--space-3); max-width:640px;">
-        <span class="atomos-notice__icon">i</span>
-        <div class="atomos-notice__body">
-          <div class="atomos-notice__title">Test it</div>
-          <div class="atomos-notice__msg">Turn on reduced motion in your OS settings. Then play a demo again. Each animation goes to its end state immediately.</div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         CROSS-PLATFORM REFERENCE
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="platforms">
-      <div class="section__head">
-        <span class="section__title">Cross-platform output</span>
-        <span class="section__tier">Threshold / Platforms</span>
-      </div>
-      <p class="section__desc">The compiler writes the motion tokens from <code>colors.json</code> to 5 platform targets. Each target gets the same values.</p>
-
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:1px; background:var(--strata-border);">
-        <div class="atomos-card">
-          <div class="atomos-card__header">
-            <span class="atomos-card__title">CSS</span>
-            <span class="atomos-tag atomos-tag--info">monad.css</span>
-          </div>
-          <div class="atomos-card__body">
-            <code style="font-size:var(--type-xs); color:var(--strata-text-secondary);">var(--threshold-duration-fast)<br>var(--threshold-ease-out)</code>
-          </div>
-        </div>
-        <div class="atomos-card">
-          <div class="atomos-card__header">
-            <span class="atomos-card__title">SwiftUI</span>
-            <span class="atomos-tag atomos-tag--success">MonadMotion.swift</span>
-          </div>
-          <div class="atomos-card__body">
-            <code style="font-size:var(--type-xs); color:var(--strata-text-secondary);">MonadMotion.durationFast<br>MonadMotion.easeOut</code>
-          </div>
-        </div>
-        <div class="atomos-card">
-          <div class="atomos-card__header">
-            <span class="atomos-card__title">Unity C#</span>
-            <span class="atomos-tag atomos-tag--warning">MotionTokens.cs</span>
-          </div>
-          <div class="atomos-card__body">
-            <code style="font-size:var(--type-xs); color:var(--strata-text-secondary);">MotionTokens.DurationFast<br>MotionTokens.EaseOut</code>
-          </div>
-        </div>
-        <div class="atomos-card">
-          <div class="atomos-card__header">
-            <span class="atomos-card__title">Python</span>
-            <span class="atomos-tag atomos-tag--neutral">seaborn_palette.py</span>
-          </div>
-          <div class="atomos-card__body">
-            <code style="font-size:var(--type-xs); color:var(--strata-text-secondary);">MOTION_DURATIONS["fast"]<br>MOTION_EASINGS["ease_out"]</code>
-          </div>
-        </div>
-        <div class="atomos-card">
-          <div class="atomos-card__header">
-            <span class="atomos-card__title">JavaScript</span>
-            <span class="atomos-tag atomos-tag--info">monad.js</span>
-          </div>
-          <div class="atomos-card__body">
-            <code style="font-size:var(--type-xs); color:var(--strata-text-secondary);">MN.motion.duration.fast<br>MN.motion.easing.easeOut</code>
-          </div>
+        <div class="atomos-table-wrap" id="platforms">
+          <table class="atomos-table">
+            <thead>
+              <tr><th>Platform</th><th>Artifact</th><th>Generated API</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>CSS</td><td><code>build/monad.css</code></td><td><code>var(--threshold-duration-fast)</code> · <code>var(--threshold-ease-out)</code></td></tr>
+              <tr><td>JavaScript</td><td><code>build/monad.js</code></td><td><code>MN.motion.duration.fast</code> · <code>MN.motion.easing.easeOut</code></td></tr>
+              <tr><td>SwiftUI</td><td><code>MonadMotion.swift</code></td><td><code>MonadMotion.durationFast</code> · <code>MonadMotion.easeOut</code></td></tr>
+              <tr><td>Unity C#</td><td><code>MotionTokens.cs</code></td><td><code>MotionTokens.DurationFast</code> · <code>MotionTokens.EaseOut</code></td></tr>
+              <tr><td>C++ / Arduino</td><td><code>MonadMotion.h</code></td><td><code>monad::motion::DURATION_FAST_MS</code> · <code>monad::motion::EASE_OUT</code></td></tr>
+              <tr><td>Python</td><td><code>seaborn_palette.py</code></td><td><code>MOTION_DURATIONS["fast"]</code> · <code>MOTION_EASINGS["ease_out"]</code></td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -570,7 +439,6 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
   (function () {
     'use strict';
 
-    // ── Cubic bezier math ──
     var CURVES = {
       'linear':      null,
       'ease-out':    [0.16, 1, 0.3, 1],
@@ -578,10 +446,13 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
       'ease-in-out': [0.65, 0, 0.35, 1]
     };
 
+    function token(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
     function cubicBezierY(pts, x) {
       if (!pts) return x;
       var x1 = pts[0], y1 = pts[1], x2 = pts[2], y2 = pts[3];
-      // Newton's method to find t for given x
       var t = x;
       for (var i = 0; i < 8; i++) {
         var cx = 3*x1*t*(1-t)*(1-t) + 3*x2*t*t*(1-t) + t*t*t - x;
@@ -593,28 +464,21 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
       return 3*y1*t*(1-t)*(1-t) + 3*y2*t*t*(1-t) + t*t*t;
     }
 
-    // ── Draw easing curves ──
-    var style = getComputedStyle(document.documentElement);
-    var colors = {
-      'linear':      '#7D8794',
-      'ease-out':    '#2B9ED1',
-      'ease-in':     '#D64C45',
-      'ease-in-out': '#1E88C8'
-    };
-
     function drawCurve(canvas, name) {
       var ctx = canvas.getContext('2d');
       var w = canvas.width, h = canvas.height;
       var pad = 24;
       var pts = CURVES[name];
 
-      // bg
-      var isDark = document.documentElement.dataset.strata !== 'light';
-      ctx.fillStyle = isDark ? '#171A1E' : '#ffffff';
+      var panel = token('--strata-layer-01');
+      var grid  = token('--strata-border-subtle');
+      var rule  = token('--strata-border');
+      var ink   = token('--strata-text-primary');
+
+      ctx.fillStyle = panel;
       ctx.fillRect(0, 0, w, h);
 
-      // grid
-      ctx.strokeStyle = isDark ? '#2A313A' : '#E3E8EE';
+      ctx.strokeStyle = grid;
       ctx.lineWidth = 1;
       for (var g = 0; g <= 4; g++) {
         var gx = pad + (w - 2*pad) * g/4;
@@ -623,8 +487,7 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
         ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(w - pad, gy); ctx.stroke();
       }
 
-      // diagonal reference
-      ctx.strokeStyle = isDark ? '#3A434F' : '#BCC6D2';
+      ctx.strokeStyle = rule;
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -633,9 +496,8 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // curve
-      ctx.strokeStyle = colors[name];
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       for (var i = 0; i <= 100; i++) {
         var x = i / 100;
@@ -659,28 +521,26 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
       var py = (h - pad) - (h - 2*pad) * y;
 
       drawCurve(canvas, name);
-      ctx.fillStyle = '#EEF2F6';
+      ctx.fillStyle = token('--strata-text-primary');
       ctx.fillRect(px - 4, py - 4, 8, 8);
     }
 
-    document.querySelectorAll('.ease-canvas').forEach(function (c) {
-      drawCurve(c, c.dataset.ease);
-    });
-
-    // Re-draw on theme change
-    var observer = new MutationObserver(function () {
+    function paintAll() {
       document.querySelectorAll('.ease-canvas').forEach(function (c) {
         drawCurve(c, c.dataset.ease);
       });
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-strata'] });
+    }
+    paintAll();
 
-    // ── Easing animation ──
+    var observer = new MutationObserver(paintAll);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-strata'] });
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', paintAll);
+
     var easeAnimId = null;
     document.getElementById('ease-play').addEventListener('click', function () {
       if (easeAnimId) cancelAnimationFrame(easeAnimId);
       var start = null;
-      var dur = 1500;
+      var dur = 1200;
       function frame(ts) {
         if (!start) start = ts;
         var p = Math.min((ts - start) / dur, 1);
@@ -688,18 +548,11 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
           drawDot(c, c.dataset.ease, p);
         });
         if (p < 1) easeAnimId = requestAnimationFrame(frame);
-        else {
-          setTimeout(function () {
-            document.querySelectorAll('.ease-canvas').forEach(function (c) {
-              drawCurve(c, c.dataset.ease);
-            });
-          }, 800);
-        }
+        else setTimeout(paintAll, 600);
       }
       easeAnimId = requestAnimationFrame(frame);
     });
 
-    // ── Duration bars ──
     document.getElementById('dur-play').addEventListener('click', function () {
       document.querySelectorAll('.dur-fill').forEach(function (el) {
         el.classList.remove('is-running');
@@ -721,7 +574,6 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
       });
     });
 
-    // ── Live demo triggers ──
     document.getElementById('demo-trigger').addEventListener('click', function () {
       document.getElementById('demo-enter').classList.add('is-visible');
       document.getElementById('demo-exit').classList.add('is-hidden');
@@ -735,7 +587,6 @@ transition: background var(--threshold-fast), border-color var(--threshold-fast)
       document.getElementById('demo-scale').classList.remove('is-scaled');
     });
 
-    // ── Stagger ──
     document.getElementById('stagger-play').addEventListener('click', function () {
       document.querySelectorAll('.stagger-bar').forEach(function (el) {
         el.classList.add('is-visible');

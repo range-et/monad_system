@@ -4,7 +4,7 @@
 // Provides tileable texture patterns as SwiftUI views.
 // Usage:
 //   Rectangle().monadTexture(.dot)
-//   Rectangle().monadTexture(.hatchFwd, color: MonadStrata.interactive)
+//   Rectangle().monadTexture(.hatchFwd, color: MonadStrata.textSecondary)
 
 import SwiftUI
 
@@ -133,7 +133,7 @@ public struct TexturePatternView: View {
 
 extension View {
     /// Overlay a repeating Monad texture pattern.
-    public func monadTexture(_ texture: MonadTexture, color: Color = .primary, opacity: Double = 0.6) -> some View {
+    public func monadTexture(_ texture: MonadTexture, color: Color = MonadStrata.textSecondary, opacity: Double = 0.6) -> some View {
         self.overlay(TexturePatternView(texture: texture, color: color, opacity: opacity))
     }
 }
