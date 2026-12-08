@@ -12,58 +12,60 @@ Usage:  python src/gen_motion_gifs.py
 import json
 import re
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[1]
 BUILD = REPO / "build"
 
 LABELS = {
-    "linear":      "linear",
-    "ease_out":    "ease-out",
-    "ease_in":     "ease-in",
+    "linear": "linear",
+    "ease_out": "ease-out",
+    "ease_in": "ease-in",
     "ease_in_out": "ease-in-out",
 }
 
 
-def _hex_rgb(hex_str: str, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
+def _hex_rgb(hex_str: str | None, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
     h = (hex_str or "").strip().lstrip("#")
     if len(h) == 6:
         return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
     return fallback
 
 
-def _load_font(size: int):
+def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     for name in ("JetBrainsMono-Regular.ttf", "Consolas.ttf", "consola.ttf", "Menlo.ttc", "arial.ttf"):
         try:
             return ImageFont.truetype(name, size)
-        except Exception:
+        except OSError:
             continue
     return ImageFont.load_default()
 
 
-def parse_bezier(css_val: str):
+def parse_bezier(css_val: str) -> tuple[float, float, float, float] | None:
     m = re.match(r"cubic-bezier\(\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\)", css_val.strip())
     if not m:
         return None
-    return tuple(float(v) for v in m.groups())
+    vals = [float(v) for v in m.groups()]
+    return (vals[0], vals[1], vals[2], vals[3])
 
 
-def bezier_y(pts, x: float) -> float:
+def bezier_y(pts: tuple[float, float, float, float] | None, x: float) -> float:
     if pts is None:
         return x
     x1, y1, x2, y2 = pts
     t = x
     for _ in range(12):
-        bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t ** 2 * (1 - t) + t ** 3
-        dx = 3 * x1 * (1 - t) ** 2 - 6 * x1 * t * (1 - t) + 6 * x2 * t * (1 - t) - 3 * x2 * t ** 2 + 3 * t ** 2
+        bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t**2 * (1 - t) + t**3
+        dx = 3 * x1 * (1 - t) ** 2 - 6 * x1 * t * (1 - t) + 6 * x2 * t * (1 - t) - 3 * x2 * t**2 + 3 * t**2
         if abs(dx) < 1e-10:
             break
         t -= (bx - x) / dx
         t = max(0.0, min(1.0, t))
-    return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t ** 2 * (1 - t) + t ** 3
+    return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t**2 * (1 - t) + t**3
 
 
-def _ui_hex(ui: dict, key: str, default: str) -> str:
+def _ui_hex(ui: dict | None, key: str, default: str) -> str:
     entry = ui.get(key, {}) if isinstance(ui, dict) else {}
     return entry.get("hex", default) if isinstance(entry, dict) else default
 
@@ -73,7 +75,7 @@ def gen_easing_gif(motion: dict, ui: dict, out_path: Path) -> None:
     if not easings:
         return
     keys = list(easings.keys())
-    pts_map = {k: parse_bezier(v["css"]) for k, v in easings.items()}
+    pts_map = {k: parse_bezier((v.get("css") if isinstance(v, dict) else None) or "linear") for k, v in easings.items()}
 
     bg = _hex_rgb(_ui_hex(ui, "Background", "#0D0D0C"), (13, 13, 12))
     panel = _hex_rgb(_ui_hex(ui, "Layer_01", "#151514"), (21, 21, 20))
@@ -121,10 +123,7 @@ def gen_easing_gif(motion: dict, ui: dict, out_path: Path) -> None:
                 s2 = min(cell_size, s + 4)
                 dr.line((x0 + s, y0 + cell_size - s, x0 + s2, y0 + cell_size - s2), fill=rule, width=1)
 
-            poly = [
-                (x0 + int(px * cell_size), y0 + cell_size - int(py * cell_size))
-                for px, py in curve_samples[key]
-            ]
+            poly = [(x0 + int(px * cell_size), y0 + cell_size - int(py * cell_size)) for px, py in curve_samples[key]]
             dr.line(poly, fill=ink, width=2)
 
             my = bezier_y(pts_map[key], t_norm)
@@ -150,7 +149,7 @@ def gen_duration_gif(motion: dict, ui: dict, out_path: Path) -> None:
     if not durations:
         return
     keys = list(durations.keys())
-    ms_map = {k: durations[k]["ms"] for k in keys}
+    ms_map = {k: int((durations[k].get("ms") if isinstance(durations[k], dict) else 0) or 0) for k in keys}
     max_ms = max(ms_map.values())
 
     bg = _hex_rgb(_ui_hex(ui, "Background", "#0D0D0C"), (13, 13, 12))
@@ -209,7 +208,7 @@ def main(json_path: Path | None = None, out_dir: Path | None = None) -> int:
     src_json = Path(json_path) if json_path is not None else (REPO / "colors.json")
     target_dir = Path(out_dir) if out_dir is not None else BUILD
 
-    with open(src_json, "r", encoding="utf-8") as f:
+    with open(src_json, encoding="utf-8") as f:
         data = json.load(f)
 
     motion = data.get("Motion")
@@ -217,7 +216,8 @@ def main(json_path: Path | None = None, out_dir: Path | None = None) -> int:
         print("No Motion section in colors.json, skipping GIF generation.")
         return 0
 
-    ui = data.get("Default_Colors", {}).get("General_UI_Colors", {})
+    default_colors = data.get("Default_Colors")
+    ui = (default_colors.get("General_UI_Colors") if isinstance(default_colors, dict) else None) or {}
     target_dir.mkdir(parents=True, exist_ok=True)
 
     gen_easing_gif(motion, ui, target_dir / "motion_easing_curves.gif")
@@ -226,5 +226,5 @@ def main(json_path: Path | None = None, out_dir: Path | None = None) -> int:
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover — CLI entrypoint; behavior tested via main()
     raise SystemExit(main())

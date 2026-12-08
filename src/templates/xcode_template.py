@@ -13,6 +13,7 @@ restart Xcode and select the theme via:
   Settings → Themes → Monad Dark / Monad Light
 """
 
+
 def _c(hex_color):
     """Convert #RRGGBB to Xcode's space-separated 'R G B A' float string (alpha=1)."""
     h = hex_color.lstrip("#")
@@ -77,7 +78,7 @@ def _plist(colors, fonts, title="Monad Dark"):
 
     canvas_block = "\n".join(_kv(k, colors[k]) for k in canvas_keys if k in colors)
     syntax_block = "\n".join(_nested_kv(k, colors[k]) for k in syntax_keys if k in colors)
-    font_block   = "\n".join(_nested_kv(k, v) for k, v in fonts.items())
+    font_block = "\n".join(_nested_kv(k, v) for k, v in fonts.items())
 
     return f"""\
 <?xml version="1.0" encoding="UTF-8"?>
@@ -105,6 +106,7 @@ def _plist(colors, fonts, title="Monad Dark"):
 
 
 # ─── Dark theme ───────────────────────────────────────────────────────────────
+
 
 def create_xcode_dark_theme(
     # ── Canvas ────────────────────────────────────────────────────────────────
@@ -162,61 +164,62 @@ def create_xcode_dark_theme(
 
     colors = {
         # Console
-        "DVTConsoleDebuggerInputTextColor":    _c(console_input),
-        "DVTConsoleDebuggerOutputTextColor":   _c(console_output),
-        "DVTConsoleExecStatusTextColor":       _c(console_exec_status),
-        "DVTConsoleTextBackgroundColor":       _c(console_bg),
-        "DVTConsoleTextColor":                 _c(console_fg),
-        "DVTConsoleTextInsertionPointColor":   _c(console_cursor),
+        "DVTConsoleDebuggerInputTextColor": _c(console_input),
+        "DVTConsoleDebuggerOutputTextColor": _c(console_output),
+        "DVTConsoleExecStatusTextColor": _c(console_exec_status),
+        "DVTConsoleTextBackgroundColor": _c(console_bg),
+        "DVTConsoleTextColor": _c(console_fg),
+        "DVTConsoleTextInsertionPointColor": _c(console_cursor),
         # Gutter
-        "DVTLineCounterBackgroundColor":       _c(gutter_bg),
-        "DVTLineCounterTextColor":             _c(gutter_fg),
+        "DVTLineCounterBackgroundColor": _c(gutter_bg),
+        "DVTLineCounterTextColor": _c(gutter_fg),
         # Editor canvas
-        "DVTSourceTextBackground":             _c(background),
+        "DVTSourceTextBackground": _c(background),
         "DVTSourceTextCurrentLineHighlightColor": _c(line_highlight),
-        "DVTSourceTextInsertionPointColor":    _c(insertion_point),
-        "DVTSourceTextInvisiblesColor":        _c(invisibles),
-        "DVTSourceTextSelectionColor":         _c(selection),
+        "DVTSourceTextInsertionPointColor": _c(insertion_point),
+        "DVTSourceTextInvisiblesColor": _c(invisibles),
+        "DVTSourceTextSelectionColor": _c(selection),
         # Syntax tokens
-        "xcode.syntax.attribute":                     _c(attribute),
-        "xcode.syntax.character":                     _c(character),
-        "xcode.syntax.comment":                       _c(comment),
-        "xcode.syntax.comment.doc":                   _c(comment_doc),
-        "xcode.syntax.comment.doc.keyword":           _c(comment_doc_keyword),
-        "xcode.syntax.declaration.other":             _c(declaration_other),
-        "xcode.syntax.declaration.type":              _c(declaration_type),
-        "xcode.syntax.identifier.class":              _c(identifier_class),
-        "xcode.syntax.identifier.class.system":       _c(identifier_class_system),
-        "xcode.syntax.identifier.constant":           _c(identifier_constant),
-        "xcode.syntax.identifier.constant.system":    _c(identifier_constant_system),
-        "xcode.syntax.identifier.function":           _c(identifier_function),
-        "xcode.syntax.identifier.function.system":    _c(identifier_function_system),
-        "xcode.syntax.identifier.macro":              _c(identifier_macro),
-        "xcode.syntax.identifier.macro.system":       _c(identifier_macro_system),
-        "xcode.syntax.identifier.type":               _c(identifier_type),
-        "xcode.syntax.identifier.type.system":        _c(identifier_type_system),
-        "xcode.syntax.identifier.variable":           _c(identifier_variable),
-        "xcode.syntax.identifier.variable.system":    _c(identifier_variable_system),
-        "xcode.syntax.keyword":                       _c(keyword),
-        "xcode.syntax.number":                        _c(number),
-        "xcode.syntax.plain":                         _c(plain_text),
-        "xcode.syntax.preprocessor":                  _c(preprocessor),
-        "xcode.syntax.string":                        _c(string),
-        "xcode.syntax.url":                           _c(url),
+        "xcode.syntax.attribute": _c(attribute),
+        "xcode.syntax.character": _c(character),
+        "xcode.syntax.comment": _c(comment),
+        "xcode.syntax.comment.doc": _c(comment_doc),
+        "xcode.syntax.comment.doc.keyword": _c(comment_doc_keyword),
+        "xcode.syntax.declaration.other": _c(declaration_other),
+        "xcode.syntax.declaration.type": _c(declaration_type),
+        "xcode.syntax.identifier.class": _c(identifier_class),
+        "xcode.syntax.identifier.class.system": _c(identifier_class_system),
+        "xcode.syntax.identifier.constant": _c(identifier_constant),
+        "xcode.syntax.identifier.constant.system": _c(identifier_constant_system),
+        "xcode.syntax.identifier.function": _c(identifier_function),
+        "xcode.syntax.identifier.function.system": _c(identifier_function_system),
+        "xcode.syntax.identifier.macro": _c(identifier_macro),
+        "xcode.syntax.identifier.macro.system": _c(identifier_macro_system),
+        "xcode.syntax.identifier.type": _c(identifier_type),
+        "xcode.syntax.identifier.type.system": _c(identifier_type_system),
+        "xcode.syntax.identifier.variable": _c(identifier_variable),
+        "xcode.syntax.identifier.variable.system": _c(identifier_variable_system),
+        "xcode.syntax.keyword": _c(keyword),
+        "xcode.syntax.number": _c(number),
+        "xcode.syntax.plain": _c(plain_text),
+        "xcode.syntax.preprocessor": _c(preprocessor),
+        "xcode.syntax.string": _c(string),
+        "xcode.syntax.url": _c(url),
     }
 
     fonts = {
-        "xcode.syntax.comment":             f"{font_name} - {font_size}",
-        "xcode.syntax.comment.doc":         f"{font_name} - {font_size}",
+        "xcode.syntax.comment": f"{font_name} - {font_size}",
+        "xcode.syntax.comment.doc": f"{font_name} - {font_size}",
         "xcode.syntax.comment.doc.keyword": f"{bold} - {font_size}",
-        "xcode.syntax.keyword":             f"{bold} - {font_size}",
-        "xcode.syntax.preprocessor":        f"{font_name} - {font_size}",
+        "xcode.syntax.keyword": f"{bold} - {font_size}",
+        "xcode.syntax.preprocessor": f"{font_name} - {font_size}",
     }
 
     return _plist(colors, fonts, title="Monad Dark")
 
 
 # ─── Light theme ──────────────────────────────────────────────────────────────
+
 
 def create_xcode_light_theme(
     # ── Canvas ────────────────────────────────────────────────────────────────
@@ -274,55 +277,55 @@ def create_xcode_light_theme(
 
     colors = {
         # Console
-        "DVTConsoleDebuggerInputTextColor":    _c(console_input),
-        "DVTConsoleDebuggerOutputTextColor":   _c(console_output),
-        "DVTConsoleExecStatusTextColor":       _c(console_exec_status),
-        "DVTConsoleTextBackgroundColor":       _c(console_bg),
-        "DVTConsoleTextColor":                 _c(console_fg),
-        "DVTConsoleTextInsertionPointColor":   _c(console_cursor),
+        "DVTConsoleDebuggerInputTextColor": _c(console_input),
+        "DVTConsoleDebuggerOutputTextColor": _c(console_output),
+        "DVTConsoleExecStatusTextColor": _c(console_exec_status),
+        "DVTConsoleTextBackgroundColor": _c(console_bg),
+        "DVTConsoleTextColor": _c(console_fg),
+        "DVTConsoleTextInsertionPointColor": _c(console_cursor),
         # Gutter
-        "DVTLineCounterBackgroundColor":       _c(gutter_bg),
-        "DVTLineCounterTextColor":             _c(gutter_fg),
+        "DVTLineCounterBackgroundColor": _c(gutter_bg),
+        "DVTLineCounterTextColor": _c(gutter_fg),
         # Editor canvas
-        "DVTSourceTextBackground":             _c(background),
+        "DVTSourceTextBackground": _c(background),
         "DVTSourceTextCurrentLineHighlightColor": _c(line_highlight),
-        "DVTSourceTextInsertionPointColor":    _c(insertion_point),
-        "DVTSourceTextInvisiblesColor":        _c(invisibles),
-        "DVTSourceTextSelectionColor":         _c(selection),
+        "DVTSourceTextInsertionPointColor": _c(insertion_point),
+        "DVTSourceTextInvisiblesColor": _c(invisibles),
+        "DVTSourceTextSelectionColor": _c(selection),
         # Syntax tokens
-        "xcode.syntax.attribute":                     _c(attribute),
-        "xcode.syntax.character":                     _c(character),
-        "xcode.syntax.comment":                       _c(comment),
-        "xcode.syntax.comment.doc":                   _c(comment_doc),
-        "xcode.syntax.comment.doc.keyword":           _c(comment_doc_keyword),
-        "xcode.syntax.declaration.other":             _c(declaration_other),
-        "xcode.syntax.declaration.type":              _c(declaration_type),
-        "xcode.syntax.identifier.class":              _c(identifier_class),
-        "xcode.syntax.identifier.class.system":       _c(identifier_class_system),
-        "xcode.syntax.identifier.constant":           _c(identifier_constant),
-        "xcode.syntax.identifier.constant.system":    _c(identifier_constant_system),
-        "xcode.syntax.identifier.function":           _c(identifier_function),
-        "xcode.syntax.identifier.function.system":    _c(identifier_function_system),
-        "xcode.syntax.identifier.macro":              _c(identifier_macro),
-        "xcode.syntax.identifier.macro.system":       _c(identifier_macro_system),
-        "xcode.syntax.identifier.type":               _c(identifier_type),
-        "xcode.syntax.identifier.type.system":        _c(identifier_type_system),
-        "xcode.syntax.identifier.variable":           _c(identifier_variable),
-        "xcode.syntax.identifier.variable.system":    _c(identifier_variable_system),
-        "xcode.syntax.keyword":                       _c(keyword),
-        "xcode.syntax.number":                        _c(number),
-        "xcode.syntax.plain":                         _c(plain_text),
-        "xcode.syntax.preprocessor":                  _c(preprocessor),
-        "xcode.syntax.string":                        _c(string),
-        "xcode.syntax.url":                           _c(url),
+        "xcode.syntax.attribute": _c(attribute),
+        "xcode.syntax.character": _c(character),
+        "xcode.syntax.comment": _c(comment),
+        "xcode.syntax.comment.doc": _c(comment_doc),
+        "xcode.syntax.comment.doc.keyword": _c(comment_doc_keyword),
+        "xcode.syntax.declaration.other": _c(declaration_other),
+        "xcode.syntax.declaration.type": _c(declaration_type),
+        "xcode.syntax.identifier.class": _c(identifier_class),
+        "xcode.syntax.identifier.class.system": _c(identifier_class_system),
+        "xcode.syntax.identifier.constant": _c(identifier_constant),
+        "xcode.syntax.identifier.constant.system": _c(identifier_constant_system),
+        "xcode.syntax.identifier.function": _c(identifier_function),
+        "xcode.syntax.identifier.function.system": _c(identifier_function_system),
+        "xcode.syntax.identifier.macro": _c(identifier_macro),
+        "xcode.syntax.identifier.macro.system": _c(identifier_macro_system),
+        "xcode.syntax.identifier.type": _c(identifier_type),
+        "xcode.syntax.identifier.type.system": _c(identifier_type_system),
+        "xcode.syntax.identifier.variable": _c(identifier_variable),
+        "xcode.syntax.identifier.variable.system": _c(identifier_variable_system),
+        "xcode.syntax.keyword": _c(keyword),
+        "xcode.syntax.number": _c(number),
+        "xcode.syntax.plain": _c(plain_text),
+        "xcode.syntax.preprocessor": _c(preprocessor),
+        "xcode.syntax.string": _c(string),
+        "xcode.syntax.url": _c(url),
     }
 
     fonts = {
-        "xcode.syntax.comment":             f"{font_name} - {font_size}",
-        "xcode.syntax.comment.doc":         f"{font_name} - {font_size}",
+        "xcode.syntax.comment": f"{font_name} - {font_size}",
+        "xcode.syntax.comment.doc": f"{font_name} - {font_size}",
         "xcode.syntax.comment.doc.keyword": f"{bold} - {font_size}",
-        "xcode.syntax.keyword":             f"{bold} - {font_size}",
-        "xcode.syntax.preprocessor":        f"{font_name} - {font_size}",
+        "xcode.syntax.keyword": f"{bold} - {font_size}",
+        "xcode.syntax.preprocessor": f"{font_name} - {font_size}",
     }
 
     return _plist(colors, fonts, title="Monad Light")

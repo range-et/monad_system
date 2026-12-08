@@ -1,0 +1,49 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = [
+    "E501",   # Template generators embed long CSS, HTML, Swift, C#, and C++ literal lines.
+    "RUF001", # Intentional typographic symbols (em-dash, middle dot, arrows) in design-system output.
+    "RUF002", # Intentional typographic symbols in docstrings.
+    "RUF003", # Intentional typographic symbols in comments.
+    "RUF012", # Class-level constant tables in template generators and tests.
+    "S101",   # Standard assert statements used for mypy narrowing.
+    "S310",   # Pinned HTTPS release URL verified against hardcoded SHA-256 digest in repo_checks.py.
+    "S603",   # Subprocess calls invoke trusted local compilers (g++, clang++, swiftc, dotnet, node, ruff, mypy, gitleaks).
+    "S607",   # Trusted developer toolchain binaries resolved via shutil.which or sys.executable.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = [
+    "E402", # Tests prepend src/ to sys.path before importing compiler modules.
+    "S102", # Tests execute generated Python artifacts and in-memory AST mutants via exec().
+    "S311", # Deterministic seeded PRNG used for reproducible property tests.
+    "S314", # Tests validate compiler-emitted SVG and draw.io XML strings with ElementTree.
+]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+check_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+strict_equality = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unreachable = true
+ignore_missing_imports = true
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+]

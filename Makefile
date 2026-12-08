@@ -1,4 +1,4 @@
-.PHONY: venv bench-venv bench build format-check typecheck test coverage mutate audit-deps scan-secrets lint-prose check serve open dev clean install install-vscode install-ghostty install-xcode install-unity install-zsh package-vscode publish-vscode
+.PHONY: venv bench-venv bench build format format-check lint typecheck test coverage mutate audit-deps scan-secrets lint-prose check serve open dev clean install install-vscode install-ghostty install-xcode install-unity install-zsh package-vscode publish-vscode
 
 # Use the project venv (Python 3.15) when it exists. Create it with `make venv`.
 PYTHON    := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
@@ -26,21 +26,29 @@ build:
 	$(PYTHON) $(SRC) --json_path $(JSON) --output_path $(OUT)/
 	$(PYTHON) src/gen_motion_gifs.py
 
-## format-check    — check UTF-8 encoding, conflict markers, and Python syntax/ruff
+## format          — format Python sources and tests with ruff
+format:
+	$(PYTHON) -m ruff format src tests
+
+## format-check    — check UTF-8 encoding, conflict markers, and ruff formatting
 format-check:
 	$(PYTHON) -m tests.repo_checks format
 
-## typecheck       — run static annotation and mypy checks
+## lint            — run ruff linter across src/ and tests/
+lint:
+	$(PYTHON) -m tests.repo_checks lint
+
+## typecheck       — run static mypy type checks across src/ and tests/
 typecheck:
 	$(PYTHON) -m tests.repo_checks typecheck
 
-## test            — run unit, property, and target-language compiler tests
+## test            — run unit, property, target-language, and browser UI tests
 test:
 	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
 
-## coverage        — run test suite with >= 90% compiler statement coverage gate
+## coverage        — run test suite with 100% line and branch coverage gate
 coverage:
-	$(PYTHON) -m tests.repo_checks coverage --min-coverage 90
+	$(PYTHON) -m tests.repo_checks coverage --min-coverage 100
 
 ## mutate          — run AST mutation testing across changed compiler modules (>= 90% gate)
 mutate:
@@ -50,7 +58,7 @@ mutate:
 audit-deps:
 	$(PYTHON) -m tests.repo_checks audit-deps
 
-## scan-secrets    — scan tracked files for credentials, API tokens, and private keys
+## scan-secrets    — scan repository history and working tree with gitleaks
 scan-secrets:
 	$(PYTHON) -m tests.repo_checks scan-secrets
 
@@ -58,13 +66,14 @@ scan-secrets:
 lint-prose:
 	$(PYTHON) .agents/skills/asd-ste100/scripts/ste-lint.py README.md
 
-## check           — run full verification suite (same entrypoint locally and in CI)
-check: build format-check typecheck coverage mutate audit-deps scan-secrets lint-prose
+## check           — run every verification gate in order (shared by local dev and CI)
+check: format-check lint typecheck coverage mutate audit-deps scan-secrets lint-prose
 
-## venv            — create .venv on uv-managed Python 3.15 and install requirements.txt
+## venv            — create .venv on uv-managed Python 3.15, install requirements, and install Chromium
 venv:
 	$(UV) venv --python 3.15 .venv
 	$(UV) pip install --python .venv/bin/python -r requirements.txt
+	.venv/bin/python -m playwright install chromium
 
 ## bench-venv      — create .venv-benchmark on uv-managed Python 3.13 for the perception benchmark
 bench-venv:

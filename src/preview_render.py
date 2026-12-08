@@ -1,6 +1,7 @@
-from PIL import Image, ImageDraw, ImageFont
 import math
 import os
+
+from PIL import Image, ImageDraw, ImageFont
 
 
 def _rgb(data, fallback=(0, 0, 0)):
@@ -28,43 +29,43 @@ def _draw_texture_pattern(img, x, y, w, h, texture_def, color, chip_bg):
 
     if tid == "dot":
         radius = max(3, int(texture_def.get("radius", 1.5) * 2.5))
-        for row in range(int(math.ceil(h / sp)) + 1):
-            for col in range(int(math.ceil(w / sp)) + 1):
+        for row in range(math.ceil(h / sp) + 1):
+            for col in range(math.ceil(w / sp) + 1):
                 cx = int(col * sp + sp / 2)
                 cy = int(row * sp + sp / 2)
                 td.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=fill)
 
     elif tid == "hatch-v":
         sw = max(1, texture_def.get("stroke_width", 1) * 2)
-        for col in range(int(math.ceil(w / sp)) + 1):
+        for col in range(math.ceil(w / sp) + 1):
             lx = int(col * sp + sp / 2)
             td.line((lx, 0, lx, h), fill=fill, width=sw)
 
     elif tid == "hatch-h":
         sw = max(1, texture_def.get("stroke_width", 1) * 2)
-        for row in range(int(math.ceil(h / sp)) + 1):
+        for row in range(math.ceil(h / sp) + 1):
             ly = int(row * sp + sp / 2)
             td.line((0, ly, w, ly), fill=fill, width=sw)
 
     elif tid == "hatch-x":
         sw = max(1, texture_def.get("stroke_width", 1) * 2)
-        for col in range(int(math.ceil(w / sp)) + 1):
+        for col in range(math.ceil(w / sp) + 1):
             lx = int(col * sp + sp / 2)
             td.line((lx, 0, lx, h), fill=fill, width=sw)
-        for row in range(int(math.ceil(h / sp)) + 1):
+        for row in range(math.ceil(h / sp) + 1):
             ly = int(row * sp + sp / 2)
             td.line((0, ly, w, ly), fill=fill, width=sw)
 
     elif tid == "hatch-fwd":
         sw = max(1, texture_def.get("stroke_width", 1) * 2)
-        diag_range = int(math.ceil((w + h) / sp)) + 2
+        diag_range = math.ceil((w + h) / sp) + 2
         for i in range(-diag_range, diag_range):
             x0 = int(i * sp)
             td.line((x0, h, x0 + h, 0), fill=fill, width=sw)
 
     elif tid == "hatch-bwd":
         sw = max(1, texture_def.get("stroke_width", 1) * 2)
-        diag_range = int(math.ceil((w + h) / sp)) + 2
+        diag_range = math.ceil((w + h) / sp) + 2
         for i in range(-diag_range, diag_range):
             x0 = int(i * sp)
             td.line((x0, 0, x0 + h, h), fill=fill, width=sw)
@@ -72,7 +73,7 @@ def _draw_texture_pattern(img, x, y, w, h, texture_def, color, chip_bg):
     img.paste(tile, (x, y))
 
 
-def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2400):
+def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2400) -> None:
     """Render a square-cornered Swiss/NASA swatch board for dark/light base layers and semantic tokens."""
 
     d = data["Default_Colors"]
@@ -95,7 +96,7 @@ def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2
         for candidate in ("Helvetica", "arial.ttf"):
             try:
                 return ImageFont.truetype(candidate, size)
-            except Exception:
+            except OSError:
                 continue
         return ImageFont.load_default()
 
@@ -105,7 +106,9 @@ def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2
     font_small = _pick_font(19)
 
     draw.text((60, 36), "Monad System — Color Palette", fill=ink_rgb, font=font_title)
-    draw.text((60, 98), "Dark and light base tokens · Five signal colors · Six pattern fills", fill=sub_rgb, font=font_body)
+    draw.text(
+        (60, 98), "Dark and light base tokens · Five signal colors · Six pattern fills", fill=sub_rgb, font=font_body
+    )
     draw.rectangle((60, 136, 2140, 139), fill=ink_rgb)
 
     def draw_chip(x, y, w, h, name, token, color, text_color):
@@ -136,7 +139,9 @@ def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2
             draw_chip(base_x + 24, y, 962, chip_h, name, token_name, color, chip_text)
             y += chip_h + chip_gap
 
-        draw.rectangle((base_x + 24, col_bottom - 66, base_x + 986, col_bottom - 14), fill=sample_bg, outline=border_rgb, width=1)
+        draw.rectangle(
+            (base_x + 24, col_bottom - 66, base_x + 986, col_bottom - 14), fill=sample_bg, outline=border_rgb, width=1
+        )
         draw.text((base_x + 36, col_bottom - 58), "Primary text sample", fill=text_rgb, font=font_small)
         draw.text((base_x + 520, col_bottom - 58), "Secondary text sample", fill=_rgb(tokens[5][2]), font=font_small)
 
@@ -166,8 +171,12 @@ def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2
         ("Border Subtle", "--strata-border-subtle", g_light["Border_Subtle"]),
     ]
 
-    dark_col_bottom = draw_column("1. Dark Base Layer (Carbon)", 60, dark_tokens, _rgb(g_dark["Background"]), _rgb(g_dark["Primary_Text"]))
-    light_col_bottom = draw_column("2. Light Base Layer (Warm Paper)", 1130, light_tokens, _rgb(g_light["Layer_01"]), _rgb(g_light["Primary_Text"]))
+    dark_col_bottom = draw_column(
+        "1. Dark Base Layer (Carbon)", 60, dark_tokens, _rgb(g_dark["Background"]), _rgb(g_dark["Primary_Text"])
+    )
+    light_col_bottom = draw_column(
+        "2. Light Base Layer (Warm Paper)", 1130, light_tokens, _rgb(g_light["Layer_01"]), _rgb(g_light["Primary_Text"])
+    )
     base_section_bottom = max(dark_col_bottom, light_col_bottom)
 
     semantic_top = base_section_bottom + 36
@@ -201,10 +210,7 @@ def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2
         hex_val = (node.get("hex") or "").upper()
         lum = 0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2]
         # NASA Red always pairs with warm near-white per 1976 manual rule 1.4
-        if hex_val == "#E4002B" or lum < 138:
-            chip_text = ink_rgb
-        else:
-            chip_text = paper_ink
+        chip_text = ink_rgb if hex_val == "#E4002B" or lum < 138 else paper_ink
         cx = x + (i % per_row) * (w + gap_x)
         cy = y + (i // per_row) * (h + gap_y)
         draw_chip(cx, cy, w, h, name, f"{token_name} · {hex_val}", color, chip_text)
@@ -240,7 +246,7 @@ def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2
         draw.rectangle((60, texture_top, 2140, texture_bottom), fill=panel_bg, outline=border_rgb, width=1)
         draw.text((84, texture_title_y), "4. Pattern Fills", fill=ink_rgb, font=font_head)
 
-        for i, (key, tdef) in enumerate(texture_list):
+        for i, (_key, tdef) in enumerate(texture_list):
             cx = 84 + (i % tex_per_row) * (tex_w + tex_gap_x)
             cy = texture_chips_y + (i // tex_per_row) * (tex_h + tex_gap_y)
 

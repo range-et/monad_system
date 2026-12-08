@@ -11,12 +11,12 @@ import os
 import struct
 import zlib
 
-SIZE  = 512
+SIZE = 512
 SCALE = 4
-S     = SIZE * SCALE
+S = SIZE * SCALE
 
 
-def _hex_rgb(hex_str: str, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
+def _hex_rgb(hex_str: str | None, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
     h = (hex_str or "").strip().lstrip("#")
     if len(h) == 6:
         return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
@@ -26,7 +26,7 @@ def _hex_rgb(hex_str: str, fallback: tuple[int, int, int]) -> tuple[int, int, in
 def _load_theme_ink() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
     json_path = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "colors.json"))
     try:
-        with open(json_path, "r", encoding="utf-8") as f:
+        with open(json_path, encoding="utf-8") as f:
             data = json.load(f)
         ui = data["Default_Colors"]["General_UI_Colors"]
         bg = _hex_rgb(ui["Background"]["hex"], (13, 13, 12))
@@ -41,8 +41,8 @@ def generate(out_path: str, size: int = SIZE) -> None:
     s = size * SCALE
     cx = cy = s // 2
     outer_r = int(s * 0.35)
-    stroke  = int(s * 0.020)
-    dot_r   = int(s * 0.032)
+    stroke = int(s * 0.020)
+    dot_r = int(s * 0.032)
 
     hi = []
     for y in range(s):
@@ -89,8 +89,8 @@ def generate(out_path: str, size: int = SIZE) -> None:
         f.write(png)
 
 
-if __name__ == "__main__":
-    root = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
+def main(root_dir: str | None = None) -> int:
+    root = root_dir if root_dir is not None else os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
     targets = [
         (os.path.join(root, "assets", "icon.png"), 512),
         (os.path.join(root, "assets", "icon_128.png"), 128),
@@ -99,3 +99,8 @@ if __name__ == "__main__":
     for target_path, target_size in targets:
         generate(target_path, size=target_size)
         print(f"Icon saved ({target_size}x{target_size}) -> {target_path}")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover — CLI entrypoint; behavior tested via main()
+    raise SystemExit(main())

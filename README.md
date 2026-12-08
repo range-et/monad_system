@@ -57,9 +57,9 @@ python src/compile_color.py --json_path colors.json --output_path build/
 | `terminal/zsh/` | Zsh / Oh My Zsh + Powerlevel10k profile (tracked dotfiles, not compiled) |
 
 ```bash
-make test           # unit, property, and target-language compiler tests
-make mutate         # AST mutation testing across all compiler modules
-make check          # build + test + mutate + prose lint
+make test           # unit, property, target-language, and browser UI tests
+make mutate         # AST mutation testing across changed compiler modules
+make check          # format, lint, types, 100% branch coverage, mutate, audit, gitleaks, prose lint
 make serve          # localhost:8000
 make dev            # build + serve + open
 make clean

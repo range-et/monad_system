@@ -14,6 +14,7 @@ Activate in your Ghostty config:
     theme = light:Monad Light,dark:Monad Dark
 """
 
+
 def create_ghostty_dark_theme(
     background="#0F1113",
     foreground="#EEF2F6",

@@ -8,6 +8,7 @@ Each public function receives the raw ``textures`` dict extracted from
 # Internal helpers
 # ---------------------------------------------------------------------------
 
+
 def _svg_encode(raw):
     """Minimal percent-encoding for inline SVG in CSS url().
 
@@ -29,7 +30,7 @@ def _svg_data_uri(svg_body, width, height):
 def _build_svg_uris(textures_data):
     """Return ``{id: (css_url_string, spacing)}`` for every texture definition."""
     uris = {}
-    for key, t in textures_data.items():
+    for _key, t in textures_data.items():
         tid = t["id"]
         sp = t["spacing"]
         op = t["opacity"]
@@ -38,18 +39,14 @@ def _build_svg_uris(textures_data):
             r = t.get("radius", 1.5)
             cx = sp / 2
             cy = sp / 2
-            body = (
-                f"<circle cx='{cx}' cy='{cy}' r='{r}' "
-                f"fill='black' fill-opacity='{op}'/>"
-            )
+            body = f"<circle cx='{cx}' cy='{cy}' r='{r}' fill='black' fill-opacity='{op}'/>"
             uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
         elif tid == "hatch-v":
             sw = t.get("stroke_width", 1)
             x = sp / 2
             body = (
-                f"<line x1='{x}' y1='0' x2='{x}' y2='{sp}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"<line x1='{x}' y1='0' x2='{x}' y2='{sp}' stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
             )
             uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
@@ -57,8 +54,7 @@ def _build_svg_uris(textures_data):
             sw = t.get("stroke_width", 1)
             y = sp / 2
             body = (
-                f"<line x1='0' y1='{y}' x2='{sp}' y2='{y}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"<line x1='0' y1='{y}' x2='{sp}' y2='{y}' stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
             )
             uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
@@ -110,6 +106,7 @@ def _build_svg_uris(textures_data):
 # ---------------------------------------------------------------------------
 # CSS fragment (injected into monad.css via create_monad_system)
 # ---------------------------------------------------------------------------
+
 
 def create_texture_css_fragment(textures_data):
     """Return a CSS fragment with Strata texture tokens and Atomos utility classes."""
@@ -187,6 +184,7 @@ def create_texture_css_fragment(textures_data):
 # Python / matplotlib
 # ---------------------------------------------------------------------------
 
+
 def create_texture_python(textures_data):
     """Return a Python code fragment appended to seaborn_palette.py."""
     if not textures_data:
@@ -202,17 +200,15 @@ def create_texture_python(textures_data):
     }
 
     param_lines = []
-    for key, t in textures_data.items():
+    for _key, t in textures_data.items():
         tid = t["id"]
         sp = t["spacing"]
         op = t["opacity"]
         density = max(1, int(16 / sp))
-        param_lines.append(
-            f'    "{tid}": {{"density": {density}, "opacity": {op}}},'
-        )
+        param_lines.append(f'    "{tid}": {{"density": {density}, "opacity": {op}}},')
 
     hatch_entries = []
-    for key, t in textures_data.items():
+    for _key, t in textures_data.items():
         tid = t["id"]
         ch = hatch_map.get(tid, "")
         hatch_entries.append(f'    "{tid}": "{ch}",')
@@ -256,6 +252,7 @@ def apply_texture(patches, texture_id, color=None):
 # ---------------------------------------------------------------------------
 # C# / Unity
 # ---------------------------------------------------------------------------
+
 
 def create_texture_csharp(textures_data):
     """Return a complete TexturePatterns.cs file."""
@@ -415,6 +412,7 @@ namespace Monad
 # ---------------------------------------------------------------------------
 # SwiftUI
 # ---------------------------------------------------------------------------
+
 
 def create_texture_swiftui(textures_data):
     """Return a complete MonadTextures.swift file."""

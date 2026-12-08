@@ -29,6 +29,7 @@ Use:
 
 # ─── config.toml ─────────────────────────────────────────────────────────────
 
+
 def create_streamlit_config(
     *,
     # Dark (default) theme
@@ -148,6 +149,7 @@ borderColor              = "{border_light}"
 
 
 # ─── monad_streamlit.py helper module ────────────────────────────────────────
+
 
 def create_streamlit_helper(
     *,
@@ -543,6 +545,7 @@ __all__ = ["apply_monad_theme", "get_tokens",
 
 
 # ─── README.md ───────────────────────────────────────────────────────────────
+
 
 def create_streamlit_readme():
     return """\

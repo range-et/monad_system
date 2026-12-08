@@ -4,6 +4,7 @@ import ast
 import io
 import json
 import os
+import platform
 import plistlib
 import re
 import shutil
@@ -16,9 +17,9 @@ import unittest
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Any
 
 from PIL import Image
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
@@ -27,18 +28,18 @@ if str(SRC_DIR) not in sys.path:
 
 import compile_color as cc
 
-
 HEX6_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 HEX6_OR_8_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 
 
 def _load_colors():
-    with open(REPO_ROOT / "colors.json", "r", encoding="utf-8") as fh:
+    with open(REPO_ROOT / "colors.json", encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def _strict_json_loads(raw_text):
     """Parse JSON and fail if any object contains duplicate keys."""
+
     def _no_dupes(pairs):
         out = {}
         for key, value in pairs:
@@ -53,29 +54,28 @@ def _strict_json_loads(raw_text):
 class PythonGeneratedArtifactsTests(unittest.TestCase):
     """Verify generated Python modules parse, import, and run."""
 
+    colors: dict[str, Any]
+    outputs: dict[str, Any]
+
     @classmethod
     def setUpClass(cls):
         cls.colors = _load_colors()
         cls.outputs = cc.prepare_templates(cls.colors)
 
     def _exec_seaborn_module(self):
-        code = (
-            self.outputs["python"]
-            + self.outputs["texture_python"]
-            + self.outputs["motion_python"]
-        )
+        code = self.outputs["python"] + self.outputs["texture_python"] + self.outputs["motion_python"]
         tree = ast.parse(code, filename="seaborn_palette.py")
         compiled = compile(tree, filename="seaborn_palette.py", mode="exec")
 
         saved_modules = {}
         injected = []
         try:
-            import matplotlib.colors  # noqa: F401
+            import matplotlib.colors
             import matplotlib.pyplot  # noqa: F401
         except ImportError:
-            mpl_mod = types.ModuleType("matplotlib")
-            colors_mod = types.ModuleType("matplotlib.colors")
-            pyplot_mod = types.ModuleType("matplotlib.pyplot")
+            mpl_mod: Any = types.ModuleType("matplotlib")
+            colors_mod: Any = types.ModuleType("matplotlib.colors")
+            pyplot_mod: Any = types.ModuleType("matplotlib.pyplot")
 
             class _FakeCmap:
                 def __init__(self, colors, name="cmap"):
@@ -102,7 +102,7 @@ class PythonGeneratedArtifactsTests(unittest.TestCase):
                 injected.append(name)
 
         try:
-            ns = {"__name__": "seaborn_palette"}
+            ns: dict[str, Any] = {"__name__": "seaborn_palette"}
             exec(compiled, ns)
             return ns
         finally:
@@ -192,7 +192,7 @@ class PythonGeneratedArtifactsTests(unittest.TestCase):
         compiled = compile(tree, filename="monad_streamlit.py", mode="exec")
 
         calls = []
-        st_stub = types.ModuleType("streamlit")
+        st_stub: Any = types.ModuleType("streamlit")
 
         def _fake_markdown(body, unsafe_allow_html=False):
             calls.append((body, unsafe_allow_html))
@@ -201,7 +201,7 @@ class PythonGeneratedArtifactsTests(unittest.TestCase):
         prev = sys.modules.get("streamlit")
         sys.modules["streamlit"] = st_stub
         try:
-            ns = {"__name__": "monad_streamlit"}
+            ns: dict[str, Any] = {"__name__": "monad_streamlit"}
             exec(compiled, ns)
 
             ns["apply_monad_theme"]("dark")
@@ -244,6 +244,10 @@ class PythonGeneratedArtifactsTests(unittest.TestCase):
 
 class JavaScriptRuntimeTests(unittest.TestCase):
     """Verify generated monad.js syntax and DOM behavior in Node.js."""
+
+    colors: dict[str, Any]
+    outputs: dict[str, Any]
+    node_bin: str | None
 
     @classmethod
     def setUpClass(cls):
@@ -289,7 +293,8 @@ function makeElement(tag, id = '') {
       }
     },
     setAttribute(k, v) { attrs.set(k, String(v)); },
-    getAttribute(k) { return attrs.get(k); },
+    getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+    removeAttribute(k) { attrs.delete(k); },
     addEventListener(ev, fn) {
       if (!listeners.has(ev)) listeners.set(ev, []);
       listeners.get(ev).push(fn);
@@ -385,6 +390,8 @@ assert.strictEqual(body.style.overflow, 'hidden');
 window.innerWidth = 1280;
 (winListeners.get('resize') || []).forEach(fn => fn());
 assert.strictEqual(railEl.classList.contains('is-open'), false);
+assert.strictEqual(railEl.getAttribute('aria-hidden'), null);
+assert.strictEqual(navEl.getAttribute('aria-hidden'), null);
 assert.strictEqual(body.style.overflow, '');
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -414,6 +421,9 @@ assert.strictEqual(body.style.overflow, '');
 
 class CssAndSvgGrammarTests(unittest.TestCase):
     """Verify CSS syntax, token isolation, design rules, and inline SVG masks."""
+
+    colors: dict[str, Any]
+    outputs: dict[str, Any]
 
     @classmethod
     def setUpClass(cls):
@@ -491,6 +501,9 @@ class CssAndSvgGrammarTests(unittest.TestCase):
 class JsonTomlXmlPlistGhosttyTests(unittest.TestCase):
     """Verify strict parsing and internal references across theme data formats."""
 
+    colors: dict[str, Any]
+    outputs: dict[str, Any]
+
     @classmethod
     def setUpClass(cls):
         cls.colors = _load_colors()
@@ -561,7 +574,7 @@ class JsonTomlXmlPlistGhosttyTests(unittest.TestCase):
         self.assertEqual(len(pngs), len(textures))
         for tdef in textures.values():
             tid = tdef["id"]
-            spacing = int(round(tdef["spacing"]))
+            spacing = round(tdef["spacing"])
             self.assertIn(tid, pngs)
             raw_bytes = pngs[tid]
             self.assertTrue(raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"))
@@ -608,10 +621,9 @@ class JsonTomlXmlPlistGhosttyTests(unittest.TestCase):
             self.assertIn("DVTSourceTextSyntaxColors", doc)
             self.assertIn("DVTSourceTextSyntaxFonts", doc)
 
-            color_strings = [
-                val for k, val in doc.items()
-                if isinstance(val, str)
-            ] + list(doc["DVTSourceTextSyntaxColors"].values())
+            color_strings = [val for k, val in doc.items() if isinstance(val, str)] + list(
+                doc["DVTSourceTextSyntaxColors"].values()
+            )
             self.assertGreater(len(color_strings), 30)
 
             for c_str in color_strings:
@@ -624,9 +636,9 @@ class JsonTomlXmlPlistGhosttyTests(unittest.TestCase):
                 self.assertEqual(floats[3], 1.0)
 
             expected_bg = self.colors[mode_key]["General_UI_Colors"]["Background"]["hex"].lstrip("#")
-            exp_rgb = [int(expected_bg[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+            exp_rgb = [int(expected_bg[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
             got_rgb = [float(p) for p in doc["DVTSourceTextBackground"].split()[:3]]
-            for exp_c, got_c in zip(exp_rgb, got_rgb):
+            for exp_c, got_c in zip(exp_rgb, got_rgb, strict=False):
                 self.assertAlmostEqual(exp_c, got_c, places=3)
 
             if plutil_bin:
@@ -688,8 +700,8 @@ class JsonTomlXmlPlistGhosttyTests(unittest.TestCase):
         }
         for key in ("ghostty_dark", "ghostty_light"):
             raw = self.outputs[key]
-            seen_keys = {}
-            palette_slots = {}
+            seen_keys: dict[str, str] = {}
+            palette_slots: dict[int, str] = {}
             for line_no, raw_line in enumerate(raw.splitlines(), start=1):
                 line = raw_line.strip()
                 if not line or line.startswith("#"):
@@ -713,6 +725,10 @@ class JsonTomlXmlPlistGhosttyTests(unittest.TestCase):
 
 class CSharpCompilerTests(unittest.TestCase):
     """Compile and execute generated Unity C# files with Roslyn when available."""
+
+    colors: dict[str, Any]
+    outputs: dict[str, Any]
+    dotnet_info: dict[str, Any] | None
 
     @classmethod
     def setUpClass(cls):
@@ -988,6 +1004,10 @@ public static class Program
 class CppCompilerAndHeaderTests(unittest.TestCase):
     """Verify C++/Arduino header values, keywords grammar, and g++/clang++ builds."""
 
+    colors: dict[str, Any]
+    outputs: dict[str, Any]
+    cxx_bins: list[str]
+
     @classmethod
     def setUpClass(cls):
         cls.colors = _load_colors()
@@ -1125,6 +1145,10 @@ uint32_t get_light_theme_bg() {
 class SwiftUiSyntaxAndTypecheckTests(unittest.TestCase):
     """Verify SwiftUI generated syntax, token tables, and swiftc builds on macOS."""
 
+    colors: dict[str, Any]
+    outputs: dict[str, Any]
+    swiftc_bin: str | None
+
     @classmethod
     def setUpClass(cls):
         cls.colors = _load_colors()
@@ -1159,7 +1183,7 @@ class SwiftUiSyntaxAndTypecheckTests(unittest.TestCase):
         self.assertEqual({cid for _, cid in cases}, expected_ids)
 
     def test_swift_files_typecheck_and_run_with_swiftc_when_available(self):
-        if not self.swiftc_bin or sys.platform != "darwin":
+        if not self.swiftc_bin or platform.system() != "Darwin":
             if os.environ.get("MONAD_REQUIRE_TOOLCHAINS") in {"macos", "all"}:
                 self.fail("swiftc with Apple SwiftUI SDK is required on macOS CI")
             self.skipTest("swiftc with Apple SwiftUI SDK requires macOS")

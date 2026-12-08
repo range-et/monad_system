@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import copy
 import io
 import subprocess
 import sys
@@ -23,7 +22,6 @@ import types
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
@@ -38,6 +36,7 @@ COMPILER_MODULES = [
     ("compile_color", SRC_DIR / "compile_color.py"),
     ("gen_icon", SRC_DIR / "gen_icon.py"),
     ("gen_motion_gifs", SRC_DIR / "gen_motion_gifs.py"),
+    ("preview_render", SRC_DIR / "preview_render.py"),
     ("templates.c_sharp_template", SRC_DIR / "templates" / "c_sharp_template.py"),
     ("templates.cpp_template", SRC_DIR / "templates" / "cpp_template.py"),
     ("templates.css_template", SRC_DIR / "templates" / "css_template.py"),
@@ -114,15 +113,11 @@ class ModuleMutationResult:
 
 
 # Pillow frame-drawing coordinate functions whose pixel offsets are visual art rather than compiler logic.
-_VISUAL_RENDER_FUNCS = {"gen_easing_gif", "gen_duration_gif"}
+_VISUAL_RENDER_FUNCS = {"gen_easing_gif", "gen_duration_gif", "render_palette", "_draw_texture_pattern"}
 
 
 def _is_docstring_expr(stmt: ast.stmt) -> bool:
-    return (
-        isinstance(stmt, ast.Expr)
-        and isinstance(stmt.value, ast.Constant)
-        and isinstance(stmt.value.value, str)
-    )
+    return isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str)
 
 
 def _is_cosmetic_pad_subtree(node: ast.AST) -> bool:
@@ -301,10 +296,9 @@ class _SingleSiteMutator(ast.NodeTransformer):
         return self.generic_visit(node)
 
     def visit_Compare(self, node: ast.Compare) -> ast.AST:
-        if len(node.ops) == 1 and type(node.ops[0]) in CMPOP_SWAPS:
-            if self._should_mutate():
-                new_op_cls, _ = CMPOP_SWAPS[type(node.ops[0])]
-                node.ops = [new_op_cls()]
+        if len(node.ops) == 1 and type(node.ops[0]) in CMPOP_SWAPS and self._should_mutate():
+            new_op_cls, _ = CMPOP_SWAPS[type(node.ops[0])]
+            node.ops = [new_op_cls()]
         return self.generic_visit(node)
 
     def visit_BoolOp(self, node: ast.BoolOp) -> ast.AST:
@@ -319,9 +313,8 @@ class _SingleSiteMutator(ast.NodeTransformer):
             if self._should_mutate():
                 operand = self.visit(node.operand)
                 return ast.copy_location(operand, node)
-        elif isinstance(node.op, ast.USub):
-            if self._should_mutate():
-                node.op = ast.UAdd()
+        elif isinstance(node.op, ast.USub) and self._should_mutate():
+            node.op = ast.UAdd()
         return self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> ast.AST:
@@ -334,9 +327,8 @@ class _SingleSiteMutator(ast.NodeTransformer):
             and node.args
             and isinstance(node.args[0], ast.Constant)
             and isinstance(node.args[0].value, str)
-        ):
-            if self._should_mutate():
-                node.args[0] = ast.copy_location(ast.Constant(value="__MUTATED__"), node.args[0])
+        ) and self._should_mutate():
+            node.args[0] = ast.copy_location(ast.Constant(value="__MUTATED__"), node.args[0])
         return self.generic_visit(node)
 
     def visit_Constant(self, node: ast.Constant) -> ast.AST:
@@ -352,7 +344,7 @@ def collect_mutants_for_source(source: str, module_name: str, file_path: Path) -
     return collector.sites
 
 
-def build_mutated_code(source: str, spec: MutantSpec):
+def build_mutated_code(source: str, spec: MutantSpec) -> types.CodeType:
     tree = ast.parse(source, filename=str(spec.file_path))
     mutator = _SingleSiteMutator(spec.site_index)
     mutated_tree = mutator.visit(tree)
@@ -391,6 +383,10 @@ _SKIP_IN_MUTANT_LOOP = {
     "test_render_palette_without_textures",
     "test_cli_build_writes_all_files_and_matches_committed_build_directory",
     "test_cli_exits_nonzero_on_invalid_or_missing_json",
+    "test_compile_color_main_branches_visualize_no_visualize_and_errors",
+    "test_gen_icon_main_and_corrupt_json_branches",
+    "test_preview_render_all_branches_and_canvas_resizing",
+    "test_extract_nasa_offline_with_mocked_gemini_client",
 }
 
 
@@ -408,7 +404,7 @@ def _build_fast_suite(test_classes: list[type[unittest.TestCase]]) -> unittest.T
 def evaluate_mutant(
     spec: MutantSpec,
     source: str,
-    orig_cc_code,
+    orig_cc_code: types.CodeType,
     test_classes: list[type[unittest.TestCase]],
 ) -> bool:
     """Return True when the test suite kills the mutant, False if it survives."""
@@ -430,9 +426,32 @@ def evaluate_mutant(
         target_mod.__dict__.clear()
         target_mod.__dict__.update(fresh_ns)
 
-        if spec.module_name in {"gen_icon", "gen_motion_gifs"}:
+        if spec.module_name == "gen_icon":
             from tests import test_compiler_properties as t_prop
-            suite = _build_fast_suite([t_prop.IconAndMotionGifGeneratorTests])
+
+            suite = unittest.TestSuite(
+                [t_prop.IconAndMotionGifGeneratorTests("test_gen_icon_hex_parsing_fallbacks_and_rendered_pixels")]
+            )
+        elif spec.module_name == "gen_motion_gifs":
+            from tests import test_branch_and_property_coverage as t_branch
+            from tests import test_compiler_properties as t_prop
+
+            suite = unittest.TestSuite(
+                [
+                    t_prop.IconAndMotionGifGeneratorTests(
+                        "test_gen_motion_gifs_branches_missing_motion_and_font_fallbacks"
+                    ),
+                    t_branch.CompleteBranchAndErrorPathTests(
+                        "test_gen_motion_gifs_remaining_branches_and_partial_inputs"
+                    ),
+                ]
+            )
+        elif spec.module_name == "preview_render":
+            from tests import test_branch_and_property_coverage as t_branch
+
+            suite = unittest.TestSuite(
+                [t_branch.CompleteBranchAndErrorPathTests("test_preview_render_rgb_extraction_and_fallbacks")]
+            )
         else:
             if spec.module_name != "compile_color":
                 cc_ns = {
@@ -482,6 +501,7 @@ def run_mutation_suite(
     import compile_color  # noqa: F401 — ensure all template modules are imported
     import gen_icon  # noqa: F401
     import gen_motion_gifs  # noqa: F401
+    import preview_render  # noqa: F401
 
     changed_paths = _changed_module_paths() if changed_only else set()
 
@@ -495,13 +515,9 @@ def run_mutation_suite(
 
     # Sanity-check unmutated baseline passes 100% before mutating anything.
     baseline_stream = io.StringIO()
-    baseline_res = unittest.TextTestRunner(stream=baseline_stream, verbosity=0).run(
-        _build_fast_suite(test_classes)
-    )
+    baseline_res = unittest.TextTestRunner(stream=baseline_stream, verbosity=0).run(_build_fast_suite(test_classes))
     if not baseline_res.wasSuccessful():
-        raise RuntimeError(
-            f"Unmutated baseline test suite failed:\n{baseline_stream.getvalue()}"
-        )
+        raise RuntimeError(f"Unmutated baseline test suite failed:\n{baseline_stream.getvalue()}")
 
     results: list[ModuleMutationResult] = []
     for mod_name, mod_path in COMPILER_MODULES:
@@ -555,9 +571,7 @@ def format_markdown_report(results: list[ModuleMutationResult]) -> str:
         "|---|---:|---:|---:|---:|",
     ]
     for r in results:
-        lines.append(
-            f"| `{r.module_name}` | `{r.killed}` | `{r.total}` | `{r.score:.1f}%` | `{r.elapsed_sec:.2f}s` |"
-        )
+        lines.append(f"| `{r.module_name}` | `{r.killed}` | `{r.total}` | `{r.score:.1f}%` | `{r.elapsed_sec:.2f}s` |")
 
     survivors = [s for r in results for s in r.survived]
     if survivors:
@@ -566,9 +580,7 @@ def format_markdown_report(results: list[ModuleMutationResult]) -> str:
         lines.append("")
         for s in survivors[:40]:
             rel = s.file_path.relative_to(REPO_ROOT).as_posix()
-            lines.append(
-                f"- `{rel}:{s.lineno}` in `{s.func_name}()` — `{s.kind}` (`{s.description}`)"
-            )
+            lines.append(f"- `{rel}:{s.lineno}` in `{s.func_name}()` — `{s.kind}` (`{s.description}`)")
         if len(survivors) > 40:
             lines.append(f"- ... and `{len(survivors) - 40}` additional survivors")
 

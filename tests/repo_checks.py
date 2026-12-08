@@ -1,7 +1,8 @@
 """Unified repository quality checks invoked by `make check` locally and in CI.
 
-Subcommands:
+Subcommands (matching `make check` gate order):
     python -m tests.repo_checks format
+    python -m tests.repo_checks lint
     python -m tests.repo_checks typecheck
     python -m tests.repo_checks coverage
     python -m tests.repo_checks audit-deps
@@ -11,26 +12,23 @@ Subcommands:
 from __future__ import annotations
 
 import argparse
-import ast
-import importlib.util
+import hashlib
+import io
 import os
+import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
-import trace
-import unittest
+import tarfile
+import urllib.request
+import zipfile
 from pathlib import Path
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
 TESTS_DIR = REPO_ROOT / "tests"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
 
 TEXT_EXTENSIONS = {
     ".py",
@@ -52,16 +50,39 @@ TEXT_EXTENSIONS = {
     ".swift",
 }
 
-SECRET_PATTERNS = [
-    ("Private key block", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
-    ("GitHub personal/OAuth token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})\b")),
-    ("AWS access key ID", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
-    ("Google API key", re.compile(r"\bAIza[0-9A-Za-z\-_]{35}\b")),
-    ("OpenAI or Anthropic secret key", re.compile(r"\bsk-(?:proj-|ant-)[A-Za-z0-9\-_]{20,}\b")),
-    ("Slack API token", re.compile(r"\bxox[baprs]-[0-9A-Za-z\-]{20,}\b")),
-]
-
 CONFLICT_MARKER_RE = re.compile(r"^(?:<<<<<<< |>>>>>>> )", flags=re.MULTILINE)
+
+GITLEAKS_VERSION = "8.24.2"
+GITLEAKS_ARCHIVES: dict[tuple[str, str], tuple[str, str]] = {
+    ("linux", "x86_64"): (
+        f"gitleaks_{GITLEAKS_VERSION}_linux_x64.tar.gz",
+        "fa0500f6b7e41d28791ebc680f5dd9899cd42b58629218a5f041efa899151a8e",
+    ),
+    ("linux", "amd64"): (
+        f"gitleaks_{GITLEAKS_VERSION}_linux_x64.tar.gz",
+        "fa0500f6b7e41d28791ebc680f5dd9899cd42b58629218a5f041efa899151a8e",
+    ),
+    ("darwin", "arm64"): (
+        f"gitleaks_{GITLEAKS_VERSION}_darwin_arm64.tar.gz",
+        "90d13686937ac7429b97a3acbf1e1d0ce90d92ae2d0cf46a690bd8ae5230bea0",
+    ),
+    ("darwin", "aarch64"): (
+        f"gitleaks_{GITLEAKS_VERSION}_darwin_arm64.tar.gz",
+        "90d13686937ac7429b97a3acbf1e1d0ce90d92ae2d0cf46a690bd8ae5230bea0",
+    ),
+    ("darwin", "x86_64"): (
+        f"gitleaks_{GITLEAKS_VERSION}_darwin_x64.tar.gz",
+        "bc3c46f8039ba716ba8461fa6745c9d1cfb90ca2f5f881d8d0cf66b7ba7b742c",
+    ),
+    ("windows", "amd64"): (
+        f"gitleaks_{GITLEAKS_VERSION}_windows_x64.zip",
+        "cc47fdc0364964e2d346fbbcbe4cc87f34d490b2647508fb05930d0ec2fbff07",
+    ),
+    ("windows", "x86_64"): (
+        f"gitleaks_{GITLEAKS_VERSION}_windows_x64.zip",
+        "cc47fdc0364964e2d346fbbcbe4cc87f34d490b2647508fb05930d0ec2fbff07",
+    ),
+}
 
 
 def _tracked_files() -> list[Path]:
@@ -74,7 +95,7 @@ def _tracked_files() -> list[Path]:
     )
     if proc.returncode != 0:
         return [p for p in REPO_ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
-    paths = []
+    paths: list[Path] = []
     for rel in proc.stdout.splitlines():
         p = REPO_ROOT / rel
         if p.is_file():
@@ -97,206 +118,85 @@ def check_format() -> int:
         if CONFLICT_MARKER_RE.search(content):
             errors.append(f"{rel}: contains unresolved Git merge conflict markers")
 
-        if path.suffix == ".py":
-            try:
-                ast.parse(content, filename=rel)
-            except SyntaxError as exc:
-                errors.append(f"{rel}:{exc.lineno}: Python syntax error ({exc.msg})")
-
-    if shutil.which("ruff"):
-        proc = subprocess.run(
-            ["ruff", "check", "--select", "E9,F63,F7,F82", "src", "tests"],
-            cwd=str(REPO_ROOT),
-            check=False,
-        )
-        if proc.returncode != 0:
-            return proc.returncode
-
     if errors:
         for err in errors:
             print(f"FORMAT ERROR: {err}", file=sys.stderr)
         return 1
 
+    proc = subprocess.run(
+        [sys.executable, "-m", "ruff", "format", "--check", "src", "tests"],
+        cwd=str(REPO_ROOT),
+        check=False,
+    )
+    if proc.returncode != 0:
+        return proc.returncode
+
     print("Format check passed.")
     return 0
 
 
-def check_types() -> int:
-    py_files = sorted(list(SRC_DIR.rglob("*.py")) + list(TESTS_DIR.rglob("*.py")))
-    for path in py_files:
-        rel = path.relative_to(REPO_ROOT).as_posix()
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel)
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                annotations = [a.annotation for a in node.args.args if a.annotation is not None]
-                if node.returns is not None:
-                    annotations.append(node.returns)
-                for ann in annotations:
-                    ast.unparse(ann)
+def check_lint() -> int:
+    proc = subprocess.run(
+        [sys.executable, "-m", "ruff", "check", "src", "tests"],
+        cwd=str(REPO_ROOT),
+        check=False,
+    )
+    if proc.returncode != 0:
+        return proc.returncode
 
-    if importlib.util.find_spec("mypy") is not None:
-        proc = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "mypy",
-                "--ignore-missing-imports",
-                "src/gen_icon.py",
-                "src/gen_motion_gifs.py",
-                "tests/mutation_runner.py",
-                "tests/repo_checks.py",
-            ],
-            cwd=str(REPO_ROOT),
-            check=False,
-        )
-        if proc.returncode != 0:
-            return proc.returncode
+    print("Lint check passed.")
+    return 0
+
+
+def check_types() -> int:
+    proc = subprocess.run(
+        [sys.executable, "-m", "mypy", "src", "tests"],
+        cwd=str(REPO_ROOT),
+        check=False,
+    )
+    if proc.returncode != 0:
+        return proc.returncode
 
     print("Type check passed.")
     return 0
 
 
-def _executable_lines(py_path: Path) -> set[int]:
-    source = py_path.read_text(encoding="utf-8")
-    tree = ast.parse(source, filename=str(py_path))
-    lines: set[int] = set()
-
-    for node in ast.walk(tree):
-        if isinstance(node, ast.If):
-            # Exclude `if __name__ == "__main__":` CLI entrypoint blocks.
-            test = node.test
-            if (
-                isinstance(test, ast.Compare)
-                and isinstance(test.left, ast.Name)
-                and test.left.id == "__name__"
-            ):
-                main_lines = set(range(node.lineno, (node.end_lineno or node.lineno) + 1))
-                lines.difference_update(main_lines)
-                continue
-        if isinstance(
-            node,
-            (
-                ast.Assign,
-                ast.AugAssign,
-                ast.AnnAssign,
-                ast.Return,
-                ast.Raise,
-                ast.Assert,
-                ast.If,
-                ast.For,
-                ast.While,
-                ast.Try,
-                ast.With,
-            ),
-        ):
-            lines.add(node.lineno)
-
-    # Re-remove any lines inside `if __name__ == "__main__":`.
-    for node in tree.body:
-        if (
-            isinstance(node, ast.If)
-            and isinstance(node.test, ast.Compare)
-            and isinstance(node.test.left, ast.Name)
-            and node.test.left.id == "__name__"
-        ):
-            for ln in range(node.lineno, (node.end_lineno or node.lineno) + 1):
-                lines.discard(ln)
-    return lines
-
-
-def check_coverage(min_percent: float = 90.0) -> int:
-    include_globs = (
-        "src/compile_color.py,"
-        "src/gen_icon.py,"
-        "src/gen_motion_gifs.py,"
-        "src/preview_render.py,"
-        "src/templates/*"
+def check_coverage(min_percent: float = 100.0) -> int:
+    run_proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "coverage",
+            "run",
+            "--branch",
+            "--source=src",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            "test_*.py",
+        ],
+        cwd=str(REPO_ROOT),
+        check=False,
     )
-    if importlib.util.find_spec("coverage") is not None:
-        run_proc = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "coverage",
-                "run",
-                "-m",
-                "unittest",
-                "discover",
-                "-s",
-                "tests",
-                "-p",
-                "test_*.py",
-            ],
-            cwd=str(REPO_ROOT),
-            check=False,
-        )
-        if run_proc.returncode != 0:
-            return run_proc.returncode
-        rep_proc = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "coverage",
-                "report",
-                f"--include={include_globs}",
-                f"--fail-under={min_percent}",
-            ],
-            cwd=str(REPO_ROOT),
-            check=False,
-        )
-        return rep_proc.returncode
+    if run_proc.returncode != 0:
+        return run_proc.returncode
 
-    # Stdlib `trace` fallback when `coverage` package is not installed locally.
-    target_files = [
-        SRC_DIR / "compile_color.py",
-        SRC_DIR / "gen_icon.py",
-        SRC_DIR / "gen_motion_gifs.py",
-        SRC_DIR / "preview_render.py",
-        *sorted((SRC_DIR / "templates").glob("*_template.py")),
-    ]
-    tracer = trace.Trace(
-        count=1,
-        trace=0,
-        ignoredirs=[sys.prefix, sys.base_prefix],
+    rep_proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "coverage",
+            "report",
+            f"--fail-under={min_percent}",
+            "--show-missing",
+        ],
+        cwd=str(REPO_ROOT),
+        check=False,
     )
-
-    def _run_suite():
-        loader = unittest.defaultTestLoader
-        suite = unittest.TestSuite()
-        for fname in sorted(TESTS_DIR.glob("test_*.py")):
-            if fname.name == "test_mutation_harness.py":
-                continue
-            mod_name = f"tests.{fname.stem}"
-            suite.addTests(loader.loadTestsFromName(mod_name))
-        res = unittest.TextTestRunner(verbosity=1).run(suite)
-        return res.wasSuccessful()
-
-    ok = tracer.runfunc(_run_suite)
-    if not ok:
-        return 1
-
-    counts = tracer.results().counts
-    hit_by_file: dict[Path, set[int]] = {p.resolve(): set() for p in target_files}
-    for (filename, lineno), count in counts.items():
-        if count > 0:
-            rp = Path(filename).resolve()
-            if rp in hit_by_file:
-                hit_by_file[rp].add(lineno)
-
-    total_stmts = 0
-    total_hits = 0
-    for p in target_files:
-        stmts = _executable_lines(p)
-        hits = stmts & hit_by_file[p.resolve()]
-        total_stmts += len(stmts)
-        total_hits += len(hits)
-
-    pct = (total_hits / total_stmts * 100.0) if total_stmts else 100.0
-    print(f"Stdlib statement coverage across compiler modules: {total_hits}/{total_stmts} ({pct:.1f}%)")
-    if pct < min_percent:
-        print(f"COVERAGE FAIL: {pct:.1f}% < {min_percent:.1f}%", file=sys.stderr)
-        return 1
-    return 0
+    return rep_proc.returncode
 
 
 def check_audit_deps() -> int:
@@ -312,40 +212,77 @@ def check_audit_deps() -> int:
             print(f"DEPENDENCY AUDIT ERROR: unconstrained requirement {line!r} at line {idx}", file=sys.stderr)
             return 1
 
-    if importlib.util.find_spec("pip_audit") is not None:
-        proc = subprocess.run(
-            [sys.executable, "-m", "pip_audit", "--skip-editable"],
-            cwd=str(REPO_ROOT),
-            check=False,
-        )
-        return proc.returncode
+    proc = subprocess.run(
+        [sys.executable, "-m", "pip_audit", "--skip-editable"],
+        cwd=str(REPO_ROOT),
+        check=False,
+    )
+    return proc.returncode
 
-    print("Dependency specification check passed (install pip-audit for live CVE database lookup).")
-    return 0
+
+def _resolve_gitleaks_binary() -> str:
+    found = shutil.which("gitleaks")
+    if found:
+        return found
+
+    exe_name = "gitleaks.exe" if os.name == "nt" else "gitleaks"
+    venv_candidate = Path(sys.executable).resolve().parent / exe_name
+    if venv_candidate.is_file():
+        return str(venv_candidate)
+
+    cache_dir = REPO_ROOT / ".venv" / ".cache" / f"gitleaks-{GITLEAKS_VERSION}"
+    cached_bin = cache_dir / exe_name
+    if cached_bin.is_file():
+        return str(cached_bin)
+
+    sys_key = (platform.system().lower(), platform.machine().lower())
+    if sys_key not in GITLEAKS_ARCHIVES:
+        raise RuntimeError(f"gitleaks not found on PATH and unsupported platform {sys_key}")
+
+    archive_name, expected_sha256 = GITLEAKS_ARCHIVES[sys_key]
+    url = f"https://github.com/gitleaks/gitleaks/releases/download/v{GITLEAKS_VERSION}/{archive_name}"
+    with urllib.request.urlopen(url, timeout=30) as resp:
+        payload = resp.read()
+
+    actual_sha256 = hashlib.sha256(payload).hexdigest()
+    if actual_sha256 != expected_sha256:
+        raise RuntimeError(
+            f"gitleaks SHA-256 mismatch for {archive_name}: expected {expected_sha256}, got {actual_sha256}"
+        )
+
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    if archive_name.endswith(".zip"):
+        with zipfile.ZipFile(io.BytesIO(payload)) as zf:
+            cached_bin.write_bytes(zf.read(exe_name))
+    else:
+        with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as tf:
+            member = tf.extractfile(exe_name)
+            if member is None:
+                raise RuntimeError(f"{exe_name} missing inside {archive_name}")
+            cached_bin.write_bytes(member.read())
+
+    if os.name != "nt":
+        cached_bin.chmod(cached_bin.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return str(cached_bin)
 
 
 def check_scan_secrets() -> int:
-    findings: list[str] = []
     for path in _tracked_files():
-        rel = path.relative_to(REPO_ROOT).as_posix()
         if path.name == ".env":
-            findings.append(f"{rel}: tracked .env file is forbidden")
-            continue
-        try:
-            content = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            continue
-        for label, pattern in SECRET_PATTERNS:
-            m = pattern.search(content)
-            if m:
-                findings.append(f"{rel}: potential {label} match")
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            print(f"SECRET SCAN FAIL: {rel}: tracked .env file is forbidden", file=sys.stderr)
+            return 1
 
-    if findings:
-        for item in findings:
-            print(f"SECRET SCAN FAIL: {item}", file=sys.stderr)
-        return 1
+    gitleaks_bin = _resolve_gitleaks_binary()
+    proc = subprocess.run(
+        [gitleaks_bin, "git", "--no-banner", "--redact"],
+        cwd=str(REPO_ROOT),
+        check=False,
+    )
+    if proc.returncode != 0:
+        return proc.returncode
 
-    print("Secret scan passed (0 findings across tracked files).")
+    print("Secret scan passed (gitleaks reported 0 leaks).")
     return 0
 
 
@@ -353,13 +290,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run repository quality checks")
     parser.add_argument(
         "command",
-        choices=("format", "typecheck", "coverage", "audit-deps", "scan-secrets"),
+        choices=("format", "lint", "typecheck", "coverage", "audit-deps", "scan-secrets"),
     )
-    parser.add_argument("--min-coverage", type=float, default=90.0)
+    parser.add_argument("--min-coverage", type=float, default=100.0)
     args = parser.parse_args(argv)
 
     if args.command == "format":
         return check_format()
+    if args.command == "lint":
+        return check_lint()
     if args.command == "typecheck":
         return check_types()
     if args.command == "coverage":

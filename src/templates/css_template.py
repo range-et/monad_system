@@ -597,11 +597,12 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
     bottom: 0;
     z-index: 200;
     transform: translateX(-100%);
-    transition: transform var(--threshold-base);
+    visibility: hidden;
+    transition: transform var(--threshold-base), visibility var(--threshold-base);
     min-height: unset;
     overflow-y: auto;
   }}
-  .monad-rail.is-open {{ transform: translateX(0); }}
+  .monad-rail.is-open {{ transform: translateX(0); visibility: visible; }}
   .monad-content {{ padding: var(--space-3); }}
 }}
 @media (max-width: 672px) {{

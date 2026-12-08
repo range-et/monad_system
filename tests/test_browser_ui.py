@@ -1,44 +1,46 @@
-"""Headless Chromium UI, texture pixel, keyboard, a11y, and reduced-motion tests."""
+"""Headless Chromium UI, texture pixel, axe-core a11y, keyboard, and reduced-motion tests."""
 
 from __future__ import annotations
 
 import functools
 import http.server
 import io
-import os
-import threading
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
+from axe_playwright_python.sync_playwright import Axe
 from PIL import Image
-
+from playwright.sync_api import (
+    Browser,
+    ConsoleMessage,
+    Error,
+    Playwright,
+    Response,
+    ViewportSize,
+    sync_playwright,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-try:
-    from playwright.sync_api import sync_playwright
-    _PLAYWRIGHT_OK = True
-except ImportError:
-    sync_playwright = None
-    _PLAYWRIGHT_OK = False
-
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, format, *args):  # noqa: A002
+    def log_message(self, format: str, *args: object) -> None:
         pass
 
 
 class BrowserUiVerificationTests(unittest.TestCase):
     """Render all Monad HTML pages in Chromium across dark and light themes."""
 
-    @classmethod
-    def setUpClass(cls):
-        if not _PLAYWRIGHT_OK:
-            if os.environ.get("MONAD_REQUIRE_BROWSER") == "1":
-                raise RuntimeError("Playwright is required in CI (MONAD_REQUIRE_BROWSER=1)")
-            raise unittest.SkipTest("playwright is not installed in this Python environment")
+    httpd: http.server.ThreadingHTTPServer
+    base_url: str
+    server_thread: threading.Thread
+    _pw: Playwright
+    browser: Browser
 
+    @classmethod
+    def setUpClass(cls) -> None:
         handler = functools.partial(_QuietHandler, directory=str(REPO_ROOT))
         cls.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         port = cls.httpd.server_address[1]
@@ -47,28 +49,20 @@ class BrowserUiVerificationTests(unittest.TestCase):
         cls.server_thread.start()
 
         cls._pw = sync_playwright().start()
-        try:
-            cls.browser = cls._pw.chromium.launch(headless=True)
-        except Exception as exc:
-            cls._pw.stop()
-            cls.httpd.shutdown()
-            cls.httpd.server_close()
-            if os.environ.get("MONAD_REQUIRE_BROWSER") == "1":
-                raise
-            raise unittest.SkipTest(f"Chromium browser binary unavailable: {exc}")
+        cls.browser = cls._pw.chromium.launch(headless=True)
 
     @classmethod
-    def tearDownClass(cls):
-        if getattr(cls, "browser", None):
+    def tearDownClass(cls) -> None:
+        if getattr(cls, "browser", None) is not None:
             cls.browser.close()
-        if getattr(cls, "_pw", None):
+        if getattr(cls, "_pw", None) is not None:
             cls._pw.stop()
-        if getattr(cls, "httpd", None):
+        if getattr(cls, "httpd", None) is not None:
             cls.httpd.shutdown()
             cls.httpd.server_close()
 
-    def test_textures_render_visible_patterns_and_unclipped_children_in_both_themes(self):
-        context = self.browser.new_context(viewport={"width": 1280, "height": 900})
+    def test_textures_render_visible_patterns_and_unmasked_child_pixels_in_both_themes(self) -> None:
+        context = self.browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
         try:
             page = context.new_page()
             page.goto(f"{self.base_url}/samples/components.html#atomos-texture", wait_until="networkidle")
@@ -76,24 +70,22 @@ class BrowserUiVerificationTests(unittest.TestCase):
             texture_ids = ("dot", "hatch-v", "hatch-h", "hatch-x", "hatch-fwd", "hatch-bwd")
             for theme in ("dark", "light"):
                 page.evaluate(f"document.documentElement.dataset.strata = '{theme}'")
-                page.wait_for_timeout(120)
+                page.wait_for_timeout(40)
 
                 for tid in texture_ids:
                     loc = page.locator(f".atomos-texture--{tid}").first
                     loc.scroll_into_view_if_needed()
                     png_bytes = loc.screenshot()
-                    img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
-                    w, h = img.size
-                    self.assertGreater(w, 40)
-                    self.assertGreater(h, 40)
+                    with Image.open(io.BytesIO(png_bytes)) as raw_img:
+                        img = raw_img.convert("RGB")
+                        w, h = img.size
+                        self.assertGreater(w, 40)
+                        self.assertGreater(h, 40)
 
-                    # Crop interior away from 1px matrix borders to measure pure surface + pattern pixels.
-                    interior = img.crop((6, 6, w - 6, h - 6))
-                    raw = interior.tobytes()
-                    lums = [
-                        0.2126 * raw[i] + 0.7152 * raw[i + 1] + 0.0722 * raw[i + 2]
-                        for i in range(0, len(raw), 3)
-                    ]
+                        # Crop interior away from 1px matrix borders to measure pure surface + pattern pixels.
+                        interior = img.crop((6, 6, w - 6, h - 6))
+                        raw = interior.tobytes()
+                    lums = [0.2126 * raw[i] + 0.7152 * raw[i + 1] + 0.0722 * raw[i + 2] for i in range(0, len(raw), 3)]
                     spread = max(lums) - min(lums)
                     self.assertGreater(
                         spread,
@@ -101,36 +93,40 @@ class BrowserUiVerificationTests(unittest.TestCase):
                         f"Texture {tid!r} in {theme} mode rendered flat/invisible (luminance spread {spread:.2f})",
                     )
 
-                # Verify child content inside .atomos-texture sits above ::before unclipped.
-                child_check = page.evaluate(
-                    """() => {
-                        const host = document.querySelector('.atomos-texture--dot');
-                        const span = document.createElement('span');
-                        span.textContent = 'Series A';
-                        span.style.padding = '4px';
-                        host.appendChild(span);
-                        const childStyle = getComputedStyle(span);
-                        const beforeStyle = getComputedStyle(host, '::before');
-                        const rect = span.getBoundingClientRect();
-                        const res = {
-                            childZ: childStyle.zIndex,
-                            beforeZ: beforeStyle.zIndex,
-                            width: rect.width,
-                            height: rect.height,
-                        };
-                        span.remove();
-                        return res;
-                    }"""
-                )
-                self.assertEqual(child_check["childZ"], "1")
-                self.assertEqual(child_check["beforeZ"], "0")
-                self.assertGreater(child_check["width"], 20)
-                self.assertGreater(child_check["height"], 10)
+                # Verify child content inside .atomos-texture renders solid unmasked pixels above ::before.
+                for tid in ("dot", "hatch-x"):
+                    page.evaluate(
+                        """(texId) => {
+                            const host = document.querySelector('.atomos-texture--' + texId);
+                            const badge = document.createElement('div');
+                            badge.id = 'mn-test-texture-child';
+                            badge.style.width = '36px';
+                            badge.style.height = '24px';
+                            badge.style.background = 'var(--strata-error)';
+                            host.appendChild(badge);
+                        }""",
+                        tid,
+                    )
+                    try:
+                        child_loc = page.locator("#mn-test-texture-child")
+                        child_png = child_loc.screenshot()
+                        with Image.open(io.BytesIO(child_png)) as c_raw:
+                            c_img = c_raw.convert("RGB")
+                            cw, ch = c_img.size
+                            self.assertGreaterEqual(cw, 30)
+                            self.assertGreaterEqual(ch, 20)
+                            center_rgb = c_img.getpixel((cw // 2, ch // 2))
+                            corner_rgb = c_img.getpixel((4, 4))
+                        # If mask-image leaked onto the host instead of ::before, pixels would blend with ground.
+                        self.assertEqual(center_rgb, (228, 0, 43))
+                        self.assertEqual(corner_rgb, (228, 0, 43))
+                    finally:
+                        page.evaluate("document.getElementById('mn-test-texture-child')?.remove()")
         finally:
             context.close()
 
-    def test_matrix_stat_warning_and_error_bars_render_in_both_themes(self):
-        context = self.browser.new_context(viewport={"width": 1280, "height": 900})
+    def test_matrix_stat_warning_and_error_bars_render_in_both_themes(self) -> None:
+        context = self.browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
         try:
             page = context.new_page()
 
@@ -171,16 +167,22 @@ class BrowserUiVerificationTests(unittest.TestCase):
         finally:
             context.close()
 
-    def test_keyboard_theme_toggle_mobile_drawers_and_escape_handling(self):
-        context = self.browser.new_context(viewport={"width": 760, "height": 900})
+    def test_keyboard_only_navigation_theme_toggle_drawers_and_escape(self) -> None:
+        context = self.browser.new_context(viewport={"width": 760, "height": 900}, reduced_motion="reduce")
         try:
             page = context.new_page()
             page.goto(f"{self.base_url}/samples/dashboard.html", wait_until="networkidle")
 
-            # Keyboard focus and activation of theme toggle button.
+            # Tab from document start reaches interactive header controls with visible focus indicator.
+            page.keyboard.press("Tab")
+            active_tag = page.evaluate("document.activeElement ? document.activeElement.tagName : ''")
+            self.assertIn(active_tag, {"A", "BUTTON", "INPUT"})
+
             toggle = page.locator("[data-mn-theme-toggle]")
             toggle.focus()
-            outline_width = page.evaluate("el => getComputedStyle(el).outlineWidth", toggle.element_handle())
+            handle = toggle.element_handle()
+            assert handle is not None
+            outline_width = page.evaluate("el => getComputedStyle(el).outlineWidth", handle)
             self.assertIn(outline_width, {"2px", "1px"})
 
             initial_pressed = toggle.get_attribute("aria-pressed")
@@ -216,102 +218,123 @@ class BrowserUiVerificationTests(unittest.TestCase):
         finally:
             context.close()
 
-    def test_all_pages_pass_a11y_type_checks_and_capture_screenshots_in_both_themes(self):
+    def test_all_pages_pass_axe_accessibility_and_screenshots_in_both_themes(self) -> None:
         pages = [
             ("index", "/index.html", ".cover__meta"),
             ("dashboard", "/samples/dashboard.html", ".titlebar__meta"),
             ("components", "/samples/components.html", ".sheet-head__meta"),
             ("motion", "/samples/motion.html", ".sheet-head__meta"),
         ]
-        context = self.browser.new_context(viewport={"width": 1440, "height": 960})
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                tmp_dir = Path(tmp)
-                for slug, url_path, meta_selector in pages:
-                    page = context.new_page()
-                    console_errors = []
-                    failed_responses = []
-                    page.on("console", lambda msg, errs=console_errors: errs.append(msg.text) if msg.type == "error" else None)
-                    page.on("pageerror", lambda err, errs=console_errors: errs.append(str(err)))
-                    page.on("response", lambda resp, bad=failed_responses: bad.append((resp.status, resp.url)) if resp.status >= 400 else None)
+        axe = Axe()
 
-                    page.goto(f"{self.base_url}{url_path}", wait_until="networkidle")
-                    self.assertEqual(console_errors, [], f"Console errors on {url_path}: {console_errors}")
-                    self.assertEqual(failed_responses, [], f"HTTP errors on {url_path}: {failed_responses}")
+        viewports: list[tuple[str, ViewportSize]] = [
+            ("desktop", {"width": 1440, "height": 960}),
+            ("mobile", {"width": 760, "height": 900}),
+        ]
+        for vp_label, viewport in viewports:
+            context = self.browser.new_context(viewport=viewport, reduced_motion="reduce")
+            try:
+                with tempfile.TemporaryDirectory() as tmp:
+                    tmp_dir = Path(tmp)
+                    for slug, url_path, meta_selector in pages:
+                        page = context.new_page()
+                        console_errors: list[str] = []
+                        failed_responses: list[tuple[int, str]] = []
 
-                    mean_lums = {}
-                    for theme in ("dark", "light"):
-                        page.evaluate(f"document.documentElement.dataset.strata = '{theme}'")
-                        page.wait_for_timeout(120)
+                        def _on_console(msg: ConsoleMessage, errs: list[str] = console_errors) -> None:
+                            if msg.type == "error":
+                                errs.append(msg.text)
 
-                        shot_path = tmp_dir / f"{slug}_{theme}.png"
-                        page.screenshot(path=str(shot_path), full_page=True)
-                        with Image.open(shot_path) as raw_shot:
-                            shot_img = raw_shot.convert("RGB")
-                            thumb_bytes = shot_img.resize((64, 64)).tobytes()
-                        self.assertGreaterEqual(shot_img.size[0], 1400)
-                        self.assertGreaterEqual(shot_img.size[1], 800)
-                        px_count = len(thumb_bytes) // 3
-                        mean_lums[theme] = sum(
-                            0.2126 * thumb_bytes[i] + 0.7152 * thumb_bytes[i + 1] + 0.0722 * thumb_bytes[i + 2]
-                            for i in range(0, len(thumb_bytes), 3)
-                        ) / px_count
+                        def _on_pageerror(err: Error, errs: list[str] = console_errors) -> None:
+                            errs.append(str(err))
 
-                        audit = page.evaluate(
-                            """(metaSel) => {
-                                const lang = document.documentElement.getAttribute('lang');
-                                const h1Count = document.querySelectorAll('h1').length;
-                                const hasMain = !!document.querySelector('main');
-                                const unlabeledButtons = Array.from(document.querySelectorAll('button'))
-                                    .filter(b => !(b.textContent.trim() || b.getAttribute('aria-label')))
-                                    .length;
-                                const brokenImages = Array.from(document.querySelectorAll('img'))
-                                    .filter(img => !img.getAttribute('alt') || img.naturalWidth === 0)
-                                    .length;
-                                const unlabeledInputs = Array.from(document.querySelectorAll('input, select, textarea'))
-                                    .filter(el => !(el.labels && el.labels.length > 0) && !el.getAttribute('aria-label'))
-                                    .length;
-                                const bodyBg = getComputedStyle(document.body).backgroundColor;
-                                const metaFont = getComputedStyle(document.querySelector(metaSel)).fontFamily;
-                                return { lang, h1Count, hasMain, unlabeledButtons, brokenImages, unlabeledInputs, metaFont, bodyBg };
-                            }""",
-                            meta_selector,
-                        )
-                        self.assertEqual(audit["lang"], "en")
-                        self.assertEqual(audit["h1Count"], 1, f"{url_path} must have one h1")
-                        self.assertTrue(audit["hasMain"], f"{url_path} missing <main>")
-                        self.assertEqual(audit["unlabeledButtons"], 0, f"{url_path} has unlabeled buttons")
-                        self.assertEqual(audit["brokenImages"], 0, f"{url_path} has broken or unlabeled images")
-                        self.assertEqual(audit["unlabeledInputs"], 0, f"{url_path} has unlabeled form inputs")
-                        self.assertIn("Helvetica", audit["metaFont"])
-                        expected_bg = "rgb(13, 13, 12)" if theme == "dark" else "rgb(244, 242, 236)"
-                        self.assertEqual(audit["bodyBg"], expected_bg)
+                        def _on_response(resp: Response, bad: list[tuple[int, str]] = failed_responses) -> None:
+                            if resp.status >= 400:
+                                bad.append((resp.status, resp.url))
 
-                        if slug == "index":
-                            redfield_colors = page.evaluate(
-                                """() => {
-                                    const rf = document.querySelector('.redfield');
-                                    const rfBg = getComputedStyle(rf).backgroundColor;
-                                    const clashes = [];
-                                    rf.querySelectorAll('*').forEach(el => {
-                                        const cs = getComputedStyle(el);
-                                        if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor === cs.color) {
-                                            clashes.push(el.tagName + ':' + el.textContent.trim());
-                                        }
-                                    });
-                                    return { rfBg, clashes };
-                                }"""
+                        page.on("console", _on_console)
+                        page.on("pageerror", _on_pageerror)
+                        page.on("response", _on_response)
+
+                        page.goto(f"{self.base_url}{url_path}", wait_until="networkidle")
+                        self.assertEqual(console_errors, [], f"Console errors on {url_path}: {console_errors}")
+                        self.assertEqual(failed_responses, [], f"HTTP errors on {url_path}: {failed_responses}")
+
+                        mean_lums: dict[str, float] = {}
+                        for theme in ("dark", "light"):
+                            page.evaluate(f"document.documentElement.dataset.strata = '{theme}'")
+                            page.wait_for_timeout(50)
+
+                            # Full axe-core WCAG accessibility scan must report zero violations.
+                            axe_results = axe.run(page)
+                            violations = axe_results.response.get("violations", [])
+                            self.assertEqual(
+                                violations,
+                                [],
+                                f"axe-core violations on {url_path} ({vp_label}, {theme}): "
+                                + ", ".join(f"{v['id']} ({len(v['nodes'])} nodes)" for v in violations),
                             )
-                            self.assertEqual(redfield_colors["rfBg"], "rgb(228, 0, 43)")
-                            self.assertEqual(redfield_colors["clashes"], [])
 
-                    self.assertLess(mean_lums["dark"], 115.0)
-                    self.assertGreater(mean_lums["light"], mean_lums["dark"] + 30.0)
-                    page.close()
-        finally:
-            context.close()
+                            if vp_label == "desktop":
+                                shot_path = tmp_dir / f"{slug}_{theme}.png"
+                                page.screenshot(path=str(shot_path), full_page=True)
+                                with Image.open(shot_path) as raw_shot:
+                                    shot_img = raw_shot.convert("RGB")
+                                    shot_size = shot_img.size
+                                    thumb_bytes = shot_img.resize((64, 64)).tobytes()
+                                self.assertGreaterEqual(shot_size[0], 1400)
+                                self.assertGreaterEqual(shot_size[1], 800)
+                                px_count = len(thumb_bytes) // 3
+                                mean_lums[theme] = (
+                                    sum(
+                                        0.2126 * thumb_bytes[i]
+                                        + 0.7152 * thumb_bytes[i + 1]
+                                        + 0.0722 * thumb_bytes[i + 2]
+                                        for i in range(0, len(thumb_bytes), 3)
+                                    )
+                                    / px_count
+                                )
 
-    def test_prefers_reduced_motion_collapses_durations_in_both_themes(self):
+                                meta_info = page.evaluate(
+                                    """(metaSel) => ({
+                                        bodyBg: getComputedStyle(document.body).backgroundColor,
+                                        metaFont: getComputedStyle(document.querySelector(metaSel)).fontFamily,
+                                    })""",
+                                    meta_selector,
+                                )
+                                self.assertIn("Helvetica", meta_info["metaFont"])
+                                expected_bg = "rgb(13, 13, 12)" if theme == "dark" else "rgb(244, 242, 236)"
+                                self.assertEqual(meta_info["bodyBg"], expected_bg)
+
+                                if slug == "index":
+                                    redfield_colors = page.evaluate(
+                                        """() => {
+                                            const rf = document.querySelector('.redfield');
+                                            const rfBg = getComputedStyle(rf).backgroundColor;
+                                            const clashes = [];
+                                            rf.querySelectorAll('*').forEach(el => {
+                                                const cs = getComputedStyle(el);
+                                                if (
+                                                    cs.backgroundColor !== 'rgba(0, 0, 0, 0)'
+                                                    && cs.backgroundColor === cs.color
+                                                ) {
+                                                    clashes.push(el.tagName + ':' + el.textContent.trim());
+                                                }
+                                            });
+                                            return { rfBg, clashes };
+                                        }"""
+                                    )
+                                    self.assertEqual(redfield_colors["rfBg"], "rgb(228, 0, 43)")
+                                    self.assertEqual(redfield_colors["clashes"], [])
+
+                        if vp_label == "desktop":
+                            self.assertLess(mean_lums["dark"], 115.0)
+                            self.assertGreater(mean_lums["light"], mean_lums["dark"] + 30.0)
+                        page.close()
+            finally:
+                context.close()
+
+    def test_prefers_reduced_motion_collapses_durations_in_both_themes(self) -> None:
         context = self.browser.new_context(
             viewport={"width": 1280, "height": 800},
             reduced_motion="reduce",
@@ -337,5 +360,5 @@ class BrowserUiVerificationTests(unittest.TestCase):
             context.close()
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     unittest.main()

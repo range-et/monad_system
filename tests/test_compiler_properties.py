@@ -4,7 +4,6 @@ import ast
 import copy
 import io
 import json
-import os
 import plistlib
 import random
 import re
@@ -13,13 +12,13 @@ import sys
 import tempfile
 import tomllib
 import unittest
-from unittest import mock
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Any
+from unittest import mock
 
 from PIL import Image
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
@@ -38,12 +37,11 @@ from templates import (
     xcode_template,
 )
 
-
 HEX6_RE = re.compile(r"^#[0-9A-F]{6}$")
 
 
 def _load_colors():
-    with open(REPO_ROOT / "colors.json", "r", encoding="utf-8") as fh:
+    with open(REPO_ROOT / "colors.json", encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -82,6 +80,7 @@ class ColorsJsonSchemaAndSelfConsistencyTests(unittest.TestCase):
                         hex_val,
                     )
                     self.assertIsNotNone(m, f"Malformed rgba in {section_name}.{token_name}: {hex_val!r}")
+                    assert m is not None
                     r, g, b = int(m.group(1)), int(m.group(2)), int(m.group(3))
                     alpha = float(m.group(4))
                     self.assertEqual([r, g, b], rgb, f"RGB mismatch on {section_name}.{token_name}")
@@ -126,7 +125,7 @@ class ColorMathPropertyAndBoundaryTests(unittest.TestCase):
             c2 = cc._darken(color, f2)
             self.assertRegex(c1, HEX6_RE)
             self.assertRegex(c2, HEX6_RE)
-            for ch1, ch2 in zip(_rgb_tuple(c1), _rgb_tuple(c2)):
+            for ch1, ch2 in zip(_rgb_tuple(c1), _rgb_tuple(c2), strict=False):
                 self.assertLessEqual(ch1, ch2)
 
     def test_blend_endpoints_idempotence_and_convex_bounds(self):
@@ -144,7 +143,7 @@ class ColorMathPropertyAndBoundaryTests(unittest.TestCase):
             alpha = rng.uniform(0.0, 1.0)
             out = cc._blend(fg, bg, alpha)
             self.assertRegex(out, HEX6_RE)
-            for out_c, fg_c, bg_c in zip(_rgb_tuple(out), _rgb_tuple(fg), _rgb_tuple(bg)):
+            for out_c, fg_c, bg_c in zip(_rgb_tuple(out), _rgb_tuple(fg), _rgb_tuple(bg), strict=False):
                 self.assertGreaterEqual(out_c, min(fg_c, bg_c))
                 self.assertLessEqual(out_c, max(fg_c, bg_c))
 
@@ -196,13 +195,21 @@ class ColorMathPropertyAndBoundaryTests(unittest.TestCase):
             {"id": "custom-unknown", "spacing": 10, "opacity": 0.5}
         )
         self.assertTrue(fallback_png.startswith(b"\x89PNG\r\n\x1a\n"))
+
+        def _px_alpha(img: Image.Image, xy: tuple[int, int]) -> int:
+            px: Any = img.getpixel(xy)
+            return int(px[3])
+
         fb_img = Image.open(io.BytesIO(fallback_png))
-        self.assertGreater(fb_img.getpixel((5, 5))[3], 0)
-        self.assertEqual(fb_img.getpixel((0, 0))[3], 0)
+        self.assertGreater(_px_alpha(fb_img, (5, 5)), 0)
+        self.assertEqual(_px_alpha(fb_img, (0, 0)), 0)
 
 
 class InputMutationTokenSensitivityTests(unittest.TestCase):
     """Mutate every input token in colors.json to prove zero tokens are ignored."""
+
+    base_colors: dict[str, Any]
+    base_outputs: dict[str, Any]
 
     @classmethod
     def setUpClass(cls):
@@ -221,37 +228,408 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
         sentinel_rgba = "rgba(11,22,33,0.47)"
 
         token_expectations = [
-            (("Default_Colors", "General_UI_Colors", "Background"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "streamlit_config", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "General_UI_Colors", "Layer_01"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "streamlit_config", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "General_UI_Colors", "Layer_02"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "swiftui_strata", "cpp_palette", "streamlit_config", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "General_UI_Colors", "Layer_03"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "General_UI_Colors", "Primary_Text"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "streamlit_config", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "General_UI_Colors", "Secondary_Text"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "General_UI_Colors", "Disabled_Text"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "General_UI_Colors", "Border"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "swiftui_strata", "cpp_palette", "streamlit_config", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "General_UI_Colors", "Border_Subtle"), {"css_library", "c_sharp_dark", "python", "vscode_dark", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_dark_scheme"}),
+            (
+                ("Default_Colors", "General_UI_Colors", "Background"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "General_UI_Colors", "Layer_01"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "General_UI_Colors", "Layer_02"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "General_UI_Colors", "Layer_03"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "General_UI_Colors", "Primary_Text"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "General_UI_Colors", "Secondary_Text"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "General_UI_Colors", "Disabled_Text"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "General_UI_Colors", "Border"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "General_UI_Colors", "Border_Subtle"),
+                {
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
             (("Default_Colors", "General_UI_Colors", "Overlay"), {"css_library", "swiftui_strata"}),
-            (("Default_Colors", "Signal_Colors", "Information"), {"css_tokens", "css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "streamlit_config", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "Signal_Colors", "Warning"), {"css_tokens", "css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "Signal_Colors", "Start"), {"css_tokens", "css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "Signal_Colors", "End"), {"css_tokens", "css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "xcode_dark", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_dark_scheme"}),
-            (("Default_Colors", "Signal_Colors", "Alert"), {"css_tokens", "css_library", "c_sharp_dark", "python", "vscode_dark", "ghostty_dark", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_dark_scheme"}),
+            (
+                ("Default_Colors", "Signal_Colors", "Information"),
+                {
+                    "css_tokens",
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "Signal_Colors", "Warning"),
+                {
+                    "css_tokens",
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "Signal_Colors", "Start"),
+                {
+                    "css_tokens",
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "Signal_Colors", "End"),
+                {
+                    "css_tokens",
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "xcode_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
+            (
+                ("Default_Colors", "Signal_Colors", "Alert"),
+                {
+                    "css_tokens",
+                    "css_library",
+                    "c_sharp_dark",
+                    "python",
+                    "vscode_dark",
+                    "ghostty_dark",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_dark_scheme",
+                },
+            ),
             (("Default_Colors", "Signal_Colors", "Alert_Text_Dark"), {"css_library", "swiftui_strata"}),
-            (("Light_Mode", "General_UI_Colors", "Background"), {"css_library", "c_sharp_light", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "cpp_palette", "streamlit_config_light", "drawio_styles_json", "sublime_light_scheme"}),
-            (("Light_Mode", "General_UI_Colors", "Layer_01"), {"css_library", "c_sharp_light", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "cpp_palette", "streamlit_config_light", "drawio_styles_json", "sublime_light_scheme"}),
-            (("Light_Mode", "General_UI_Colors", "Layer_02"), {"css_library", "c_sharp_light", "python", "vscode_light", "xcode_light", "swiftui_strata", "cpp_palette", "streamlit_config_light", "drawio_styles_json", "sublime_light_scheme"}),
-            (("Light_Mode", "General_UI_Colors", "Layer_03"), {"css_library", "c_sharp_light", "python", "vscode_light", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_light_scheme"}),
-            (("Light_Mode", "General_UI_Colors", "Primary_Text"), {"css_library", "c_sharp_light", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "cpp_palette", "streamlit_config_light", "drawio_styles_json", "sublime_light_scheme"}),
-            (("Light_Mode", "General_UI_Colors", "Secondary_Text"), {"css_library", "c_sharp_light", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_light_scheme"}),
-            (("Light_Mode", "General_UI_Colors", "Disabled_Text"), {"css_library", "c_sharp_light", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_light_scheme"}),
-            (("Light_Mode", "General_UI_Colors", "Border"), {"css_library", "c_sharp_light", "python", "vscode_light", "xcode_light", "swiftui_strata", "cpp_palette", "streamlit_config_light", "drawio_styles_json", "sublime_light_scheme"}),
-            (("Light_Mode", "General_UI_Colors", "Border_Subtle"), {"css_library", "c_sharp_light", "python", "vscode_light", "swiftui_strata", "cpp_palette", "drawio_styles_json", "sublime_light_scheme"}),
+            (
+                ("Light_Mode", "General_UI_Colors", "Background"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config_light",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "General_UI_Colors", "Layer_01"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config_light",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "General_UI_Colors", "Layer_02"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config_light",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "General_UI_Colors", "Layer_03"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "General_UI_Colors", "Primary_Text"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config_light",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "General_UI_Colors", "Secondary_Text"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "General_UI_Colors", "Disabled_Text"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "General_UI_Colors", "Border"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "streamlit_config_light",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "General_UI_Colors", "Border_Subtle"),
+                {
+                    "css_library",
+                    "c_sharp_light",
+                    "python",
+                    "vscode_light",
+                    "swiftui_strata",
+                    "cpp_palette",
+                    "drawio_styles_json",
+                    "sublime_light_scheme",
+                },
+            ),
             (("Light_Mode", "General_UI_Colors", "Overlay"), {"css_library", "swiftui_strata"}),
-            (("Light_Mode", "Signal_Text_Colors", "Information_Text"), {"css_library", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "streamlit_config_light", "sublime_light_scheme"}),
-            (("Light_Mode", "Signal_Text_Colors", "Warning_Text"), {"css_library", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "sublime_light_scheme"}),
-            (("Light_Mode", "Signal_Text_Colors", "Start_Text"), {"css_library", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "sublime_light_scheme"}),
-            (("Light_Mode", "Signal_Text_Colors", "End_Text"), {"css_library", "python", "vscode_light", "ghostty_light", "xcode_light", "swiftui_strata", "sublime_light_scheme"}),
-            (("Light_Mode", "Signal_Text_Colors", "Alert_Text"), {"css_library", "python", "vscode_light", "ghostty_light", "swiftui_strata", "sublime_light_scheme"}),
+            (
+                ("Light_Mode", "Signal_Text_Colors", "Information_Text"),
+                {
+                    "css_library",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "streamlit_config_light",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "Signal_Text_Colors", "Warning_Text"),
+                {
+                    "css_library",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "Signal_Text_Colors", "Start_Text"),
+                {
+                    "css_library",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "Signal_Text_Colors", "End_Text"),
+                {
+                    "css_library",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "xcode_light",
+                    "swiftui_strata",
+                    "sublime_light_scheme",
+                },
+            ),
+            (
+                ("Light_Mode", "Signal_Text_Colors", "Alert_Text"),
+                {"css_library", "python", "vscode_light", "ghostty_light", "swiftui_strata", "sublime_light_scheme"},
+            ),
         ]
 
         # Ensure our expectation list covers 100% of color tokens in colors.json.
@@ -280,7 +658,13 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             mutated = copy.deepcopy(self.base_colors)
             mutated["Textures"][tex_key]["spacing"] = 4
             changed = self._changed_keys(cc.prepare_templates(mutated))
-            for target in ("css_library", "texture_python", "texture_csharp", "texture_swiftui", "sublime_texture_pngs"):
+            for target in (
+                "css_library",
+                "texture_python",
+                "texture_csharp",
+                "texture_swiftui",
+                "sublime_texture_pngs",
+            ):
                 self.assertIn(target, changed, f"Textures.{tex_key}.spacing did not update {target}")
 
         for dur_key in self.base_colors["Motion"]["durations"]:
@@ -450,6 +834,9 @@ class FallbackResilienceAndCliDeterminismTests(unittest.TestCase):
 class CompilerTemplateGeometryAndSemanticsTests(unittest.TestCase):
     """Verify template geometry, polarity flags, and derived token math."""
 
+    colors: dict[str, Any]
+    outputs: dict[str, Any]
+
     @classmethod
     def setUpClass(cls):
         cls.colors = _load_colors()
@@ -469,22 +856,24 @@ class CompilerTemplateGeometryAndSemanticsTests(unittest.TestCase):
             self.assertFalse(val.startswith("edge"))
             self.assertFalse(val.startswith("text-"))
             geom = cell.find("mxGeometry")
+            assert geom is not None
             expected_x = 20 + (idx % 4) * (160 + 40)
             expected_y = 20 + (idx // 4) * (60 + 40)
-            self.assertEqual(int(geom.get("x")), expected_x)
-            self.assertEqual(int(geom.get("y")), expected_y)
-            self.assertEqual(int(geom.get("width")), 160)
-            self.assertEqual(int(geom.get("height")), 60)
+            self.assertEqual(int(geom.get("x") or "0"), expected_x)
+            self.assertEqual(int(geom.get("y") or "0"), expected_y)
+            self.assertEqual(int(geom.get("width") or "0"), 160)
+            self.assertEqual(int(geom.get("height") or "0"), 60)
 
         expected_edge_y = 20 + ((len(vertices) // 4) + 1) * (60 + 40)
         for idx, edge in enumerate(edges):
             geom = edge.find("mxGeometry")
+            assert geom is not None
             pts = {pt.get("as"): pt for pt in geom.findall("mxPoint")}
             expected_x1 = 20 + idx * 180
-            self.assertEqual(int(pts["sourcePoint"].get("x")), expected_x1)
-            self.assertEqual(int(pts["sourcePoint"].get("y")), expected_edge_y)
-            self.assertEqual(int(pts["targetPoint"].get("x")), expected_x1 + 140)
-            self.assertEqual(int(pts["targetPoint"].get("y")), expected_edge_y)
+            self.assertEqual(int(pts["sourcePoint"].get("x") or "0"), expected_x1)
+            self.assertEqual(int(pts["sourcePoint"].get("y") or "0"), expected_edge_y)
+            self.assertEqual(int(pts["targetPoint"].get("x") or "0"), expected_x1 + 140)
+            self.assertEqual(int(pts["targetPoint"].get("y") or "0"), expected_edge_y)
 
     def test_motion_csharp_and_js_formatting_contracts(self):
         cs = self.outputs["motion_csharp"]
@@ -493,14 +882,18 @@ class CompilerTemplateGeometryAndSemanticsTests(unittest.TestCase):
             self.assertIn(f"AnimationCurve {curve_name}", cs)
 
         js = self.outputs["js"]
-        dur_block = re.search(r"duration:\s*\{([^}]+)\}", js).group(1)
+        dur_m = re.search(r"duration:\s*\{([^}]+)\}", js)
+        assert dur_m is not None
+        dur_block = dur_m.group(1)
         dur_lines = [ln.strip() for ln in dur_block.strip().splitlines() if ln.strip()]
         self.assertEqual(len(dur_lines), 4)
         for ln in dur_lines[:-1]:
             self.assertTrue(ln.endswith(","), f"Missing comma on JS duration line: {ln!r}")
         self.assertFalse(dur_lines[-1].endswith(","), f"Unexpected trailing comma: {dur_lines[-1]!r}")
 
-        ease_block = re.search(r"easing:\s*\{([^}]+)\}", js).group(1)
+        ease_m = re.search(r"easing:\s*\{([^}]+)\}", js)
+        assert ease_m is not None
+        ease_block = ease_m.group(1)
         ease_lines = [ln.strip() for ln in ease_block.strip().splitlines() if ln.strip()]
         self.assertEqual(len(ease_lines), 4)
         for ln in ease_lines[:-1]:
@@ -513,7 +906,9 @@ class CompilerTemplateGeometryAndSemanticsTests(unittest.TestCase):
 
         def _parse_uri(tid):
             uri_str, sp = uris[tid]
-            encoded = re.search(r'data:image/svg\+xml,([^"]+)"', uri_str).group(1)
+            enc_m = re.search(r'data:image/svg\+xml,([^"]+)"', uri_str)
+            assert enc_m is not None
+            encoded = enc_m.group(1)
             return ET.fromstring(urllib.parse.unquote(encoded)), sp
 
         dot_svg, dot_sp = _parse_uri("dot")
@@ -587,41 +982,53 @@ class CompilerTemplateGeometryAndSemanticsTests(unittest.TestCase):
         pngs = self.outputs["sublime_texture_pngs"]
         self.assertEqual(len(set(pngs.values())), 6)
 
+        def _alpha_at(img: Image.Image, xy: tuple[int, int]) -> int:
+            px: Any = img.getpixel(xy)
+            return int(px[3])
+
         dot_img = Image.open(io.BytesIO(pngs["dot"]))
-        self.assertGreater(dot_img.getpixel((6, 6))[3], 0)
-        self.assertEqual(dot_img.getpixel((0, 0))[3], 0)
+        self.assertGreater(_alpha_at(dot_img, (6, 6)), 0)
+        self.assertEqual(_alpha_at(dot_img, (0, 0)), 0)
 
         hv_img = Image.open(io.BytesIO(pngs["hatch-v"]))
-        self.assertGreater(hv_img.getpixel((4, 0))[3], 0)
-        self.assertGreater(hv_img.getpixel((4, 7))[3], 0)
-        self.assertEqual(hv_img.getpixel((0, 4))[3], 0)
+        self.assertGreater(_alpha_at(hv_img, (4, 0)), 0)
+        self.assertGreater(_alpha_at(hv_img, (4, 7)), 0)
+        self.assertEqual(_alpha_at(hv_img, (0, 4)), 0)
 
         hh_img = Image.open(io.BytesIO(pngs["hatch-h"]))
-        self.assertGreater(hh_img.getpixel((0, 4))[3], 0)
-        self.assertGreater(hh_img.getpixel((7, 4))[3], 0)
-        self.assertEqual(hh_img.getpixel((4, 0))[3], 0)
+        self.assertGreater(_alpha_at(hh_img, (0, 4)), 0)
+        self.assertGreater(_alpha_at(hh_img, (7, 4)), 0)
+        self.assertEqual(_alpha_at(hh_img, (4, 0)), 0)
 
         hx_img = Image.open(io.BytesIO(pngs["hatch-x"]))
-        self.assertGreater(hx_img.getpixel((4, 0))[3], 0)
-        self.assertGreater(hx_img.getpixel((0, 4))[3], 0)
-        self.assertEqual(hx_img.getpixel((0, 0))[3], 0)
+        self.assertGreater(_alpha_at(hx_img, (4, 0)), 0)
+        self.assertGreater(_alpha_at(hx_img, (0, 4)), 0)
+        self.assertEqual(_alpha_at(hx_img, (0, 0)), 0)
 
         hf_img = Image.open(io.BytesIO(pngs["hatch-fwd"]))
         hb_img = Image.open(io.BytesIO(pngs["hatch-bwd"]))
         # Backward diagonal (\) hits (0, 0) while forward diagonal (/) hits (0, spacing).
-        self.assertGreater(hb_img.getpixel((0, 0))[3], 0)
-        self.assertEqual(hf_img.getpixel((0, 0))[3], 0)
-        self.assertGreater(hf_img.getpixel((5, 5))[3], 0)
+        self.assertGreater(_alpha_at(hb_img, (0, 0)), 0)
+        self.assertEqual(_alpha_at(hf_img, (0, 0)), 0)
+        self.assertGreater(_alpha_at(hf_img, (5, 5)), 0)
 
         # Thick diagonal hatches paint wrap-around seam corners for seamless tiling.
-        thick_fwd = Image.open(io.BytesIO(sublime_template.create_sublime_texture_png(
-            {"id": "hatch-fwd", "spacing": 10, "opacity": 0.8, "stroke_width": 3}
-        )))
-        thick_bwd = Image.open(io.BytesIO(sublime_template.create_sublime_texture_png(
-            {"id": "hatch-bwd", "spacing": 10, "opacity": 0.8, "stroke_width": 3}
-        )))
-        self.assertGreater(thick_fwd.getpixel((9, 9))[3], 0)
-        self.assertGreater(thick_bwd.getpixel((0, 9))[3], 0)
+        thick_fwd = Image.open(
+            io.BytesIO(
+                sublime_template.create_sublime_texture_png(
+                    {"id": "hatch-fwd", "spacing": 10, "opacity": 0.8, "stroke_width": 3}
+                )
+            )
+        )
+        thick_bwd = Image.open(
+            io.BytesIO(
+                sublime_template.create_sublime_texture_png(
+                    {"id": "hatch-bwd", "spacing": 10, "opacity": 0.8, "stroke_width": 3}
+                )
+            )
+        )
+        self.assertGreater(_alpha_at(thick_fwd, (9, 9)), 0)
+        self.assertGreater(_alpha_at(thick_bwd, (0, 9)), 0)
 
         # Opacity, radius, and stroke_width clamping & scaling in create_sublime_texture_png.
         zero_alpha_png = sublime_template.create_sublime_texture_png(
@@ -634,24 +1041,36 @@ class CompilerTemplateGeometryAndSemanticsTests(unittest.TestCase):
         )
         self.assertEqual(max(Image.open(io.BytesIO(full_alpha_png)).tobytes()[3::4]), 255)
 
-        small_dot = Image.open(io.BytesIO(sublime_template.create_sublime_texture_png(
-            {"id": "dot", "spacing": 16, "opacity": 0.5, "radius": 1.0}
-        )))
-        large_dot = Image.open(io.BytesIO(sublime_template.create_sublime_texture_png(
-            {"id": "dot", "spacing": 16, "opacity": 0.5, "radius": 5.0}
-        )))
+        small_dot = Image.open(
+            io.BytesIO(
+                sublime_template.create_sublime_texture_png({"id": "dot", "spacing": 16, "opacity": 0.5, "radius": 1.0})
+            )
+        )
+        large_dot = Image.open(
+            io.BytesIO(
+                sublime_template.create_sublime_texture_png({"id": "dot", "spacing": 16, "opacity": 0.5, "radius": 5.0})
+            )
+        )
         self.assertGreater(
             sum(1 for a in large_dot.tobytes()[3::4] if a > 0),
             sum(1 for a in small_dot.tobytes()[3::4] if a > 0),
         )
         self.assertEqual(max(small_dot.tobytes()[3::4]), round(0.5 * 255))
 
-        thin_v = Image.open(io.BytesIO(sublime_template.create_sublime_texture_png(
-            {"id": "hatch-v", "spacing": 12, "opacity": 0.6, "stroke_width": 0}
-        )))
-        thick_v = Image.open(io.BytesIO(sublime_template.create_sublime_texture_png(
-            {"id": "hatch-v", "spacing": 12, "opacity": 0.6, "stroke_width": 4}
-        )))
+        thin_v = Image.open(
+            io.BytesIO(
+                sublime_template.create_sublime_texture_png(
+                    {"id": "hatch-v", "spacing": 12, "opacity": 0.6, "stroke_width": 0}
+                )
+            )
+        )
+        thick_v = Image.open(
+            io.BytesIO(
+                sublime_template.create_sublime_texture_png(
+                    {"id": "hatch-v", "spacing": 12, "opacity": 0.6, "stroke_width": 4}
+                )
+            )
+        )
         self.assertGreater(sum(1 for a in thin_v.tobytes()[3::4] if a > 0), 0)
         self.assertGreater(
             sum(1 for a in thick_v.tobytes()[3::4] if a > 0),
@@ -701,9 +1120,7 @@ class CompilerTemplateGeometryAndSemanticsTests(unittest.TestCase):
         self.assertEqual(by_rule_name["Decorator"]["foreground"], expected_end_light)
 
         pkg_with_repo = json.loads(
-            vscode_template.create_vscode_package_json(
-                repository_url="https://github.com/range-et/monad_system"
-            )
+            vscode_template.create_vscode_package_json(repository_url="https://github.com/range-et/monad_system")
         )
         self.assertEqual(
             pkg_with_repo["repository"]["url"],
@@ -733,17 +1150,25 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             icon_path = Path(tmp) / "nested" / "icon_test.png"
             gen_icon.generate(str(icon_path), size=48)
+            # Second write into existing directory exercises os.makedirs(..., exist_ok=True).
+            gen_icon.generate(str(icon_path), size=48)
             self.assertTrue(icon_path.is_file())
             with Image.open(icon_path) as img:
                 self.assertEqual(img.size, (48, 48))
                 self.assertEqual(img.mode, "RGB")
                 self.assertEqual(img.getpixel((0, 0)), bg)
                 self.assertEqual(img.getpixel((24, 24)), ink)
+                self.assertEqual(img.getpixel((33, 24)), bg)
+                # Outer ring at r = 0.35 * 48 = 16.8 from center (24, 24) -> x = 41 is bright ring pixel.
+                ring_px: Any = img.getpixel((41, 24))
+                self.assertGreater(ring_px[0], bg[0] + 100)
 
     def test_gen_motion_gifs_branches_missing_motion_and_font_fallbacks(self):
         self.assertEqual(gen_motion_gifs._hex_rgb("#151514", (0, 0, 0)), (21, 21, 20))
         self.assertEqual(gen_motion_gifs._hex_rgb("bad", (1, 2, 3)), (1, 2, 3))
-        self.assertEqual(gen_motion_gifs._ui_hex({"Background": {"hex": "#112233"}}, "Background", "#000000"), "#112233")
+        self.assertEqual(
+            gen_motion_gifs._ui_hex({"Background": {"hex": "#112233"}}, "Background", "#000000"), "#112233"
+        )
         self.assertEqual(gen_motion_gifs._ui_hex({}, "Background", "#000000"), "#000000")
         self.assertEqual(gen_motion_gifs._ui_hex(None, "Background", "#000000"), "#000000")
 
@@ -837,6 +1262,7 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
         ):
             rule_match = re.search(re.escape(selector) + r"\s*\{([^}]+)\}", html_doc)
             self.assertIsNotNone(rule_match, f"Missing CSS rule for {selector}")
+            assert rule_match is not None
             self.assertIn("var(--font-sans)", rule_match.group(1))
             self.assertNotIn("var(--font-mono)", rule_match.group(1))
 

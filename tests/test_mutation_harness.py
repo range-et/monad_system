@@ -1,10 +1,8 @@
 """Unit tests for the AST mutation testing engine."""
 
-import ast
 import sys
 import unittest
 from pathlib import Path
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"

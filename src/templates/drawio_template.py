@@ -31,7 +31,6 @@ Style strings follow the Monad design rules:
 
 import json
 
-
 # ── Style assembly ──────────────────────────────────────────────────────────
 
 # Common base for every node style. Encodes Monad's "no rounded corners,
@@ -99,76 +98,106 @@ def _build_palette(
     """Return an ordered dict of Monad token → drawio style string."""
     return {
         # Surface containers
-        "monad.surface":     _node(background, border, text_primary),
-        "monad.layer-01":    _node(layer01, border_subtle, text_primary),
-        "monad.layer-02":    _node(layer02, border_subtle, text_primary),
-        "monad.layer-03":    _node(layer03, border_subtle, text_primary),
-
+        "monad.surface": _node(background, border, text_primary),
+        "monad.layer-01": _node(layer01, border_subtle, text_primary),
+        "monad.layer-02": _node(layer02, border_subtle, text_primary),
+        "monad.layer-03": _node(layer03, border_subtle, text_primary),
         # Canonical signal nodes
         "monad.interactive": _node(interactive, interactive, on_strong),
-        "monad.info":        _node(support_info, support_info, on_strong),
-        "monad.warning":     _node(support_warning, support_warning, on_strong),
-        "monad.highlight":   _node(highlight, highlight, on_strong),
-        "monad.start":       _node(start, start, on_strong),
-        "monad.success":     _node(support_success, support_success, on_strong),
-        "monad.end":         _node(end, end, on_strong),
-        "monad.error":       _node(support_error, support_error, on_error),
-        "monad.disabled":    _node(layer02, border_subtle, text_disabled),
-
+        "monad.info": _node(support_info, support_info, on_strong),
+        "monad.warning": _node(support_warning, support_warning, on_strong),
+        "monad.highlight": _node(highlight, highlight, on_strong),
+        "monad.start": _node(start, start, on_strong),
+        "monad.success": _node(support_success, support_success, on_strong),
+        "monad.end": _node(end, end, on_strong),
+        "monad.error": _node(support_error, support_error, on_error),
+        "monad.disabled": _node(layer02, border_subtle, text_disabled),
         # Text-only labels
-        "monad.text-primary":   _text(text_primary),
+        "monad.text-primary": _text(text_primary),
         "monad.text-secondary": _text(text_secondary),
-        "monad.text-disabled":  _text(text_disabled),
-
+        "monad.text-disabled": _text(text_disabled),
         # Edges
-        "monad.edge":             _edge(border),
-        "monad.edge-subtle":      _edge(border_subtle),
+        "monad.edge": _edge(border),
+        "monad.edge-subtle": _edge(border_subtle),
         "monad.edge-interactive": _edge(interactive),
-        "monad.edge-dashed":      _edge(border, extra="dashed=1"),
+        "monad.edge-dashed": _edge(border, extra="dashed=1"),
     }
 
 
 # ── Public artifacts ────────────────────────────────────────────────────────
 
+
 def create_drawio_styles_json(
-    bg_dark, layer01_dark, layer02_dark, layer03_dark,
-    text_primary_dark, text_secondary_dark, text_disabled_dark,
-    border_dark, border_subtle_dark,
-    bg_light, layer01_light, layer02_light, layer03_light,
-    text_primary_light, text_secondary_light, text_disabled_light,
-    border_light, border_subtle_light,
-    interactive, support_info, support_success, support_warning, support_error,
-    highlight, disabled,
-    start, end,
+    bg_dark,
+    layer01_dark,
+    layer02_dark,
+    layer03_dark,
+    text_primary_dark,
+    text_secondary_dark,
+    text_disabled_dark,
+    border_dark,
+    border_subtle_dark,
+    bg_light,
+    layer01_light,
+    layer02_light,
+    layer03_light,
+    text_primary_light,
+    text_secondary_light,
+    text_disabled_light,
+    border_light,
+    border_subtle_light,
+    interactive,
+    support_info,
+    support_success,
+    support_warning,
+    support_error,
+    highlight,
+    disabled,
+    start,
+    end,
 ):
     """Return a JSON string mapping {dark,light} → token → style string."""
     dark = _build_palette(
         background=bg_dark,
-        layer01=layer01_dark, layer02=layer02_dark, layer03=layer03_dark,
+        layer01=layer01_dark,
+        layer02=layer02_dark,
+        layer03=layer03_dark,
         text_primary=text_primary_dark,
         text_secondary=text_secondary_dark,
         text_disabled=text_disabled_dark,
-        border=border_dark, border_subtle=border_subtle_dark,
+        border=border_dark,
+        border_subtle=border_subtle_dark,
         interactive=interactive,
-        support_info=support_info, support_success=support_success,
-        support_warning=support_warning, support_error=support_error,
-        highlight=highlight, disabled=disabled,
+        support_info=support_info,
+        support_success=support_success,
+        support_warning=support_warning,
+        support_error=support_error,
+        highlight=highlight,
+        disabled=disabled,
         on_strong=bg_dark,
-        start=start, end=end,
+        start=start,
+        end=end,
     )
     light = _build_palette(
         background=bg_light,
-        layer01=layer01_light, layer02=layer02_light, layer03=layer03_light,
+        layer01=layer01_light,
+        layer02=layer02_light,
+        layer03=layer03_light,
         text_primary=text_primary_light,
         text_secondary=text_secondary_light,
         text_disabled=text_disabled_light,
-        border=border_light, border_subtle=border_subtle_light,
+        border=border_light,
+        border_subtle=border_subtle_light,
         interactive=interactive,
-        support_info=support_info, support_success=support_success,
-        support_warning=support_warning, support_error=support_error,
-        highlight=highlight, disabled=disabled,
+        support_info=support_info,
+        support_success=support_success,
+        support_warning=support_warning,
+        support_error=support_error,
+        highlight=highlight,
+        disabled=disabled,
         on_strong=bg_dark,
-        start=start, end=end,
+        start=start,
+        end=end,
     )
     return json.dumps({"dark": dark, "light": light}, indent=2) + "\n"
 
@@ -185,12 +214,24 @@ def _style_to_xml_entries(style_string):
 
 
 def create_drawio_stylesheet(
-    bg_dark, layer01_dark, layer02_dark, layer03_dark,
-    text_primary_dark, text_secondary_dark, text_disabled_dark,
-    border_dark, border_subtle_dark,
-    interactive, support_info, support_success, support_warning, support_error,
-    highlight, disabled,
-    start, end,
+    bg_dark,
+    layer01_dark,
+    layer02_dark,
+    layer03_dark,
+    text_primary_dark,
+    text_secondary_dark,
+    text_disabled_dark,
+    border_dark,
+    border_subtle_dark,
+    interactive,
+    support_info,
+    support_success,
+    support_warning,
+    support_error,
+    highlight,
+    disabled,
+    start,
+    end,
 ):
     """Return an `<mxStylesheet>` XML snippet for the dark Monad palette.
 
@@ -199,42 +240,53 @@ def create_drawio_stylesheet(
     """
     palette = _build_palette(
         background=bg_dark,
-        layer01=layer01_dark, layer02=layer02_dark, layer03=layer03_dark,
+        layer01=layer01_dark,
+        layer02=layer02_dark,
+        layer03=layer03_dark,
         text_primary=text_primary_dark,
         text_secondary=text_secondary_dark,
         text_disabled=text_disabled_dark,
-        border=border_dark, border_subtle=border_subtle_dark,
+        border=border_dark,
+        border_subtle=border_subtle_dark,
         interactive=interactive,
-        support_info=support_info, support_success=support_success,
-        support_warning=support_warning, support_error=support_error,
-        highlight=highlight, disabled=disabled,
+        support_info=support_info,
+        support_success=support_success,
+        support_warning=support_warning,
+        support_error=support_error,
+        highlight=highlight,
+        disabled=disabled,
         on_strong=bg_dark,
-        start=start, end=end,
+        start=start,
+        end=end,
     )
 
     style_blocks = []
     for name, style in palette.items():
         entries = _style_to_xml_entries(style)
-        style_blocks.append(
-            f'    <add as="{name}">\n{entries}\n    </add>'
-        )
+        style_blocks.append(f'    <add as="{name}">\n{entries}\n    </add>')
 
-    return (
-        '<mxStylesheet>\n'
-        '  <styles>\n'
-        + "\n".join(style_blocks) + "\n"
-        '  </styles>\n'
-        '</mxStylesheet>\n'
-    )
+    return "<mxStylesheet>\n  <styles>\n" + "\n".join(style_blocks) + "\n  </styles>\n</mxStylesheet>\n"
 
 
 def create_drawio_example_diagram(
-    bg_dark, layer01_dark, layer02_dark, layer03_dark,
-    text_primary_dark, text_secondary_dark, text_disabled_dark,
-    border_dark, border_subtle_dark,
-    interactive, support_info, support_success, support_warning, support_error,
-    highlight, disabled,
-    start, end,
+    bg_dark,
+    layer01_dark,
+    layer02_dark,
+    layer03_dark,
+    text_primary_dark,
+    text_secondary_dark,
+    text_disabled_dark,
+    border_dark,
+    border_subtle_dark,
+    interactive,
+    support_info,
+    support_success,
+    support_warning,
+    support_error,
+    highlight,
+    disabled,
+    start,
+    end,
 ):
     """Return a self-contained `<mxGraphModel>` document showcasing every
     Monad-styled style. Conforms to drawio-amp plugin validation:
@@ -246,24 +298,29 @@ def create_drawio_example_diagram(
     """
     palette = _build_palette(
         background=bg_dark,
-        layer01=layer01_dark, layer02=layer02_dark, layer03=layer03_dark,
+        layer01=layer01_dark,
+        layer02=layer02_dark,
+        layer03=layer03_dark,
         text_primary=text_primary_dark,
         text_secondary=text_secondary_dark,
         text_disabled=text_disabled_dark,
-        border=border_dark, border_subtle=border_subtle_dark,
+        border=border_dark,
+        border_subtle=border_subtle_dark,
         interactive=interactive,
-        support_info=support_info, support_success=support_success,
-        support_warning=support_warning, support_error=support_error,
-        highlight=highlight, disabled=disabled,
+        support_info=support_info,
+        support_success=support_success,
+        support_warning=support_warning,
+        support_error=support_error,
+        highlight=highlight,
+        disabled=disabled,
         on_strong=bg_dark,
-        start=start, end=end,
+        start=start,
+        end=end,
     )
 
     # Lay nodes out in a 4-column grid so the example renders cleanly when
     # opened in draw.io Desktop.
-    node_tokens = [k for k in palette.keys()
-                   if not k.startswith("monad.edge")
-                   and not k.startswith("monad.text")]
+    node_tokens = [k for k in palette if not k.startswith("monad.edge") and not k.startswith("monad.text")]
 
     cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
     cell_id = 2
@@ -284,15 +341,14 @@ def create_drawio_example_diagram(
             f'vertex="1" parent="1">'
             f'<mxGeometry x="{x}" y="{y}" width="{cell_w}" height="{cell_h}" '
             f'as="geometry"/>'
-            f'</mxCell>'
+            f"</mxCell>"
         )
         cell_id += 1
 
     # One edge per edge style. Edges connect the first two surface nodes so
     # they have somewhere to anchor; in the example they float as labels.
     edge_y = pad + ((len(node_tokens) // cols) + 1) * (cell_h + gap_y)
-    for idx, token in enumerate(["monad.edge", "monad.edge-subtle",
-                                 "monad.edge-interactive", "monad.edge-dashed"]):
+    for idx, token in enumerate(["monad.edge", "monad.edge-subtle", "monad.edge-interactive", "monad.edge-dashed"]):
         x1 = pad + idx * 180
         x2 = x1 + 140
         style = palette[token]
@@ -302,19 +358,13 @@ def create_drawio_example_diagram(
             f'<mxGeometry relative="1" as="geometry">'
             f'<mxPoint x="{x1}" y="{edge_y}" as="sourcePoint"/>'
             f'<mxPoint x="{x2}" y="{edge_y}" as="targetPoint"/>'
-            f'</mxGeometry>'
-            f'</mxCell>'
+            f"</mxGeometry>"
+            f"</mxCell>"
         )
         cell_id += 1
 
     indented = "\n    ".join(cells)
-    return (
-        '<mxGraphModel adaptiveColors="auto">\n'
-        '  <root>\n'
-        f'    {indented}\n'
-        '  </root>\n'
-        '</mxGraphModel>\n'
-    )
+    return f'<mxGraphModel adaptiveColors="auto">\n  <root>\n    {indented}\n  </root>\n</mxGraphModel>\n'
 
 
 def create_drawio_readme():

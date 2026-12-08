@@ -12,10 +12,10 @@ Outputs:
 from __future__ import annotations
 
 import json
-import os
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 from google import genai
 from google.genai import types
@@ -80,7 +80,7 @@ def load_api_key() -> str:
 
 
 def upload_pdf(client: genai.Client) -> types.File:
-    print(f"Uploading {PDF_PATH.name} ({PDF_PATH.stat().st_size/1_000_000:.2f} MB)...")
+    print(f"Uploading {PDF_PATH.name} ({PDF_PATH.stat().st_size / 1_000_000:.2f} MB)...")
     f = client.files.upload(
         file=PDF_PATH,
         config=types.UploadFileConfig(mime_type="application/pdf"),
@@ -88,19 +88,23 @@ def upload_pdf(client: genai.Client) -> types.File:
     # Wait for ACTIVE state
     while f.state and f.state.name == "PROCESSING":
         time.sleep(2)
+        if not f.name:
+            raise SystemExit("File upload returned an unnamed handle")
         f = client.files.get(name=f.name)
-    if f.state and f.state.name != "ACTIVE":
-        raise SystemExit(f"File upload failed: state={f.state.name}")
-    print(f"  uploaded: {f.name}  state={f.state.name}")
+    state_name = f.state.name if f.state else "UNKNOWN"
+    if state_name != "ACTIVE":
+        raise SystemExit(f"File upload failed: state={state_name}")
+    print(f"  uploaded: {f.name}  state={state_name}")
     return f
 
 
 def call_gemini(client: genai.Client, pdf_file: types.File, prompt: str, label: str) -> tuple[str, object]:
     print(f"[{label}] generating with {MODEL} ...")
     t0 = time.time()
+    contents: Any = [pdf_file, prompt]
     resp = client.models.generate_content(
         model=MODEL,
-        contents=[pdf_file, prompt],
+        contents=contents,
         config=types.GenerateContentConfig(
             temperature=0.2,
             max_output_tokens=32768,
@@ -137,13 +141,14 @@ def main() -> int:
     client = genai.Client(api_key=api_key)
     pdf_file = upload_pdf(client)
 
+    exit_code = 0
     try:
-        md_text, md_usage = call_gemini(client, pdf_file, MD_PROMPT, "markdown")
+        md_text, _md_usage = call_gemini(client, pdf_file, MD_PROMPT, "markdown")
         md_clean = strip_code_fences(md_text) if md_text.lstrip().startswith("```") else md_text
         MD_OUT.write_text(md_clean, encoding="utf-8")
         print(f"  wrote {MD_OUT}  ({MD_OUT.stat().st_size} bytes)")
 
-        json_text, json_usage = call_gemini(client, pdf_file, JSON_PROMPT, "json")
+        json_text, _json_usage = call_gemini(client, pdf_file, JSON_PROMPT, "json")
         json_clean = strip_code_fences(json_text)
         try:
             parsed = json.loads(json_clean)
@@ -157,15 +162,16 @@ def main() -> int:
             raw_path = JSON_OUT.with_suffix(".raw.txt")
             raw_path.write_text(json_text, encoding="utf-8")
             print(f"  JSON parse failed: {e}; raw saved to {raw_path}")
-            return 2
+            exit_code = 2
     finally:
         try:
-            client.files.delete(name=pdf_file.name)
-        except Exception:
-            pass
+            if pdf_file.name:
+                client.files.delete(name=pdf_file.name)
+        except Exception as cleanup_err:
+            print(f"  cleanup skipped: {cleanup_err}")
 
-    return 0
+    return exit_code
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover — CLI entrypoint; behavior tested via main()
     sys.exit(main())
