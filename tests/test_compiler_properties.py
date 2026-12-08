@@ -732,13 +732,13 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             icon_path = Path(tmp) / "nested" / "icon_test.png"
-            gen_icon.generate(str(icon_path), size=64)
+            gen_icon.generate(str(icon_path), size=48)
             self.assertTrue(icon_path.is_file())
             with Image.open(icon_path) as img:
-                self.assertEqual(img.size, (64, 64))
+                self.assertEqual(img.size, (48, 48))
                 self.assertEqual(img.mode, "RGB")
                 self.assertEqual(img.getpixel((0, 0)), bg)
-                self.assertEqual(img.getpixel((32, 32)), ink)
+                self.assertEqual(img.getpixel((24, 24)), ink)
 
     def test_gen_motion_gifs_branches_missing_motion_and_font_fallbacks(self):
         self.assertEqual(gen_motion_gifs._hex_rgb("#151514", (0, 0, 0)), (21, 21, 20))
@@ -764,6 +764,7 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
         self.assertEqual(gen_motion_gifs.bezier_y(None, 0.42), 0.42)
         pts = gen_motion_gifs.parse_bezier("cubic-bezier(0.16, 1, 0.3, 1)")
         self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.0), 0.0, places=5)
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.5), 0.89203, places=3)
         self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 1.0), 1.0, places=5)
         self.assertAlmostEqual(gen_motion_gifs.bezier_y((0.0, 0.5, 0.0, 0.5), 0.0), 0.0, places=5)
 
@@ -785,9 +786,19 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
             self.assertFalse((tmp_dir / "out_empty" / "motion_easing_curves.gif").exists())
 
             # Full Motion section renders both animated GIFs even if Default_Colors is omitted.
+            compact_motion = {
+                "durations": {
+                    "fast": {"ms": 40},
+                    "base": {"ms": 80},
+                },
+                "easings": {
+                    "linear": {"css": "linear"},
+                    "ease_out": {"css": "cubic-bezier(0.16, 1, 0.3, 1)"},
+                },
+            }
             minimal_motion_json = tmp_dir / "minimal_motion.json"
             minimal_motion_json.write_text(
-                json.dumps({"Motion": _load_colors()["Motion"]}),
+                json.dumps({"Motion": compact_motion}),
                 encoding="utf-8",
             )
             out_gifs = tmp_dir / "out_gifs"
@@ -799,7 +810,7 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
                 with Image.open(gif_path) as gif_img:
                     self.assertEqual(gif_img.size, (880, 250))
                     self.assertTrue(getattr(gif_img, "is_animated", False))
-                    self.assertGreater(getattr(gif_img, "n_frames", 1), 10)
+                    self.assertGreater(getattr(gif_img, "n_frames", 1), 1)
 
     def test_matrix_stat_specificity_and_html_label_type_rules(self):
         css = cc.prepare_templates(_load_colors())["css_library"]

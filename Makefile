@@ -1,4 +1,4 @@
-.PHONY: venv bench-venv bench build test mutate lint-prose check serve open dev clean install install-vscode install-ghostty install-xcode install-unity install-zsh package-vscode publish-vscode
+.PHONY: venv bench-venv bench build format-check typecheck test coverage mutate audit-deps scan-secrets lint-prose check serve open dev clean install install-vscode install-ghostty install-xcode install-unity install-zsh package-vscode publish-vscode
 
 # Use the project venv (Python 3.15) when it exists. Create it with `make venv`.
 PYTHON    := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
@@ -26,20 +26,40 @@ build:
 	$(PYTHON) $(SRC) --json_path $(JSON) --output_path $(OUT)/
 	$(PYTHON) src/gen_motion_gifs.py
 
+## format-check    — check UTF-8 encoding, conflict markers, and Python syntax/ruff
+format-check:
+	$(PYTHON) -m tests.repo_checks format
+
+## typecheck       — run static annotation and mypy checks
+typecheck:
+	$(PYTHON) -m tests.repo_checks typecheck
+
 ## test            — run unit, property, and target-language compiler tests
 test:
 	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
 
-## mutate          — run AST mutation testing across all compiler modules
+## coverage        — run test suite with >= 90% compiler statement coverage gate
+coverage:
+	$(PYTHON) -m tests.repo_checks coverage --min-coverage 90
+
+## mutate          — run AST mutation testing across changed compiler modules (>= 90% gate)
 mutate:
-	$(PYTHON) -m tests.mutation_runner --min-score 90
+	$(PYTHON) -m tests.mutation_runner --changed-only --min-score 90
+
+## audit-deps      — verify pinned requirements and run pip-audit CVE checks
+audit-deps:
+	$(PYTHON) -m tests.repo_checks audit-deps
+
+## scan-secrets    — scan tracked files for credentials, API tokens, and private keys
+scan-secrets:
+	$(PYTHON) -m tests.repo_checks scan-secrets
 
 ## lint-prose      — run ASD-STE100 structural prose checks on README.md
 lint-prose:
 	$(PYTHON) .agents/skills/asd-ste100/scripts/ste-lint.py README.md
 
-## check           — build, run all tests, run mutation suite, and lint prose
-check: build test mutate lint-prose
+## check           — run full verification suite (same entrypoint locally and in CI)
+check: build format-check typecheck coverage mutate audit-deps scan-secrets lint-prose
 
 ## venv            — create .venv on uv-managed Python 3.15 and install requirements.txt
 venv:

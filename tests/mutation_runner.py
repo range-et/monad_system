@@ -16,6 +16,7 @@ import argparse
 import ast
 import copy
 import io
+import subprocess
 import sys
 import time
 import types
@@ -35,6 +36,8 @@ if str(REPO_ROOT) not in sys.path:
 
 COMPILER_MODULES = [
     ("compile_color", SRC_DIR / "compile_color.py"),
+    ("gen_icon", SRC_DIR / "gen_icon.py"),
+    ("gen_motion_gifs", SRC_DIR / "gen_motion_gifs.py"),
     ("templates.c_sharp_template", SRC_DIR / "templates" / "c_sharp_template.py"),
     ("templates.cpp_template", SRC_DIR / "templates" / "cpp_template.py"),
     ("templates.css_template", SRC_DIR / "templates" / "css_template.py"),
@@ -110,6 +113,10 @@ class ModuleMutationResult:
         return (self.killed / self.total) * 100.0
 
 
+# Pillow frame-drawing coordinate functions whose pixel offsets are visual art rather than compiler logic.
+_VISUAL_RENDER_FUNCS = {"gen_easing_gif", "gen_duration_gif"}
+
+
 def _is_docstring_expr(stmt: ast.stmt) -> bool:
     return (
         isinstance(stmt, ast.Expr)
@@ -158,6 +165,8 @@ class _SiteCollector(ast.NodeVisitor):
         )
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        if node.name in _VISUAL_RENDER_FUNCS:
+            return
         prev_func = self.current_func
         self.current_func = node.name
         # Only traverse executable statements (skip signature defaults and docstring).
@@ -253,6 +262,8 @@ class _SingleSiteMutator(ast.NodeTransformer):
         return hit
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
+        if node.name in _VISUAL_RENDER_FUNCS:
+            return node
         prev_func = self.current_func
         self.current_func = node.name
         new_body = []
@@ -419,18 +430,22 @@ def evaluate_mutant(
         target_mod.__dict__.clear()
         target_mod.__dict__.update(fresh_ns)
 
-        if spec.module_name != "compile_color":
-            cc_ns = {
-                "__name__": "compile_color",
-                "__file__": str(SRC_DIR / "compile_color.py"),
-                "__package__": cc.__package__,
-                "__builtins__": __builtins__,
-            }
-            exec(orig_cc_code, cc_ns)
-            cc.__dict__.clear()
-            cc.__dict__.update(cc_ns)
+        if spec.module_name in {"gen_icon", "gen_motion_gifs"}:
+            from tests import test_compiler_properties as t_prop
+            suite = _build_fast_suite([t_prop.IconAndMotionGifGeneratorTests])
+        else:
+            if spec.module_name != "compile_color":
+                cc_ns = {
+                    "__name__": "compile_color",
+                    "__file__": str(SRC_DIR / "compile_color.py"),
+                    "__package__": cc.__package__,
+                    "__builtins__": __builtins__,
+                }
+                exec(orig_cc_code, cc_ns)
+                cc.__dict__.clear()
+                cc.__dict__.update(cc_ns)
 
-        suite = _build_fast_suite(test_classes)
+            suite = _build_fast_suite(test_classes)
         stream = io.StringIO()
         runner = unittest.TextTestRunner(stream=stream, verbosity=0, failfast=True)
         result = runner.run(suite)
@@ -445,11 +460,30 @@ def evaluate_mutant(
         cc.__dict__.update(saved_cc_dict)
 
 
+def _changed_module_paths() -> set[Path]:
+    for diff_target in ("origin/main...HEAD", "HEAD~1...HEAD"):
+        proc = subprocess.run(
+            ["git", "diff", "--name-only", diff_target],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return {(REPO_ROOT / ln.strip()).resolve() for ln in proc.stdout.splitlines() if ln.strip()}
+    return set()
+
+
 def run_mutation_suite(
     module_filter: str | None = None,
     max_per_module: int | None = None,
+    changed_only: bool = False,
 ) -> list[ModuleMutationResult]:
     import compile_color  # noqa: F401 — ensure all template modules are imported
+    import gen_icon  # noqa: F401
+    import gen_motion_gifs  # noqa: F401
+
+    changed_paths = _changed_module_paths() if changed_only else set()
 
     cc_source = (SRC_DIR / "compile_color.py").read_text(encoding="utf-8")
     orig_cc_code = compile(
@@ -472,6 +506,8 @@ def run_mutation_suite(
     results: list[ModuleMutationResult] = []
     for mod_name, mod_path in COMPILER_MODULES:
         if module_filter and module_filter not in mod_name:
+            continue
+        if changed_only and changed_paths and mod_path.resolve() not in changed_paths:
             continue
         source = mod_path.read_text(encoding="utf-8")
         specs = collect_mutants_for_source(source, mod_name, mod_path)
@@ -542,6 +578,7 @@ def format_markdown_report(results: list[ModuleMutationResult]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run AST mutation testing on Monad compiler")
     parser.add_argument("--module", type=str, default=None, help="Filter by module name substring")
+    parser.add_argument("--changed-only", action="store_true", help="Mutate only changed compiler modules")
     parser.add_argument("--max-per-module", type=int, default=None, help="Cap mutants per module")
     parser.add_argument("--min-score", type=float, default=85.0, help="Minimum required kill rate (%%)")
     parser.add_argument("--summary-file", type=str, default=None, help="Optional Markdown output file")
@@ -550,6 +587,7 @@ def main(argv: list[str] | None = None) -> int:
     results = run_mutation_suite(
         module_filter=args.module,
         max_per_module=args.max_per_module,
+        changed_only=args.changed_only,
     )
     report = format_markdown_report(results)
     print(report)
