@@ -287,6 +287,24 @@ class BrowserUiVerificationTests(unittest.TestCase):
                         expected_bg = "rgb(13, 13, 12)" if theme == "dark" else "rgb(244, 242, 236)"
                         self.assertEqual(audit["bodyBg"], expected_bg)
 
+                        if slug == "index":
+                            redfield_colors = page.evaluate(
+                                """() => {
+                                    const rf = document.querySelector('.redfield');
+                                    const rfBg = getComputedStyle(rf).backgroundColor;
+                                    const clashes = [];
+                                    rf.querySelectorAll('*').forEach(el => {
+                                        const cs = getComputedStyle(el);
+                                        if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor === cs.color) {
+                                            clashes.push(el.tagName + ':' + el.textContent.trim());
+                                        }
+                                    });
+                                    return { rfBg, clashes };
+                                }"""
+                            )
+                            self.assertEqual(redfield_colors["rfBg"], "rgb(228, 0, 43)")
+                            self.assertEqual(redfield_colors["clashes"], [])
+
                     self.assertLess(mean_lums["dark"], 115.0)
                     self.assertGreater(mean_lums["light"], mean_lums["dark"] + 30.0)
                     page.close()

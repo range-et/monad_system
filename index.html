@@ -146,6 +146,7 @@
       color: var(--strata-on-error);
     }
     .redfield * { color: inherit; }
+    .redfield code, .redfield pre { background: transparent; border-color: currentColor; }
     .redfield__title { font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.03em; align-self: end; }
     .redfield__text { align-self: end; font-size: var(--type-sm); line-height: 1.5; }
     .redfield__meta { font-family: var(--font-sans); font-weight: 500; font-size: var(--type-xs); display: block; margin-bottom: var(--space-1); }
@@ -338,7 +339,7 @@
         <div class="redfield">
           <div class="redfield__title">NASA Red</div>
           <div class="redfield__text">
-            <span class="redfield__meta"><span class="mn-text-mono">2.2</span> Alert · <code>--strata-error</code> · <span class="mn-text-mono" data-hex="--strata-error"></span> · <span class="mn-text-mono">PMS 179</span></span>
+            <span class="redfield__meta"><span class="mn-text-mono">2.2</span> Alert · <span class="mn-text-mono">--strata-error</span> · <span class="mn-text-mono" data-hex="--strata-error"></span> · <span class="mn-text-mono">PMS 179</span></span>
             Use red only for faults and stop actions. Fill the callout block with solid red and set text in warm white.
           </div>
         </div>
