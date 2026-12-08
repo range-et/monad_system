@@ -32,6 +32,7 @@ from templates import (
     texture_template,
     vscode_template,
 )
+from tests import repo_checks
 
 # Deterministic Hypothesis profile so local and CI runs are 100% reproducible.
 settings.register_profile("ci_deterministic", max_examples=60, derandomize=True, deadline=None)
@@ -429,6 +430,387 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
                 with mock.patch.object(extract_nasa.genai, "Client", return_value=fake_client):
                     self.assertEqual(extract_nasa.main(), 2)
                 self.assertTrue(json_out.with_suffix(".raw.txt").is_file())
+
+    def test_repo_checks_scan_secrets_runs_staged_and_history_scans(self) -> None:
+        # Staged .env file must fail immediately before running gitleaks.
+        with (
+            mock.patch.object(repo_checks, "_tracked_files", return_value=[]),
+            mock.patch.object(repo_checks, "_staged_files", return_value=[REPO_ROOT / ".env"]),
+        ):
+            self.assertEqual(repo_checks.check_scan_secrets(), 1)
+
+        # Clean repo runs both `gitleaks git --staged` and `gitleaks git`.
+        invoked: list[list[str]] = []
+
+        def _fake_run(cmd: list[str], **_kwargs: object) -> types.SimpleNamespace:
+            invoked.append(cmd)
+            return types.SimpleNamespace(returncode=0)
+
+        with (
+            mock.patch.object(repo_checks, "_tracked_files", return_value=[]),
+            mock.patch.object(repo_checks, "_staged_files", return_value=[]),
+            mock.patch.object(repo_checks, "_resolve_gitleaks_binary", return_value="gitleaks"),
+            mock.patch.object(repo_checks.subprocess, "run", side_effect=_fake_run),
+        ):
+            self.assertEqual(repo_checks.check_scan_secrets(), 0)
+        self.assertEqual(len(invoked), 2)
+        self.assertIn("--staged", invoked[0])
+        self.assertNotIn("--staged", invoked[1])
+
+        # Nonzero exit on staged scan fails immediately without masking the leak.
+        with (
+            mock.patch.object(repo_checks, "_tracked_files", return_value=[]),
+            mock.patch.object(repo_checks, "_staged_files", return_value=[]),
+            mock.patch.object(repo_checks, "_resolve_gitleaks_binary", return_value="gitleaks"),
+            mock.patch.object(
+                repo_checks.subprocess,
+                "run",
+                return_value=types.SimpleNamespace(returncode=1),
+            ),
+        ):
+            self.assertEqual(repo_checks.check_scan_secrets(), 1)
+
+    def test_preview_render_texture_tiles_and_board_pixels(self) -> None:
+        def _count_rgb(img: Image.Image, box: tuple[int, int, int, int], target: tuple[int, int, int]) -> int:
+            raw = img.crop(box).tobytes()
+            t0, t1, t2 = target
+            return sum(1 for i in range(0, len(raw), 3) if raw[i] == t0 and raw[i + 1] == t1 and raw[i + 2] == t2)
+
+        # 1) Verify _draw_texture_pattern color blending, spacing clamping (sp<6 vs sp>6),
+        #    radius, stroke_width, and exact geometry across all 6 patterns.
+        fg = (200, 100, 50)
+        bg = (20, 40, 60)
+        expected_fill = (
+            int(fg[0] * 0.5 + bg[0] * 0.5),
+            int(fg[1] * 0.5 + bg[1] * 0.5),
+            int(fg[2] * 0.5 + bg[2] * 0.5),
+        )
+        expected_counts = {
+            ("dot", 4): 850,
+            ("dot", 8): 516,
+            ("hatch-v", 4): 352,
+            ("hatch-v", 8): 256,
+            ("hatch-h", 4): 352,
+            ("hatch-h", 8): 256,
+            ("hatch-x", 4): 583,
+            ("hatch-x", 8): 448,
+            ("hatch-fwd", 4): 429,
+            ("hatch-fwd", 8): 316,
+            ("hatch-bwd", 4): 430,
+            ("hatch-bwd", 8): 316,
+        }
+        for (tid, sp), exp_count in expected_counts.items():
+            canvas = Image.new("RGB", (40, 40), (0, 0, 0))
+            preview_render._draw_texture_pattern(
+                canvas,
+                4,
+                4,
+                32,
+                32,
+                {"id": tid, "spacing": sp, "opacity": 0.5, "radius": 2.5, "stroke_width": 2},
+                fg,
+                bg,
+            )
+            self.assertEqual(canvas.getpixel((0, 0)), (0, 0, 0))
+            self.assertEqual(
+                _count_rgb(canvas, (4, 4, 36, 36), expected_fill),
+                exp_count,
+                f"Unexpected fill pixel count for {tid} sp={sp}",
+            )
+            if sp == 4:
+                if tid == "dot":
+                    self.assertEqual(canvas.getpixel((4 + 6, 4 + 6)), expected_fill)
+                elif tid == "hatch-v":
+                    self.assertEqual(canvas.getpixel((4 + 6, 4 + 0)), expected_fill)
+                elif tid == "hatch-h":
+                    self.assertEqual(canvas.getpixel((4 + 0, 4 + 6)), expected_fill)
+                elif tid == "hatch-x":
+                    self.assertEqual(canvas.getpixel((4 + 6, 4 + 0)), expected_fill)
+                    self.assertEqual(canvas.getpixel((4 + 0, 4 + 6)), expected_fill)
+
+            # Verify thinner stroke_width / smaller radius strictly reduces fill pixels.
+            thin_canvas = Image.new("RGB", (40, 40), (0, 0, 0))
+            preview_render._draw_texture_pattern(
+                thin_canvas,
+                4,
+                4,
+                32,
+                32,
+                {"id": tid, "spacing": sp, "opacity": 0.5, "radius": 1.0, "stroke_width": 1},
+                fg,
+                bg,
+            )
+            self.assertLess(_count_rgb(thin_canvas, (4, 4, 36, 36), expected_fill), exp_count)
+
+        # 2) Verify render_palette layout, colors, signal contrast, crop, and expand in memory.
+        captured: list[Image.Image] = []
+
+        def _capture_save(img_self: Image.Image, *_args: object, **_kwargs: object) -> None:
+            captured.append(img_self.copy())
+
+        with mock.patch.object(Image.Image, "save", _capture_save):
+            preview_render.render_palette(self.colors, "unused_dir", width=2200, height=2400)
+            full_img = captured[-1]
+            self.assertEqual(full_img.size, (2200, 1904))
+
+            g_dark = self.colors["Default_Colors"]["General_UI_Colors"]
+            g_light = self.colors["Light_Mode"]["General_UI_Colors"]
+            sig = self.colors["Default_Colors"]["Signal_Colors"]
+            dark_bg = tuple(g_dark["Background"]["rgb"])
+            panel_bg = tuple(g_dark["Layer_01"]["rgb"])
+            border_rgb = tuple(g_dark["Border"]["rgb"])
+            ink_rgb = tuple(g_dark["Primary_Text"]["rgb"])
+            paper_ink = tuple(g_light["Primary_Text"]["rgb"])
+
+            # Header ground, title rule bar, and column borders.
+            self.assertEqual(full_img.getpixel((10, 10)), dark_bg)
+            self.assertEqual(full_img.getpixel((60, 137)), ink_rgb)
+            self.assertEqual(full_img.getpixel((2140, 138)), ink_rgb)
+            self.assertEqual(full_img.getpixel((60, 166)), border_rgb)
+            self.assertEqual(full_img.getpixel((1070, 1176)), border_rgb)
+            self.assertEqual(full_img.getpixel((1130, 166)), border_rgb)
+            self.assertEqual(full_img.getpixel((2140, 1176)), border_rgb)
+            self.assertEqual(full_img.getpixel((70, 180)), panel_bg)
+
+            # Verify every dark and light chip fill in columns 1 and 2 (right half avoids text).
+            dark_order = [
+                "Background",
+                "Layer_01",
+                "Layer_02",
+                "Layer_03",
+                "Primary_Text",
+                "Secondary_Text",
+                "Disabled_Text",
+                "Border",
+                "Border_Subtle",
+            ]
+            for idx, tok_key in enumerate(dark_order):
+                cy = 244 + idx * (84 + 12) + 42
+                self.assertEqual(full_img.getpixel((800, cy)), tuple(g_dark[tok_key]["rgb"]))
+                self.assertEqual(full_img.getpixel((1870, cy)), tuple(g_light[tok_key]["rgb"]))
+
+            # Sample bars at column bottom (background and primary/secondary text samples).
+            self.assertEqual(full_img.getpixel((1000, 1130)), dark_bg)
+            self.assertEqual(full_img.getpixel((2050, 1130)), tuple(g_light["Layer_01"]["rgb"]))
+            self.assertGreater(_count_rgb(full_img, (84, 1110, 450, 1162), ink_rgb), 20)
+            self.assertGreater(
+                _count_rgb(full_img, (570, 1110, 950, 1162), tuple(g_dark["Secondary_Text"]["rgb"])),
+                20,
+            )
+
+            # Section titles and chip labels sit in their designated bands.
+            sub_rgb = tuple(g_dark["Secondary_Text"]["rgb"])
+            self.assertGreater(_count_rgb(full_img, (80, 182, 550, 226), ink_rgb), 20)
+            self.assertGreater(_count_rgb(full_img, (1150, 182, 1620, 226), ink_rgb), 20)
+            self.assertGreater(_count_rgb(full_img, (80, 1230, 450, 1274), ink_rgb), 20)
+            self.assertGreater(_count_rgb(full_img, (80, 1612, 450, 1656), ink_rgb), 20)
+            self.assertGreater(_count_rgb(full_img, (92, 1672 + 104, 300, 1672 + 134), sub_rgb), 15)
+
+            # Column chip text contrast: top band (name) and bottom band (token), with clean left/top margin.
+            self.assertEqual(_count_rgb(full_img, (85, 245, 95, 327), ink_rgb), 0)
+            self.assertEqual(_count_rgb(full_img, (85, 245, 400, 253), ink_rgb), 0)
+            self.assertGreater(_count_rgb(full_img, (96, 254, 400, 284), ink_rgb), 15)
+            self.assertGreater(_count_rgb(full_img, (96, 286, 400, 324), ink_rgb), 15)
+            self.assertGreater(_count_rgb(full_img, (1166, 254, 1470, 284), paper_ink), 15)
+            self.assertGreater(_count_rgb(full_img, (96, 244 + 4 * 96 + 8, 400, 244 + 4 * 96 + 78), paper_ink), 30)
+
+            # Luminance threshold boundary (< 138 vs >= 138) on column and signal chips.
+            lum_data = copy.deepcopy(self.colors)
+            lum_data["Default_Colors"]["General_UI_Colors"]["Layer_02"]["rgb"] = [0, 255, 0]
+            lum_data["Default_Colors"]["General_UI_Colors"]["Layer_03"]["rgb"] = [255, 0, 0]
+            lum_data["Default_Colors"]["Signal_Colors"]["Information"]["rgb"] = [0, 255, 0]
+            lum_data["Default_Colors"]["Signal_Colors"]["Start"]["rgb"] = [255, 0, 0]
+            preview_render.render_palette(lum_data, "unused_dir", width=2200, height=1904)
+            lum_img = captured[-1]
+            self.assertGreater(_count_rgb(lum_img, (96, 244 + 2 * 96 + 8, 400, 244 + 2 * 96 + 78), paper_ink), 30)
+            self.assertGreater(_count_rgb(lum_img, (96, 244 + 3 * 96 + 8, 400, 244 + 3 * 96 + 78), ink_rgb), 30)
+            self.assertGreater(_count_rgb(lum_img, (94, 1298, 400, 1380), paper_ink), 30)
+            self.assertGreater(_count_rgb(lum_img, (84 + 2 * 682 + 10, 1298, 84 + 2 * 682 + 300, 1380), ink_rgb), 30)
+
+            # Verify all 6 signal cards (3 per row, 2 rows) and NASA Red white-ink contrast.
+            sig_order = [
+                sig["Information"],
+                sig["Warning"],
+                sig["Start"],
+                sig["End"],
+                sig["Alert"],
+                g_dark["Disabled_Text"],
+            ]
+            for idx, node in enumerate(sig_order):
+                cx = 84 + (idx % 3) * (668 + 14) + 500
+                cy = 1212 + 78 + (idx // 3) * (104 + 16) + 50
+                self.assertEqual(full_img.getpixel((cx, cy)), tuple(node["rgb"]))
+
+            # NASA Red chip uses warm-white ink_rgb text; bright Warning chip uses dark paper_ink text.
+            nasa_text_box = (
+                84 + 1 * (668 + 14) + 10,
+                1212 + 78 + 120 + 8,
+                84 + 1 * (668 + 14) + 300,
+                1212 + 78 + 120 + 80,
+            )
+            warn_text_box = (84 + 1 * (668 + 14) + 10, 1212 + 78 + 8, 84 + 1 * (668 + 14) + 300, 1212 + 78 + 80)
+            self.assertGreater(_count_rgb(full_img, nasa_text_box, ink_rgb), 50)
+            self.assertGreater(_count_rgb(full_img, warn_text_box, paper_ink), 50)
+
+            # Explicit NASA Red hex override keeps warm-white ink even when RGB luminance >= 138.
+            bright_nasa = copy.deepcopy(self.colors)
+            bright_nasa["Default_Colors"]["Signal_Colors"]["Alert"]["rgb"] = [230, 230, 230]
+            bright_nasa["Default_Colors"]["Signal_Colors"]["Alert"]["hex"] = "#E4002B"
+            preview_render.render_palette(bright_nasa, "unused_dir", width=2200, height=1904)
+            self.assertGreater(_count_rgb(captured[-1], nasa_text_box, ink_rgb), 50)
+
+            # Texture panel & all 6 texture tiles render blended pattern pixels.
+            for idx in range(6):
+                tx = 84 + idx * (324 + 14) + 4
+                ty = 1672 + 4
+                self.assertGreater(
+                    _count_rgb(full_img, (tx, ty, tx + 316, ty + 100), dark_bg),
+                    1000,
+                )
+                self.assertEqual(full_img.getpixel((tx - 4, ty - 4)), border_rgb)
+
+            # Shorter initial height expands canvas to exact same size.
+            preview_render.render_palette(self.colors, "unused_dir", width=2200, height=900)
+            self.assertEqual(captured[-1].size, (2200, 1904))
+            self.assertEqual(captured[-1].getpixel((100, 137)), ink_rgb)
+
+            # Without Textures, canvas crops right below Signal Colors section.
+            no_tex = copy.deepcopy(self.colors)
+            no_tex.pop("Textures", None)
+            preview_render.render_palette(no_tex, "unused_dir", width=2200, height=2400)
+            self.assertEqual(captured[-1].size, (2200, 1618))
+
+    def test_gen_motion_gifs_frame_geometry_colors_and_math(self) -> None:
+        def _count_rgb(img: Image.Image, box: tuple[int, int, int, int], target: tuple[int, int, int]) -> int:
+            raw = img.crop(box).tobytes()
+            t0, t1, t2 = target
+            return sum(1 for i in range(0, len(raw), 3) if raw[i] == t0 and raw[i + 1] == t1 and raw[i + 2] == t2)
+
+        self.assertEqual(gen_motion_gifs._hex_rgb("#151514", (0, 0, 0)), (21, 21, 20))
+        self.assertEqual(gen_motion_gifs._hex_rgb("bad", (1, 2, 3)), (1, 2, 3))
+        self.assertEqual(
+            gen_motion_gifs._ui_hex({"Background": {"hex": "#112233"}}, "Background", "#000000"), "#112233"
+        )
+        self.assertEqual(gen_motion_gifs._ui_hex({"Background": "not-dict"}, "Background", "#000000"), "#000000")
+        self.assertEqual(gen_motion_gifs._ui_hex(None, "Background", "#000000"), "#000000")
+
+        self.assertIsNone(gen_motion_gifs.parse_bezier("linear"))
+        self.assertEqual(gen_motion_gifs.bezier_y(None, 0.42), 0.42)
+        pts = gen_motion_gifs.parse_bezier("cubic-bezier(0.16, 1, 0.3, 1)")
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.0), 0.0, places=5)
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.25), 0.8256, places=3)
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.5), 0.97178, places=4)
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 1.0), 1.0, places=5)
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y((0.0, 0.5, 0.0, 0.5), 0.0), 0.0, places=5)
+
+        saved_gifs: list[dict[str, Any]] = []
+
+        def _capture_gif_save(img_self: Image.Image, out_path: object, **kwargs: Any) -> None:
+            saved_gifs.append({"path": Path(str(out_path)), "first": img_self, "kwargs": kwargs})
+
+        compact_motion = {
+            "durations": {"fast": {"ms": 40}, "base": {"ms": 80}},
+            "easings": {
+                "linear": {"css": "linear"},
+                "ease_out": {"css": "cubic-bezier(0.16, 1, 0.3, 1)"},
+            },
+        }
+        custom_ui = {
+            "Background": {"hex": "#101214"},
+            "Layer_01": {"hex": "#202224"},
+            "Border_Subtle": {"hex": "#303234"},
+            "Border": {"hex": "#404244"},
+            "Primary_Text": {"hex": "#F0F2F4"},
+            "Secondary_Text": {"hex": "#A0A2A4"},
+            "Disabled_Text": {"hex": "#707274"},
+        }
+        c_bg = (16, 18, 20)
+        c_panel = (32, 34, 36)
+        c_grid = (48, 50, 52)
+        c_rule = (64, 66, 68)
+        c_ink = (240, 242, 244)
+
+        with mock.patch.object(Image.Image, "save", _capture_gif_save):
+            gen_motion_gifs.gen_easing_gif({"easings": {}}, custom_ui, Path("unused_e.gif"))
+            gen_motion_gifs.gen_duration_gif({"durations": {}}, custom_ui, Path("unused_d.gif"))
+            self.assertEqual(saved_gifs, [])
+
+            # Easing GIF exact plot-box geometry across frames 0, 15, 31, and hold frame 41.
+            gen_motion_gifs.gen_easing_gif(compact_motion, custom_ui, Path("ease.gif"))
+            self.assertEqual(len(saved_gifs), 1)
+            ease_rec = saved_gifs[0]
+            e_frames: list[Image.Image] = [ease_rec["first"], *ease_rec["kwargs"]["append_images"]]
+            self.assertEqual(len(e_frames), 42)
+            self.assertEqual(e_frames[0].size, (880, 250))
+            self.assertEqual(ease_rec["kwargs"]["duration"], 40)
+            self.assertEqual(ease_rec["kwargs"]["loop"], 0)
+            self.assertIs(ease_rec["kwargs"]["save_all"], True)
+            self.assertIs(ease_rec["kwargs"]["optimize"], True)
+            # First plot box starts at left_x = (880 - (4*164 + 3*36)) // 2 = 58.
+            self.assertEqual(e_frames[0].getpixel((57, 60)), c_bg)
+            self.assertEqual(e_frames[0].getpixel((58, 60)), c_rule)
+            self.assertEqual(e_frames[0].getpixel((59, 60)), c_panel)
+
+            plot_box = (0, 48, 880, 214)
+            self.assertEqual(_count_rgb(e_frames[0], plot_box, c_bg), 91610)
+            self.assertEqual(_count_rgb(e_frames[0], plot_box, c_panel), 50126)
+            self.assertEqual(_count_rgb(e_frames[0], plot_box, c_grid), 1906)
+            self.assertEqual(_count_rgb(e_frames[0], plot_box, c_rule), 1384)
+            self.assertEqual(_count_rgb(e_frames[0], plot_box, c_ink), 1054)
+
+            self.assertEqual(_count_rgb(e_frames[15], plot_box, c_bg), 91689)
+            self.assertEqual(_count_rgb(e_frames[15], plot_box, c_ink), 1066)
+            self.assertEqual(_count_rgb(e_frames[31], plot_box, c_bg), 91619)
+            self.assertEqual(_count_rgb(e_frames[31], plot_box, c_ink), 1044)
+            self.assertEqual(e_frames[31].tobytes(), e_frames[41].tobytes())
+
+            # Duration GIF exact bar-interior fill counts across frames 0, 1, 2, and final hold frame 17.
+            gen_motion_gifs.gen_duration_gif(compact_motion, custom_ui, Path("dur.gif"))
+            self.assertEqual(len(saved_gifs), 2)
+            dur_rec = saved_gifs[1]
+            d_frames: list[Image.Image] = [dur_rec["first"], *dur_rec["kwargs"]["append_images"]]
+            self.assertEqual(len(d_frames), 18)
+            self.assertEqual(d_frames[0].size, (880, 250))
+            self.assertEqual(dur_rec["kwargs"]["duration"], 40)
+            self.assertEqual(dur_rec["kwargs"]["loop"], 0)
+            self.assertIs(dur_rec["kwargs"]["save_all"], True)
+            self.assertIs(dur_rec["kwargs"]["optimize"], True)
+
+            bar_box = (128, 38, 749, 130)
+            self.assertEqual(_count_rgb(d_frames[0], bar_box, c_panel), 33426)
+            self.assertEqual(_count_rgb(d_frames[0], bar_box, c_rule), 2592)
+            self.assertEqual(_count_rgb(d_frames[0], bar_box, c_ink), 0)
+
+            self.assertEqual(_count_rgb(d_frames[1], bar_box, c_panel), 8343)
+            self.assertEqual(_count_rgb(d_frames[1], bar_box, c_ink), 25083)
+
+            self.assertEqual(_count_rgb(d_frames[2], bar_box, c_panel), 0)
+            self.assertEqual(_count_rgb(d_frames[2], bar_box, c_ink), 33426)
+            self.assertEqual(d_frames[2].tobytes(), d_frames[17].tobytes())
+            # Duration row labels and ms readouts sit left and right of the bars.
+            c_sub = (160, 162, 164)
+            c_dis = (112, 114, 116)
+            self.assertGreater(_count_rgb(d_frames[0], (28, 40, 120, 68), c_sub), 10)
+            self.assertGreater(_count_rgb(d_frames[0], (28, 86, 120, 114), c_sub), 10)
+            self.assertGreater(_count_rgb(d_frames[0], (760, 40, 860, 68), c_dis), 10)
+            self.assertGreater(_count_rgb(d_frames[0], (760, 86, 860, 114), c_dis), 10)
+
+            # main() skips missing/empty Motion and runs both generators on valid Motion.
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_dir = Path(tmp)
+                empty_p = tmp_dir / "empty.json"
+                empty_p.write_text(json.dumps({"Motion": {}}), encoding="utf-8")
+                self.assertEqual(gen_motion_gifs.main(json_path=empty_p, out_dir=tmp_dir / "o1"), 0)
+                self.assertEqual(len(saved_gifs), 2)
+
+                valid_p = tmp_dir / "valid.json"
+                valid_p.write_text(
+                    json.dumps({"Default_Colors": {"General_UI_Colors": custom_ui}, "Motion": compact_motion}),
+                    encoding="utf-8",
+                )
+                self.assertEqual(gen_motion_gifs.main(json_path=valid_p, out_dir=tmp_dir / "o2"), 0)
+                self.assertEqual(len(saved_gifs), 4)
+                self.assertEqual(saved_gifs[2]["first"].getpixel((2, 2)), c_bg)
 
 
 if __name__ == "__main__":  # pragma: no cover

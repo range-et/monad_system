@@ -266,23 +266,37 @@ def _resolve_gitleaks_binary() -> str:
     return str(cached_bin)
 
 
-def check_scan_secrets() -> int:
-    for path in _tracked_files():
-        if path.name == ".env":
-            rel = path.relative_to(REPO_ROOT).as_posix()
-            print(f"SECRET SCAN FAIL: {rel}: tracked .env file is forbidden", file=sys.stderr)
-            return 1
-
-    gitleaks_bin = _resolve_gitleaks_binary()
+def _staged_files() -> list[Path]:
     proc = subprocess.run(
-        [gitleaks_bin, "git", "--no-banner", "--redact"],
+        ["git", "diff", "--cached", "--name-only"],
         cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
         check=False,
     )
     if proc.returncode != 0:
-        return proc.returncode
+        return []
+    return [REPO_ROOT / rel for rel in proc.stdout.splitlines() if rel.strip()]
 
-    print("Secret scan passed (gitleaks reported 0 leaks).")
+
+def check_scan_secrets() -> int:
+    for path in (*_tracked_files(), *_staged_files()):
+        if path.name == ".env":
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            print(f"SECRET SCAN FAIL: {rel}: .env file must not be tracked or staged", file=sys.stderr)
+            return 1
+
+    gitleaks_bin = _resolve_gitleaks_binary()
+    for scan_label, cmd in (
+        ("staged changes", [gitleaks_bin, "git", "--staged", "--no-banner", "--redact"]),
+        ("git history", [gitleaks_bin, "git", "--no-banner", "--redact"]),
+    ):
+        proc = subprocess.run(cmd, cwd=str(REPO_ROOT), check=False)
+        if proc.returncode != 0:
+            print(f"SECRET SCAN FAIL: gitleaks detected leaks in {scan_label}", file=sys.stderr)
+            return proc.returncode
+
+    print("Secret scan passed (gitleaks reported 0 leaks in staged changes and git history).")
     return 0
 
 

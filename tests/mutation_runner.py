@@ -112,10 +112,6 @@ class ModuleMutationResult:
         return (self.killed / self.total) * 100.0
 
 
-# Pillow frame-drawing coordinate functions whose pixel offsets are visual art rather than compiler logic.
-_VISUAL_RENDER_FUNCS = {"gen_easing_gif", "gen_duration_gif", "render_palette", "_draw_texture_pattern"}
-
-
 def _is_docstring_expr(stmt: ast.stmt) -> bool:
     return isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str)
 
@@ -160,8 +156,6 @@ class _SiteCollector(ast.NodeVisitor):
         )
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        if node.name in _VISUAL_RENDER_FUNCS:
-            return
         prev_func = self.current_func
         self.current_func = node.name
         # Only traverse executable statements (skip signature defaults and docstring).
@@ -257,8 +251,6 @@ class _SingleSiteMutator(ast.NodeTransformer):
         return hit
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
-        if node.name in _VISUAL_RENDER_FUNCS:
-            return node
         prev_func = self.current_func
         self.current_func = node.name
         new_body = []
@@ -436,23 +428,20 @@ def evaluate_mutant(
             )
         elif spec.module_name == "gen_motion_gifs":
             from tests import test_branch_and_property_coverage as t_branch
-            from tests import test_compiler_properties as t_prop
 
             suite = unittest.TestSuite(
                 [
-                    t_prop.IconAndMotionGifGeneratorTests(
-                        "test_gen_motion_gifs_branches_missing_motion_and_font_fallbacks"
-                    ),
-                    t_branch.CompleteBranchAndErrorPathTests(
-                        "test_gen_motion_gifs_remaining_branches_and_partial_inputs"
-                    ),
+                    t_branch.CompleteBranchAndErrorPathTests("test_gen_motion_gifs_frame_geometry_colors_and_math"),
                 ]
             )
         elif spec.module_name == "preview_render":
             from tests import test_branch_and_property_coverage as t_branch
 
             suite = unittest.TestSuite(
-                [t_branch.CompleteBranchAndErrorPathTests("test_preview_render_rgb_extraction_and_fallbacks")]
+                [
+                    t_branch.CompleteBranchAndErrorPathTests("test_preview_render_rgb_extraction_and_fallbacks"),
+                    t_branch.CompleteBranchAndErrorPathTests("test_preview_render_texture_tiles_and_board_pixels"),
+                ]
             )
         else:
             if spec.module_name != "compile_color":
