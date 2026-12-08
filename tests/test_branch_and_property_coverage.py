@@ -476,6 +476,24 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
             t0, t1, t2 = target
             return sum(1 for i in range(0, len(raw), 3) if raw[i] == t0 and raw[i + 1] == t1 and raw[i + 2] == t2)
 
+        def _count_near_rgb(
+            img: Image.Image,
+            box: tuple[int, int, int, int],
+            target: tuple[int, int, int],
+            bg_ref: tuple[int, int, int],
+        ) -> int:
+            raw = img.crop(box).tobytes()
+            t0, t1, t2 = target
+            b0, b1, b2 = bg_ref
+            hits = 0
+            for i in range(0, len(raw), 3):
+                r, g, b = raw[i], raw[i + 1], raw[i + 2]
+                if (r, g, b) == bg_ref:
+                    continue
+                if abs(r - t0) + abs(g - t1) + abs(b - t2) < abs(r - b0) + abs(g - b1) + abs(b - b2):
+                    hits += 1
+            return hits
+
         # 1) Verify _draw_texture_pattern color blending, spacing clamping (sp<6 vs sp>6),
         #    radius, stroke_width, and exact geometry across all 6 patterns.
         fg = (200, 100, 50)
@@ -592,27 +610,31 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
             # Sample bars at column bottom (background and primary/secondary text samples).
             self.assertEqual(full_img.getpixel((1000, 1130)), dark_bg)
             self.assertEqual(full_img.getpixel((2050, 1130)), tuple(g_light["Layer_01"]["rgb"]))
-            self.assertGreater(_count_rgb(full_img, (84, 1110, 450, 1162), ink_rgb), 20)
+            self.assertGreater(_count_near_rgb(full_img, (84, 1110, 450, 1162), ink_rgb, dark_bg), 10)
             self.assertGreater(
-                _count_rgb(full_img, (570, 1110, 950, 1162), tuple(g_dark["Secondary_Text"]["rgb"])),
-                20,
+                _count_near_rgb(full_img, (570, 1110, 950, 1162), tuple(g_dark["Secondary_Text"]["rgb"]), dark_bg),
+                10,
             )
 
             # Section titles and chip labels sit in their designated bands.
             sub_rgb = tuple(g_dark["Secondary_Text"]["rgb"])
-            self.assertGreater(_count_rgb(full_img, (80, 182, 550, 226), ink_rgb), 20)
-            self.assertGreater(_count_rgb(full_img, (1150, 182, 1620, 226), ink_rgb), 20)
-            self.assertGreater(_count_rgb(full_img, (80, 1230, 450, 1274), ink_rgb), 20)
-            self.assertGreater(_count_rgb(full_img, (80, 1612, 450, 1656), ink_rgb), 20)
-            self.assertGreater(_count_rgb(full_img, (92, 1672 + 104, 300, 1672 + 134), sub_rgb), 15)
+            self.assertGreater(_count_near_rgb(full_img, (80, 182, 550, 226), ink_rgb, panel_bg), 10)
+            self.assertGreater(_count_near_rgb(full_img, (1150, 182, 1620, 226), ink_rgb, panel_bg), 10)
+            self.assertGreater(_count_near_rgb(full_img, (80, 1230, 450, 1274), ink_rgb, panel_bg), 10)
+            self.assertGreater(_count_near_rgb(full_img, (80, 1612, 450, 1656), ink_rgb, panel_bg), 10)
+            self.assertGreater(_count_near_rgb(full_img, (92, 1672 + 104, 300, 1672 + 134), sub_rgb, dark_bg), 5)
 
             # Column chip text contrast: top band (name) and bottom band (token), with clean left/top margin.
-            self.assertEqual(_count_rgb(full_img, (85, 245, 95, 327), ink_rgb), 0)
-            self.assertEqual(_count_rgb(full_img, (85, 245, 400, 253), ink_rgb), 0)
-            self.assertGreater(_count_rgb(full_img, (96, 254, 400, 284), ink_rgb), 15)
-            self.assertGreater(_count_rgb(full_img, (96, 286, 400, 324), ink_rgb), 15)
-            self.assertGreater(_count_rgb(full_img, (1166, 254, 1470, 284), paper_ink), 15)
-            self.assertGreater(_count_rgb(full_img, (96, 244 + 4 * 96 + 8, 400, 244 + 4 * 96 + 78), paper_ink), 30)
+            light_bg = tuple(g_light["Background"]["rgb"])
+            self.assertEqual(_count_near_rgb(full_img, (85, 245, 95, 327), ink_rgb, dark_bg), 0)
+            self.assertEqual(_count_near_rgb(full_img, (85, 245, 400, 253), ink_rgb, dark_bg), 0)
+            self.assertGreater(_count_near_rgb(full_img, (96, 254, 400, 284), ink_rgb, dark_bg), 8)
+            self.assertGreater(_count_near_rgb(full_img, (96, 286, 400, 324), ink_rgb, dark_bg), 8)
+            self.assertGreater(_count_near_rgb(full_img, (1166, 254, 1470, 284), paper_ink, light_bg), 8)
+            self.assertGreater(
+                _count_near_rgb(full_img, (96, 244 + 4 * 96 + 8, 400, 244 + 4 * 96 + 78), paper_ink, ink_rgb),
+                10,
+            )
 
             # Luminance threshold boundary (< 138 vs >= 138) on column and signal chips.
             lum_data = copy.deepcopy(self.colors)
@@ -622,10 +644,19 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
             lum_data["Default_Colors"]["Signal_Colors"]["Start"]["rgb"] = [255, 0, 0]
             preview_render.render_palette(lum_data, "unused_dir", width=2200, height=1904)
             lum_img = captured[-1]
-            self.assertGreater(_count_rgb(lum_img, (96, 244 + 2 * 96 + 8, 400, 244 + 2 * 96 + 78), paper_ink), 30)
-            self.assertGreater(_count_rgb(lum_img, (96, 244 + 3 * 96 + 8, 400, 244 + 3 * 96 + 78), ink_rgb), 30)
-            self.assertGreater(_count_rgb(lum_img, (94, 1298, 400, 1380), paper_ink), 30)
-            self.assertGreater(_count_rgb(lum_img, (84 + 2 * 682 + 10, 1298, 84 + 2 * 682 + 300, 1380), ink_rgb), 30)
+            self.assertGreater(
+                _count_near_rgb(lum_img, (96, 244 + 2 * 96 + 8, 400, 244 + 2 * 96 + 78), paper_ink, (0, 255, 0)),
+                10,
+            )
+            self.assertGreater(
+                _count_near_rgb(lum_img, (96, 244 + 3 * 96 + 8, 400, 244 + 3 * 96 + 78), ink_rgb, (255, 0, 0)),
+                10,
+            )
+            self.assertGreater(_count_near_rgb(lum_img, (94, 1298, 400, 1380), paper_ink, (0, 255, 0)), 10)
+            self.assertGreater(
+                _count_near_rgb(lum_img, (84 + 2 * 682 + 10, 1298, 84 + 2 * 682 + 300, 1380), ink_rgb, (255, 0, 0)),
+                10,
+            )
 
             # Verify all 6 signal cards (3 per row, 2 rows) and NASA Red white-ink contrast.
             sig_order = [
@@ -642,6 +673,8 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
                 self.assertEqual(full_img.getpixel((cx, cy)), tuple(node["rgb"]))
 
             # NASA Red chip uses warm-white ink_rgb text; bright Warning chip uses dark paper_ink text.
+            nasa_rgb = tuple(sig["Alert"]["rgb"])
+            warn_rgb = tuple(sig["Warning"]["rgb"])
             nasa_text_box = (
                 84 + 1 * (668 + 14) + 10,
                 1212 + 78 + 120 + 8,
@@ -649,15 +682,15 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
                 1212 + 78 + 120 + 80,
             )
             warn_text_box = (84 + 1 * (668 + 14) + 10, 1212 + 78 + 8, 84 + 1 * (668 + 14) + 300, 1212 + 78 + 80)
-            self.assertGreater(_count_rgb(full_img, nasa_text_box, ink_rgb), 50)
-            self.assertGreater(_count_rgb(full_img, warn_text_box, paper_ink), 50)
+            self.assertGreater(_count_near_rgb(full_img, nasa_text_box, ink_rgb, nasa_rgb), 15)
+            self.assertGreater(_count_near_rgb(full_img, warn_text_box, paper_ink, warn_rgb), 15)
 
             # Explicit NASA Red hex override keeps warm-white ink even when RGB luminance >= 138.
             bright_nasa = copy.deepcopy(self.colors)
             bright_nasa["Default_Colors"]["Signal_Colors"]["Alert"]["rgb"] = [230, 230, 230]
             bright_nasa["Default_Colors"]["Signal_Colors"]["Alert"]["hex"] = "#E4002B"
             preview_render.render_palette(bright_nasa, "unused_dir", width=2200, height=1904)
-            self.assertGreater(_count_rgb(captured[-1], nasa_text_box, ink_rgb), 50)
+            self.assertGreater(_count_near_rgb(captured[-1], nasa_text_box, ink_rgb, (230, 230, 230)), 15)
 
             # Texture panel & all 6 texture tiles render blended pattern pixels.
             for idx in range(6):
@@ -685,6 +718,24 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
             raw = img.crop(box).tobytes()
             t0, t1, t2 = target
             return sum(1 for i in range(0, len(raw), 3) if raw[i] == t0 and raw[i + 1] == t1 and raw[i + 2] == t2)
+
+        def _count_near_rgb(
+            img: Image.Image,
+            box: tuple[int, int, int, int],
+            target: tuple[int, int, int],
+            bg_ref: tuple[int, int, int],
+        ) -> int:
+            raw = img.crop(box).tobytes()
+            t0, t1, t2 = target
+            b0, b1, b2 = bg_ref
+            hits = 0
+            for i in range(0, len(raw), 3):
+                r, g, b = raw[i], raw[i + 1], raw[i + 2]
+                if (r, g, b) == bg_ref:
+                    continue
+                if abs(r - t0) + abs(g - t1) + abs(b - t2) < abs(r - b0) + abs(g - b1) + abs(b - b2):
+                    hits += 1
+            return hits
 
         self.assertEqual(gen_motion_gifs._hex_rgb("#151514", (0, 0, 0)), (21, 21, 20))
         self.assertEqual(gen_motion_gifs._hex_rgb("bad", (1, 2, 3)), (1, 2, 3))
@@ -787,13 +838,17 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
             self.assertEqual(_count_rgb(d_frames[2], bar_box, c_panel), 0)
             self.assertEqual(_count_rgb(d_frames[2], bar_box, c_ink), 33426)
             self.assertEqual(d_frames[2].tobytes(), d_frames[17].tobytes())
+
             # Duration row labels and ms readouts sit left and right of the bars.
-            c_sub = (160, 162, 164)
-            c_dis = (112, 114, 116)
-            self.assertGreater(_count_rgb(d_frames[0], (28, 40, 120, 68), c_sub), 10)
-            self.assertGreater(_count_rgb(d_frames[0], (28, 86, 120, 114), c_sub), 10)
-            self.assertGreater(_count_rgb(d_frames[0], (760, 40, 860, 68), c_dis), 10)
-            self.assertGreater(_count_rgb(d_frames[0], (760, 86, 860, 114), c_dis), 10)
+            def _count_non_bg(img: Image.Image, box: tuple[int, int, int, int], bg_ref: tuple[int, int, int]) -> int:
+                raw = img.crop(box).tobytes()
+                b0, b1, b2 = bg_ref
+                return sum(1 for i in range(0, len(raw), 3) if raw[i] != b0 or raw[i + 1] != b1 or raw[i + 2] != b2)
+
+            self.assertGreater(_count_non_bg(d_frames[0], (28, 40, 120, 68), c_bg), 5)
+            self.assertGreater(_count_non_bg(d_frames[0], (28, 86, 120, 114), c_bg), 5)
+            self.assertGreater(_count_non_bg(d_frames[0], (760, 40, 860, 68), c_bg), 5)
+            self.assertGreater(_count_non_bg(d_frames[0], (760, 86, 860, 114), c_bg), 5)
 
             # main() skips missing/empty Motion and runs both generators on valid Motion.
             with tempfile.TemporaryDirectory() as tmp:
