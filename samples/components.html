@@ -22,10 +22,15 @@
       justify-content: space-between;
       padding-bottom: var(--space-1);
       border-bottom: 1px solid var(--strata-text-primary);
-      font-family: var(--font-mono);
-      font-size: var(--type-xs);
-      color: var(--strata-text-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--type-sm);
+      font-weight: 500;
+      color: var(--strata-text-primary);
       margin-bottom: var(--space-4);
+    }
+    .sheet-head__meta span:last-child {
+      color: var(--strata-text-secondary);
+      font-weight: 400;
     }
     .sheet-head h1 {
       font-size: clamp(2.25rem, 5vw, 3.5rem);
@@ -41,10 +46,18 @@
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
 
     .sublabel {
-      font-size: var(--type-xs);
-      font-family: var(--font-mono);
-      color: var(--strata-text-secondary);
+      font-size: var(--type-sm);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      color: var(--strata-text-primary);
       margin: var(--space-3) 0 var(--space-1);
+    }
+    .sublabel__num {
+      font-family: var(--font-mono);
+      font-size: var(--type-xs);
+      font-weight: 400;
+      color: var(--strata-text-secondary);
+      margin-right: var(--space-1);
     }
     .sublabel:first-child { margin-top: 0; }
 
@@ -84,8 +97,11 @@
     .progress-row   { display: grid; grid-template-columns: 88px 1fr 44px; align-items: center; gap: var(--space-2); }
     .progress-row span {
       font-size: var(--type-xs);
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       color: var(--strata-text-secondary);
+    }
+    .progress-row span:last-child {
+      font-family: var(--font-mono);
     }
 
     .layer-box {
@@ -130,8 +146,8 @@
 
     <header class="sheet-head">
       <div class="sheet-head__meta">
-        <span>COMPONENTS</span>
-        <span>SOURCE: build/monad.css</span>
+        <span>Components</span>
+        <span>Source: <code>build/monad.css</code></span>
       </div>
       <h1>Components</h1>
       <p>Default controls use black, warm white, and gray. Signal colors mark warnings, errors, and state markers.</p>
@@ -145,7 +161,7 @@
         <p class="monad-section__intro">Components read <code>--strata-*</code> variables. Theme switching updates background, text, and border values.</p>
       </header>
       <div class="monad-section__body">
-        <div class="sublabel">1.1 SURFACES AND TEXT</div>
+        <div class="sublabel"><span class="sublabel__num">1.1</span>Surfaces and text</div>
         <div class="monad-matrix swatch-grid">
           <div class="swatch">
             <div class="swatch__color" style="background:var(--strata-bg)"></div>
@@ -173,7 +189,7 @@
           </div>
         </div>
 
-        <div class="sublabel">1.2 SIGNAL COLORS</div>
+        <div class="sublabel"><span class="sublabel__num">1.2</span>Signal colors</div>
         <div class="monad-matrix swatch-grid">
           <div class="swatch">
             <div class="swatch__color" style="background:var(--strata-info)"></div>
@@ -201,7 +217,7 @@
           </div>
         </div>
 
-        <div class="sublabel">1.3 SURFACE LAYERS</div>
+        <div class="sublabel"><span class="sublabel__num">1.3</span>Surface layers</div>
         <div class="monad-matrix" style="grid-template-columns:repeat(4, 1fr);">
           <div class="layer-box" style="background:var(--strata-bg)">bg</div>
           <div class="layer-box" style="background:var(--strata-layer-01)">layer-01</div>
@@ -263,12 +279,12 @@
       </header>
       <div class="monad-section__body">
         <div class="row">
-          <span class="atomos-tag atomos-tag--neutral">NOMINAL</span>
-          <span class="atomos-tag atomos-tag--info">INFO</span>
-          <span class="atomos-tag atomos-tag--start">START</span>
-          <span class="atomos-tag atomos-tag--warning">WARN</span>
-          <span class="atomos-tag atomos-tag--end">END</span>
-          <span class="atomos-tag atomos-tag--error">FAULT</span>
+          <span class="atomos-tag atomos-tag--neutral">Nominal</span>
+          <span class="atomos-tag atomos-tag--info">Info</span>
+          <span class="atomos-tag atomos-tag--start">Start</span>
+          <span class="atomos-tag atomos-tag--warning">Warning</span>
+          <span class="atomos-tag atomos-tag--end">End</span>
+          <span class="atomos-tag atomos-tag--error">Fault</span>
         </div>
         <div class="row">
           <span class="atomos-badge">3</span>
@@ -290,7 +306,7 @@
           <div class="atomos-callout atomos-callout--error">
             <div class="atomos-callout__head">
               <span>Pressure fault</span>
-              <span class="mn-text-mono">P3 · LIMIT EXCEEDED</span>
+              <span><span class="mn-text-mono">P3</span> · Limit exceeded</span>
             </div>
             <div class="atomos-callout__body">
               <h3 class="atomos-callout__headline">Overpressure</h3>
@@ -302,7 +318,7 @@
           <div class="atomos-callout atomos-callout--warning">
             <div class="atomos-callout__head">
               <span>Heart-rate zone</span>
-              <span class="mn-text-mono">Z4 · LIMIT</span>
+              <span><span class="mn-text-mono">Z4</span> · Limit</span>
             </div>
             <div class="atomos-callout__body">
               <h3 class="atomos-callout__headline">168 bpm</h3>
@@ -346,7 +362,7 @@
         <p class="monad-section__intro">Matrices group cells with shared 1px borders. Stat tiles stay neutral unless flagged.</p>
       </header>
       <div class="monad-section__body">
-        <div class="sublabel">6.1 STAT MATRIX (.monad-matrix)</div>
+        <div class="sublabel"><span class="sublabel__num">6.1</span>Stat matrix (<code>.monad-matrix</code>)</div>
         <div class="monad-matrix" style="grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); margin-bottom:var(--space-4);">
           <div class="atomos-stat">
             <div class="atomos-stat__eyebrow">Requests / s</div>
@@ -370,7 +386,7 @@
           </div>
         </div>
 
-        <div class="sublabel">6.2 CARDS (.atomos-card)</div>
+        <div class="sublabel"><span class="sublabel__num">6.2</span>Cards (<code>.atomos-card</code>)</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:var(--space-2);">
           <div class="atomos-card">
             <div class="atomos-card__header">
@@ -456,30 +472,30 @@
               <tr>
                 <td><code>monad.css</code></td>
                 <td>HTML / CSS</td>
-                <td class="mn-text-mono">dark · light</td>
+                <td>Dark + light</td>
                 <td class="mn-text-mono" style="text-align:right;">24.8 KB</td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
                 <td><code>MonadPalette.h</code></td>
                 <td>C++ / Arduino</td>
-                <td class="mn-text-mono">dark · light</td>
+                <td>Dark + light</td>
                 <td class="mn-text-mono" style="text-align:right;">6.2 KB</td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
                 <td><code>ColorPalette.cs</code></td>
                 <td>Unity C#</td>
-                <td class="mn-text-mono">dark · light</td>
+                <td>Dark + light</td>
                 <td class="mn-text-mono" style="text-align:right;">3.1 KB</td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
                 <td><code>monad-dark-color-theme.json</code></td>
                 <td>VS Code</td>
-                <td class="mn-text-mono">dark</td>
+                <td>Dark</td>
                 <td class="mn-text-mono" style="text-align:right;">18.4 KB</td>
-                <td style="text-align:right;"><span class="atomos-tag atomos-tag--warning">STALE</span></td>
+                <td style="text-align:right;"><span class="atomos-tag atomos-tag--warning">Stale</span></td>
               </tr>
             </tbody>
           </table>
@@ -487,17 +503,17 @@
 
         <div id="atomos-progress" class="progress-demos">
           <div class="progress-row">
-            <span>default</span>
+            <span>Default</span>
             <div class="atomos-progress"><div class="atomos-progress__fill" style="--progress:72%"></div></div>
             <span style="text-align:right;">72%</span>
           </div>
           <div class="progress-row">
-            <span>warning</span>
+            <span>Warning</span>
             <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--warning" style="--progress:86%"></div></div>
             <span style="text-align:right;">86%</span>
           </div>
           <div class="progress-row">
-            <span>error</span>
+            <span>Error</span>
             <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--error" style="--progress:96%"></div></div>
             <span style="text-align:right;">96%</span>
           </div>
@@ -513,7 +529,7 @@
         <p class="monad-section__intro">Markers pair an 8px color square with a label. Domain views reuse these base roles instead of defining custom palettes.</p>
       </header>
       <div class="monad-section__body">
-        <div class="sublabel">9.1 BASE ROLES (.atomos-marker)</div>
+        <div class="sublabel"><span class="sublabel__num">9.1</span>Base roles (<code>.atomos-marker</code>)</div>
         <div class="row">
           <span class="atomos-marker atomos-marker--info">Information</span>
           <span class="atomos-marker atomos-marker--warning">Warn / Highlight</span>
@@ -521,7 +537,7 @@
           <span class="atomos-marker atomos-marker--end">End</span>
           <span class="atomos-marker atomos-marker--error">Alert</span>
         </div>
-        <div class="sublabel">9.2 EXAMPLE — CLIMBING ROUTE HOLDS</div>
+        <div class="sublabel"><span class="sublabel__num">9.2</span>Example: climbing route holds</div>
         <div class="row">
           <span class="atomos-marker atomos-marker--start">Start hold</span>
           <span class="atomos-marker atomos-marker--info">Hand hold</span>

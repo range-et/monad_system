@@ -13,6 +13,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -26,6 +27,8 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 import compile_color as cc
+import gen_icon
+import gen_motion_gifs
 from templates import (
     cpp_template,
     motion_template,
@@ -706,6 +709,125 @@ class CompilerTemplateGeometryAndSemanticsTests(unittest.TestCase):
             pkg_with_repo["repository"]["url"],
             "https://github.com/range-et/monad_system",
         )
+
+
+class IconAndMotionGifGeneratorTests(unittest.TestCase):
+    """Test branches, fallbacks, and error paths in gen_icon.py and gen_motion_gifs.py."""
+
+    def test_gen_icon_hex_parsing_fallbacks_and_rendered_pixels(self):
+        self.assertEqual(gen_icon._hex_rgb("#0D0D0C", (0, 0, 0)), (13, 13, 12))
+        self.assertEqual(gen_icon._hex_rgb("F2F0E8", (0, 0, 0)), (242, 240, 232))
+        self.assertEqual(gen_icon._hex_rgb("#123", (9, 8, 7)), (9, 8, 7))
+        self.assertEqual(gen_icon._hex_rgb("", (9, 8, 7)), (9, 8, 7))
+        self.assertEqual(gen_icon._hex_rgb(None, (9, 8, 7)), (9, 8, 7))
+
+        bg, ink = gen_icon._load_theme_ink()
+        colors = _load_colors()["Default_Colors"]["General_UI_Colors"]
+        self.assertEqual(bg, tuple(colors["Background"]["rgb"]))
+        self.assertEqual(ink, tuple(colors["Primary_Text"]["rgb"]))
+
+        # Error branch: missing or unreadable colors.json falls back to carbon + warm white.
+        with mock.patch("builtins.open", side_effect=OSError("disk error")):
+            self.assertEqual(gen_icon._load_theme_ink(), ((13, 13, 12), (242, 240, 232)))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            icon_path = Path(tmp) / "nested" / "icon_test.png"
+            gen_icon.generate(str(icon_path), size=64)
+            self.assertTrue(icon_path.is_file())
+            with Image.open(icon_path) as img:
+                self.assertEqual(img.size, (64, 64))
+                self.assertEqual(img.mode, "RGB")
+                self.assertEqual(img.getpixel((0, 0)), bg)
+                self.assertEqual(img.getpixel((32, 32)), ink)
+
+    def test_gen_motion_gifs_branches_missing_motion_and_font_fallbacks(self):
+        self.assertEqual(gen_motion_gifs._hex_rgb("#151514", (0, 0, 0)), (21, 21, 20))
+        self.assertEqual(gen_motion_gifs._hex_rgb("bad", (1, 2, 3)), (1, 2, 3))
+        self.assertEqual(gen_motion_gifs._ui_hex({"Background": {"hex": "#112233"}}, "Background", "#000000"), "#112233")
+        self.assertEqual(gen_motion_gifs._ui_hex({}, "Background", "#000000"), "#000000")
+        self.assertEqual(gen_motion_gifs._ui_hex(None, "Background", "#000000"), "#000000")
+
+        # Font fallback branch when no system TrueType font filenames resolve.
+        orig_truetype = gen_motion_gifs.ImageFont.truetype
+
+        def _fail_named_fonts(font, *args, **kwargs):
+            if isinstance(font, str):
+                raise OSError("no named font")
+            return orig_truetype(font, *args, **kwargs)
+
+        with mock.patch.object(gen_motion_gifs.ImageFont, "truetype", side_effect=_fail_named_fonts):
+            fallback_font = gen_motion_gifs._load_font(14)
+            self.assertIsNotNone(fallback_font)
+
+        # Bezier math branches: linear (None), cubic endpoints, and near-zero derivative break.
+        self.assertIsNone(gen_motion_gifs.parse_bezier("linear"))
+        self.assertEqual(gen_motion_gifs.bezier_y(None, 0.42), 0.42)
+        pts = gen_motion_gifs.parse_bezier("cubic-bezier(0.16, 1, 0.3, 1)")
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.0), 0.0, places=5)
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 1.0), 1.0, places=5)
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y((0.0, 0.5, 0.0, 0.5), 0.0), 0.0, places=5)
+
+        # Empty easings / durations early-return branches.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            gen_motion_gifs.gen_easing_gif({"easings": {}}, {}, tmp_dir / "unused_ease.gif")
+            gen_motion_gifs.gen_duration_gif({"durations": {}}, {}, tmp_dir / "unused_dur.gif")
+            self.assertFalse((tmp_dir / "unused_ease.gif").exists())
+            self.assertFalse((tmp_dir / "unused_dur.gif").exists())
+
+            # Optional Motion omitted from colors.json must succeed with exit code 0 (no KeyError).
+            no_motion_json = tmp_dir / "no_motion.json"
+            data_no_motion = _load_colors()
+            data_no_motion.pop("Motion", None)
+            no_motion_json.write_text(json.dumps(data_no_motion), encoding="utf-8")
+            rc = gen_motion_gifs.main(json_path=no_motion_json, out_dir=tmp_dir / "out_empty")
+            self.assertEqual(rc, 0)
+            self.assertFalse((tmp_dir / "out_empty" / "motion_easing_curves.gif").exists())
+
+            # Full Motion section renders both animated GIFs even if Default_Colors is omitted.
+            minimal_motion_json = tmp_dir / "minimal_motion.json"
+            minimal_motion_json.write_text(
+                json.dumps({"Motion": _load_colors()["Motion"]}),
+                encoding="utf-8",
+            )
+            out_gifs = tmp_dir / "out_gifs"
+            rc_full = gen_motion_gifs.main(json_path=minimal_motion_json, out_dir=out_gifs)
+            self.assertEqual(rc_full, 0)
+            for gif_name in ("motion_easing_curves.gif", "motion_durations.gif"):
+                gif_path = out_gifs / gif_name
+                self.assertTrue(gif_path.is_file())
+                with Image.open(gif_path) as gif_img:
+                    self.assertEqual(gif_img.size, (880, 250))
+                    self.assertTrue(getattr(gif_img, "is_animated", False))
+                    self.assertGreater(getattr(gif_img, "n_frames", 1), 10)
+
+    def test_matrix_stat_specificity_and_html_label_type_rules(self):
+        css = cc.prepare_templates(_load_colors())["css_library"]
+        for mod in ("signal", "success", "warning", "error"):
+            self.assertIn(f".monad-matrix > .atomos-stat--{mod}", css)
+
+        index_html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        comp_html = (REPO_ROOT / "samples" / "components.html").read_text(encoding="utf-8")
+        dash_html = (REPO_ROOT / "samples" / "dashboard.html").read_text(encoding="utf-8")
+        motion_html = (REPO_ROOT / "samples" / "motion.html").read_text(encoding="utf-8")
+
+        self.assertNotIn("<span>MONAD SYSTEM</span>", index_html)
+        self.assertNotIn("<span>COMPONENTS</span>", comp_html)
+        self.assertNotIn("1.1 SURFACES AND TEXT", comp_html)
+        self.assertNotIn("<span>MOTION TOKENS</span>", motion_html)
+        self.assertNotIn("SOURCE: colors.json · OUTPUT: build/ · 11 TARGETS", dash_html)
+
+        for selector, html_doc in (
+            (".cover__meta", index_html),
+            (".sheet-head__meta", comp_html),
+            (".sublabel", comp_html),
+            (".titlebar__meta", dash_html),
+            (".sheet-head__meta", motion_html),
+        ):
+            rule_match = re.search(re.escape(selector) + r"\s*\{([^}]+)\}", html_doc)
+            self.assertIsNotNone(rule_match, f"Missing CSS rule for {selector}")
+            self.assertIn("var(--font-sans)", rule_match.group(1))
+            self.assertNotIn("var(--font-mono)", rule_match.group(1))
 
 
 if __name__ == "__main__":

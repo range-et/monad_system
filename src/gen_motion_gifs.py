@@ -63,17 +63,24 @@ def bezier_y(pts, x: float) -> float:
     return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t ** 2 * (1 - t) + t ** 3
 
 
+def _ui_hex(ui: dict, key: str, default: str) -> str:
+    entry = ui.get(key, {}) if isinstance(ui, dict) else {}
+    return entry.get("hex", default) if isinstance(entry, dict) else default
+
+
 def gen_easing_gif(motion: dict, ui: dict, out_path: Path) -> None:
-    easings = motion["easings"]
+    easings = motion.get("easings") or {}
+    if not easings:
+        return
     keys = list(easings.keys())
     pts_map = {k: parse_bezier(v["css"]) for k, v in easings.items()}
 
-    bg = _hex_rgb(ui["Background"]["hex"], (13, 13, 12))
-    panel = _hex_rgb(ui["Layer_01"]["hex"], (21, 21, 20))
-    grid = _hex_rgb(ui["Border_Subtle"]["hex"], (36, 36, 33))
-    rule = _hex_rgb(ui["Border"]["hex"], (56, 55, 52))
-    ink = _hex_rgb(ui["Primary_Text"]["hex"], (242, 240, 232))
-    sub = _hex_rgb(ui["Secondary_Text"]["hex"], (166, 164, 157))
+    bg = _hex_rgb(_ui_hex(ui, "Background", "#0D0D0C"), (13, 13, 12))
+    panel = _hex_rgb(_ui_hex(ui, "Layer_01", "#151514"), (21, 21, 20))
+    grid = _hex_rgb(_ui_hex(ui, "Border_Subtle", "#242421"), (36, 36, 33))
+    rule = _hex_rgb(_ui_hex(ui, "Border", "#383734"), (56, 55, 52))
+    ink = _hex_rgb(_ui_hex(ui, "Primary_Text", "#F2F0E8"), (242, 240, 232))
+    sub = _hex_rgb(_ui_hex(ui, "Secondary_Text", "#A6A49D"), (166, 164, 157))
 
     w, h = 880, 250
     cell_size = 164
@@ -139,17 +146,19 @@ def gen_easing_gif(motion: dict, ui: dict, out_path: Path) -> None:
 
 
 def gen_duration_gif(motion: dict, ui: dict, out_path: Path) -> None:
-    durations = motion["durations"]
+    durations = motion.get("durations") or {}
+    if not durations:
+        return
     keys = list(durations.keys())
     ms_map = {k: durations[k]["ms"] for k in keys}
     max_ms = max(ms_map.values())
 
-    bg = _hex_rgb(ui["Background"]["hex"], (13, 13, 12))
-    track = _hex_rgb(ui["Layer_01"]["hex"], (21, 21, 20))
-    rule = _hex_rgb(ui["Border"]["hex"], (56, 55, 52))
-    ink = _hex_rgb(ui["Primary_Text"]["hex"], (242, 240, 232))
-    sub = _hex_rgb(ui["Secondary_Text"]["hex"], (166, 164, 157))
-    dis = _hex_rgb(ui["Disabled_Text"]["hex"], (129, 127, 120))
+    bg = _hex_rgb(_ui_hex(ui, "Background", "#0D0D0C"), (13, 13, 12))
+    track = _hex_rgb(_ui_hex(ui, "Layer_01", "#151514"), (21, 21, 20))
+    rule = _hex_rgb(_ui_hex(ui, "Border", "#383734"), (56, 55, 52))
+    ink = _hex_rgb(_ui_hex(ui, "Primary_Text", "#F2F0E8"), (242, 240, 232))
+    sub = _hex_rgb(_ui_hex(ui, "Secondary_Text", "#A6A49D"), (166, 164, 157))
+    dis = _hex_rgb(_ui_hex(ui, "Disabled_Text", "#817F78"), (129, 127, 120))
 
     w, h = 880, 250
     bar_x = 128
@@ -196,14 +205,26 @@ def gen_duration_gif(motion: dict, ui: dict, out_path: Path) -> None:
     print(f"Saved → {out_path}")
 
 
-if __name__ == "__main__":
-    with open(REPO / "colors.json", "r", encoding="utf-8") as f:
+def main(json_path: Path | None = None, out_dir: Path | None = None) -> int:
+    src_json = Path(json_path) if json_path is not None else (REPO / "colors.json")
+    target_dir = Path(out_dir) if out_dir is not None else BUILD
+
+    with open(src_json, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    motion = data["Motion"]
-    ui = data["Default_Colors"]["General_UI_Colors"]
-    BUILD.mkdir(exist_ok=True)
+    motion = data.get("Motion")
+    if not isinstance(motion, dict) or not motion:
+        print("No Motion section in colors.json, skipping GIF generation.")
+        return 0
 
-    gen_easing_gif(motion, ui, BUILD / "motion_easing_curves.gif")
-    gen_duration_gif(motion, ui, BUILD / "motion_durations.gif")
+    ui = data.get("Default_Colors", {}).get("General_UI_Colors", {})
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    gen_easing_gif(motion, ui, target_dir / "motion_easing_curves.gif")
+    gen_duration_gif(motion, ui, target_dir / "motion_durations.gif")
     print("Done.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

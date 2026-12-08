@@ -683,10 +683,10 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
   padding: var(--space-2) var(--space-3);
 }
 .monad-matrix > .atomos-stat { border: 0; }
-.atomos-stat--signal  { border-top: 2px solid var(--strata-text-primary); }
-.atomos-stat--success { border-top: 1px solid var(--strata-border); }
-.atomos-stat--warning { border-top: 2px solid var(--strata-warning); }
-.atomos-stat--error   { border-top: 2px solid var(--strata-error); }
+.atomos-stat--signal,  .monad-matrix > .atomos-stat--signal  { border-top: 2px solid var(--strata-text-primary); }
+.atomos-stat--success, .monad-matrix > .atomos-stat--success { border-top: 1px solid var(--strata-border); }
+.atomos-stat--warning, .monad-matrix > .atomos-stat--warning { border-top: 2px solid var(--strata-warning); }
+.atomos-stat--error,   .monad-matrix > .atomos-stat--error   { border-top: 2px solid var(--strata-error); }
 
 .atomos-stat__eyebrow {
   font-size: var(--type-xs);
@@ -748,7 +748,7 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
   padding: 1px 6px;
   font-size: var(--type-xs);
   font-weight: 500;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   background: transparent;
   color: var(--strata-text-secondary);

@@ -23,8 +23,9 @@
       gap: var(--space-2);
       padding-bottom: var(--space-1);
       border-bottom: 1px solid var(--strata-text-primary);
-      font-size: var(--type-xs);
-      font-family: var(--font-mono);
+      font-size: var(--type-sm);
+      font-family: var(--font-sans);
+      font-weight: 500;
       color: var(--strata-text-primary);
     }
     .cover__meta span:last-child { color: var(--strata-text-secondary); }
@@ -147,7 +148,7 @@
     .redfield * { color: inherit; }
     .redfield__title { font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.03em; align-self: end; }
     .redfield__text { align-self: end; font-size: var(--type-sm); line-height: 1.5; }
-    .redfield__meta { font-family: var(--font-mono); font-size: var(--type-xs); display: block; margin-bottom: var(--space-1); }
+    .redfield__meta { font-family: var(--font-sans); font-weight: 500; font-size: var(--type-xs); display: block; margin-bottom: var(--space-1); }
     @media (max-width: 680px) { .redfield { grid-template-columns: 1fr; } }
 
     /* Samples index */
@@ -246,8 +247,8 @@
     <!-- Cover -->
     <section class="cover">
       <div class="cover__meta">
-        <span>MONAD SYSTEM</span>
-        <span>SOURCE: colors.json</span>
+        <span>Monad System</span>
+        <span>Source: <code>colors.json</code></span>
       </div>
       <h1 class="cover__title">Monad.</h1>
       <p class="cover__sub">Color, type, texture, and motion tokens compiled from one JSON file.</p>
@@ -337,7 +338,7 @@
         <div class="redfield">
           <div class="redfield__title">NASA Red</div>
           <div class="redfield__text">
-            <span class="redfield__meta">2.2 ALERT · --strata-error · <span data-hex="--strata-error"></span> · PMS 179</span>
+            <span class="redfield__meta"><span class="mn-text-mono">2.2</span> Alert · <code>--strata-error</code> · <span class="mn-text-mono" data-hex="--strata-error"></span> · <span class="mn-text-mono">PMS 179</span></span>
             Use red only for faults and stop actions. Fill the callout block with solid red and set text in warm white.
           </div>
         </div>
@@ -477,7 +478,7 @@
           <div class="atomos-callout atomos-callout--warning">
             <div class="atomos-callout__head">
               <span>Heart-rate zone</span>
-              <span class="mn-text-mono">Z4 · LIMIT</span>
+              <span><span class="mn-text-mono">Z4</span> · Limit</span>
             </div>
             <div class="atomos-callout__body">
               <h3 class="atomos-callout__headline">168 bpm</h3>

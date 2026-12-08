@@ -82,7 +82,7 @@
     }
     .titlebar__meta {
       font-size: var(--type-xs);
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       color: var(--strata-text-secondary);
       margin-top: 4px;
     }
@@ -118,7 +118,7 @@
       color: var(--strata-text-primary);
     }
     .block-head__meta {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: var(--type-xs);
       color: var(--strata-text-disabled);
     }
@@ -138,7 +138,7 @@
     .log-row__time { font-family: var(--font-mono); color: var(--strata-text-disabled); }
     .log-row__src  { font-family: var(--font-mono); font-weight: 500; color: var(--strata-text-primary); }
     .log-row__msg  { color: var(--strata-text-secondary); }
-    .log-row__state { font-family: var(--font-mono); color: var(--strata-text-secondary); text-align: right; }
+    .log-row__state { font-family: var(--font-sans); font-weight: 500; color: var(--strata-text-secondary); text-align: right; }
     .log-row--warn .log-row__state { color: var(--strata-warning-text); font-weight: 600; }
     @media (max-width: 680px) {
       .log-row { grid-template-columns: 64px 1fr auto; }
@@ -209,7 +209,7 @@
       <div class="titlebar">
         <div>
           <h1>Build status</h1>
-          <div class="titlebar__meta">SOURCE: colors.json · OUTPUT: build/ · 11 TARGETS</div>
+          <div class="titlebar__meta">Source: <code>colors.json</code> · Output: <code>build/</code> · <span class="mn-text-mono">11</span> targets</div>
         </div>
         <div class="titlebar__actions">
           <button class="atomos-btn atomos-btn--ghost atomos-btn--sm">Export JSON</button>
@@ -222,7 +222,7 @@
       <div class="atomos-callout atomos-callout--warning">
         <div class="atomos-callout__head">
           <span>Local theme install</span>
-          <span class="mn-text-mono">1 TARGET STALE</span>
+          <span><span class="mn-text-mono">1</span> target stale</span>
         </div>
         <div class="atomos-callout__body">
           <h2 class="atomos-callout__headline">Update local VS Code theme</h2>
@@ -262,50 +262,50 @@
         <section>
           <div class="block-head">
             <span class="block-head__title">Build log</span>
-            <span class="block-head__meta">7 ENTRIES</span>
+            <span class="block-head__meta"><span class="mn-text-mono">7</span> entries</span>
           </div>
           <div>
             <div class="log-row log-row--warn">
               <span class="log-row__time">14:55:57</span>
               <span class="log-row__src">install-vscode</span>
               <span class="log-row__msg">Installed extension differs from build/themes/vscode</span>
-              <span class="log-row__state">STALE</span>
+              <span class="log-row__state">Stale</span>
             </div>
             <div class="log-row">
               <span class="log-row__time">14:55:56</span>
               <span class="log-row__src">compile_color.py</span>
               <span class="log-row__msg">Wrote 34 files across web, Unity, Python, native, editor, and C++ targets</span>
-              <span class="log-row__state">OK</span>
+              <span class="log-row__state">Ready</span>
             </div>
             <div class="log-row">
               <span class="log-row__time">14:55:56</span>
               <span class="log-row__src">monad.css</span>
               <span class="log-row__msg">Wrote dark and light CSS variables and component styles</span>
-              <span class="log-row__state">OK</span>
+              <span class="log-row__state">Ready</span>
             </div>
             <div class="log-row">
               <span class="log-row__time">14:55:56</span>
               <span class="log-row__src">MonadPalette.h</span>
               <span class="log-row__msg">Wrote RGB888, RGB565, gray8, and 1-bit C++ headers</span>
-              <span class="log-row__state">OK</span>
+              <span class="log-row__state">Ready</span>
             </div>
             <div class="log-row">
               <span class="log-row__time">14:55:55</span>
               <span class="log-row__src">preview_render.py</span>
               <span class="log-row__msg">Wrote palette preview to build/rendered_palette.png</span>
-              <span class="log-row__state">OK</span>
+              <span class="log-row__state">Ready</span>
             </div>
             <div class="log-row">
               <span class="log-row__time">14:55:55</span>
               <span class="log-row__src">gen_motion_gifs.py</span>
               <span class="log-row__msg">Wrote motion_easing_curves.gif and motion_durations.gif</span>
-              <span class="log-row__state">OK</span>
+              <span class="log-row__state">Ready</span>
             </div>
             <div class="log-row">
               <span class="log-row__time">14:55:54</span>
               <span class="log-row__src">unittest</span>
-              <span class="log-row__msg">Ran 59 pipeline tests</span>
-              <span class="log-row__state">PASS</span>
+              <span class="log-row__msg">Ran 102 pipeline and target-language tests</span>
+              <span class="log-row__state">Pass</span>
             </div>
           </div>
         </section>
@@ -316,7 +316,7 @@
           <section>
             <div class="block-head">
               <span class="block-head__title">Configuration</span>
-              <span class="block-head__meta">STRATA</span>
+              <span class="block-head__meta"><code>--strata-*</code></span>
             </div>
             <div style="padding-top:4px;">
               <div class="atomos-kv"><span class="atomos-kv__key">Source file</span><span class="atomos-kv__val">colors.json</span></div>
@@ -331,7 +331,7 @@
           <section>
             <div class="block-head">
               <span class="block-head__title">Benchmark</span>
-              <span class="block-head__meta">45 RENDERS</span>
+              <span class="block-head__meta"><span class="mn-text-mono">45</span> renders</span>
             </div>
             <table class="atomos-table atomos-table--compact">
               <thead>
@@ -350,7 +350,7 @@
           <section>
             <div class="block-head">
               <span class="block-head__title">Signal colors</span>
-              <span class="block-head__meta">4 NON-ALERT</span>
+              <span class="block-head__meta"><span class="mn-text-mono">4</span> non-alert</span>
             </div>
             <div class="marker-grid">
               <span class="atomos-marker atomos-marker--info">Information</span>
@@ -367,7 +367,7 @@
       <section id="targets">
         <div class="block-head" style="border-bottom:0; padding-bottom:var(--space-1);">
           <span class="block-head__title">Build outputs</span>
-          <span class="block-head__meta">BUILD/</span>
+          <span class="block-head__meta"><code>build/</code></span>
         </div>
         <div class="atomos-table-wrap">
           <table class="atomos-table">
@@ -384,51 +384,51 @@
               <tr>
                 <td><code>build/monad.css</code></td>
                 <td>Web / HTML</td>
-                <td class="mn-text-mono">dark · light</td>
+                <td>Dark + light</td>
                 <td>Strata variables, Monad layout, Atomos components, Threshold navigation</td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
                 <td><code>build/monad.js</code></td>
                 <td>Web / JS</td>
-                <td class="mn-text-mono">runtime</td>
+                <td>Runtime</td>
                 <td>Theme switcher, drawer toggle, motion constants</td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
                 <td><code>build/ColorPalette*.cs</code></td>
                 <td>Unity C#</td>
-                <td class="mn-text-mono">dark · light</td>
+                <td>Dark + light</td>
                 <td>Static <code>Monad.ColorPalette</code>, motion tokens, and textures</td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
                 <td><code>build/cpp/Monad/</code></td>
                 <td>C++ / Arduino</td>
-                <td class="mn-text-mono">dark · light</td>
+                <td>Dark + light</td>
                 <td>Header-only RGB888, RGB565, gray8, and 1-bit tokens</td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
                 <td><code>build/themes/vscode/</code></td>
                 <td>VS Code / Cursor</td>
-                <td class="mn-text-mono">dark · light</td>
+                <td>Dark + light</td>
                 <td>Workbench and syntax color themes</td>
-                <td style="text-align:right;"><span class="atomos-tag atomos-tag--warning">STALE</span></td>
+                <td style="text-align:right;"><span class="atomos-tag atomos-tag--warning">Stale</span></td>
               </tr>
               <tr>
                 <td><code>build/themes/swiftui/</code></td>
                 <td>Apple SwiftUI</td>
-                <td class="mn-text-mono">adaptive</td>
+                <td>Adaptive</td>
                 <td><code>MonadStrata</code>, <code>MonadTextures</code>, and <code>MonadMotion</code></td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
                 <td><code>build/seaborn_palette.py</code></td>
                 <td>Python / Seaborn</td>
-                <td class="mn-text-mono">dark · light</td>
+                <td>Dark + light</td>
                 <td>Plot themes, categorical palette, and hatch patterns</td>
-                <td class="mn-text-mono" style="text-align:right;">READY</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
             </tbody>
           </table>

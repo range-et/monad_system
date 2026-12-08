@@ -135,3 +135,25 @@ jobs:
         run: |
           python -m tests.mutation_runner --min-score 90 --summary-file mutation_report.md
           cat mutation_report.md >> "$GITHUB_STEP_SUMMARY"
+
+  browser-ui-tests:
+    name: Headless Chromium UI (Dark/Light, Textures, A11y, Keyboard, Reduced Motion)
+    runs-on: ubuntu-latest
+    env:
+      MONAD_REQUIRE_BROWSER: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow and Playwright Chromium
+        run: |
+          python -m pip install Pillow playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run headless browser UI, pixel, keyboard, a11y, and reduced-motion tests
+        run: python -m unittest tests.test_browser_ui -v

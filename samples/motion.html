@@ -22,10 +22,15 @@
       justify-content: space-between;
       padding-bottom: var(--space-1);
       border-bottom: 1px solid var(--strata-text-primary);
-      font-family: var(--font-mono);
-      font-size: var(--type-xs);
-      color: var(--strata-text-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--type-sm);
+      font-weight: 500;
+      color: var(--strata-text-primary);
       margin-bottom: var(--space-4);
+    }
+    .sheet-head__meta span:last-child {
+      color: var(--strata-text-secondary);
+      font-weight: 400;
     }
     .sheet-head h1 {
       font-size: clamp(2.25rem, 5vw, 3.5rem);
@@ -167,7 +172,7 @@
     }
     .gif-wrap img { width: 100%; display: block; }
     .gif-caption {
-      padding: 6px var(--space-15); font-size: var(--type-xs); font-family: var(--font-mono);
+      padding: 6px var(--space-15); font-size: var(--type-xs); font-family: var(--font-sans);
       color: var(--strata-text-secondary); border-top: 1px solid var(--strata-border-subtle);
     }
   </style>
@@ -201,8 +206,8 @@
 
     <header class="sheet-head">
       <div class="sheet-head__meta">
-        <span>MOTION TOKENS</span>
-        <span>DEFAULT: 80 MS LINEAR</span>
+        <span>Motion tokens</span>
+        <span>Default: <code>80ms linear</code></span>
       </div>
       <h1>Motion tokens</h1>
       <p>Four durations and four cubic-bezier curves compiled from <code>colors.json</code> to CSS, JavaScript, Unity C#, SwiftUI, Python, and C++.</p>
@@ -237,11 +242,11 @@
         <div class="gif-grid" id="gifs">
           <div class="gif-wrap">
             <img src="../build/motion_easing_curves.gif" alt="Easing curves visualization">
-            <div class="gif-caption">Fig 1.1 · build/motion_easing_curves.gif</div>
+            <div class="gif-caption">Figure <span class="mn-text-mono">1.1</span> · <code>build/motion_easing_curves.gif</code></div>
           </div>
           <div class="gif-wrap">
             <img src="../build/motion_durations.gif" alt="Duration bars visualization">
-            <div class="gif-caption">Fig 1.2 · build/motion_durations.gif</div>
+            <div class="gif-caption">Figure <span class="mn-text-mono">1.2</span> · <code>build/motion_durations.gif</code></div>
           </div>
         </div>
       </div>
@@ -335,19 +340,19 @@
         <div class="demo-stage">
           <div class="demo-box-wrap">
             <div class="demo-box demo-box--enter" id="demo-enter"></div>
-            <span class="mn-text-mono" style="font-size:var(--type-xs); color:var(--strata-text-secondary);">enter · slow + ease-out</span>
+            <span style="font-size:var(--type-xs); color:var(--strata-text-secondary);">Enter · <code>slow</code> + <code>ease-out</code></span>
           </div>
           <div class="demo-box-wrap">
             <div class="demo-box demo-box--exit" id="demo-exit"></div>
-            <span class="mn-text-mono" style="font-size:var(--type-xs); color:var(--strata-text-secondary);">exit · base + ease-in</span>
+            <span style="font-size:var(--type-xs); color:var(--strata-text-secondary);">Exit · <code>base</code> + <code>ease-in</code></span>
           </div>
           <div class="demo-box-wrap" style="min-width:170px;">
             <div class="demo-box demo-box--toggle demo-box--signal" id="demo-toggle"></div>
-            <span class="mn-text-mono" style="font-size:var(--type-xs); color:var(--strata-text-secondary);">toggle · base + ease-in-out</span>
+            <span style="font-size:var(--type-xs); color:var(--strata-text-secondary);">Toggle · <code>base</code> + <code>ease-in-out</code></span>
           </div>
           <div class="demo-box-wrap">
             <div class="demo-box demo-box--scale" id="demo-scale"></div>
-            <span class="mn-text-mono" style="font-size:var(--type-xs); color:var(--strata-text-secondary);">scale · base + ease-out</span>
+            <span style="font-size:var(--type-xs); color:var(--strata-text-secondary);">Scale · <code>base</code> + <code>ease-out</code></span>
           </div>
         </div>
 
