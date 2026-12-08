@@ -764,7 +764,7 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
         self.assertEqual(gen_motion_gifs.bezier_y(None, 0.42), 0.42)
         pts = gen_motion_gifs.parse_bezier("cubic-bezier(0.16, 1, 0.3, 1)")
         self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.0), 0.0, places=5)
-        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.5), 0.89203, places=3)
+        self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 0.5), 0.97178, places=4)
         self.assertAlmostEqual(gen_motion_gifs.bezier_y(pts, 1.0), 1.0, places=5)
         self.assertAlmostEqual(gen_motion_gifs.bezier_y((0.0, 0.5, 0.0, 0.5), 0.0), 0.0, places=5)
 

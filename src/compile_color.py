@@ -949,11 +949,11 @@ if __name__ == "__main__":
             path = os.path.join(args.output_path, filename)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             if isinstance(content, (bytes, bytearray)):
-                with open(path, "wb") as f:
-                    f.write(content)
+                with open(path, "wb") as bf:
+                    bf.write(content)
             else:
-                with open(path, "w", encoding="utf-8", newline="\n") as f:
-                    f.write(content)
+                with open(path, "w", encoding="utf-8", newline="\n") as tf:
+                    tf.write(content)
             print(f"Saved → {os.path.join(args.output_path, filename)}")
 
         print("\nDone. Artifacts in build/:")
@@ -995,8 +995,8 @@ if __name__ == "__main__":
         ]
         for group_name, files in groups:
             print(f"\n  [{group_name}]")
-            for f in files:
-                print(f"    {f}")
+            for rel_file in files:
+                print(f"    {rel_file}")
 
     except Exception as e:
         print(f"Error: {e}")

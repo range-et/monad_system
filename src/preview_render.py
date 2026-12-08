@@ -91,22 +91,18 @@ def render_palette(data: dict, out_path: str, width: int = 2200, height: int = 2
     img = Image.new("RGB", (width, height), canvas_bg)
     draw = ImageDraw.Draw(img)
 
-    try:
-        font_title = ImageFont.truetype("Helvetica", 52)
-        font_head = ImageFont.truetype("Helvetica", 32)
-        font_body = ImageFont.truetype("Helvetica", 24)
-        font_small = ImageFont.truetype("Helvetica", 19)
-    except Exception:
-        try:
-            font_title = ImageFont.truetype("arial.ttf", 52)
-            font_head = ImageFont.truetype("arial.ttf", 32)
-            font_body = ImageFont.truetype("arial.ttf", 24)
-            font_small = ImageFont.truetype("arial.ttf", 19)
-        except Exception:
-            font_title = ImageFont.load_default()
-            font_head = ImageFont.load_default()
-            font_body = ImageFont.load_default()
-            font_small = ImageFont.load_default()
+    def _pick_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+        for candidate in ("Helvetica", "arial.ttf"):
+            try:
+                return ImageFont.truetype(candidate, size)
+            except Exception:
+                continue
+        return ImageFont.load_default()
+
+    font_title = _pick_font(52)
+    font_head = _pick_font(32)
+    font_body = _pick_font(24)
+    font_small = _pick_font(19)
 
     draw.text((60, 36), "Monad System — Color Palette", fill=ink_rgb, font=font_title)
     draw.text((60, 98), "Dark and light base tokens · Five signal colors · Six pattern fills", fill=sub_rgb, font=font_body)

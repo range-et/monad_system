@@ -58,7 +58,7 @@ def generate(out_path: str, size: int = SIZE) -> None:
 
     scanlines = []
     for y in range(size):
-        row = []
+        byte_row: list[int] = []
         for x in range(size):
             rs = gs = bs = 0
             for dy in range(SCALE):
@@ -68,8 +68,8 @@ def generate(out_path: str, size: int = SIZE) -> None:
                     gs += g
                     bs += b
             n = SCALE * SCALE
-            row.extend([rs // n, gs // n, bs // n])
-        scanlines.append(bytes([0]) + bytes(row))
+            byte_row.extend([rs // n, gs // n, bs // n])
+        scanlines.append(bytes([0]) + bytes(byte_row))
 
     raw = zlib.compress(b"".join(scanlines), 9)
 
