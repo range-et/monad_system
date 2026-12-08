@@ -1158,10 +1158,13 @@ class IconAndMotionGifGeneratorTests(unittest.TestCase):
                 self.assertEqual(img.mode, "RGB")
                 self.assertEqual(img.getpixel((0, 0)), bg)
                 self.assertEqual(img.getpixel((24, 24)), ink)
-                self.assertEqual(img.getpixel((33, 24)), bg)
-                # Outer ring at r = 0.35 * 48 = 16.8 from center (24, 24) -> x = 41 is bright ring pixel.
-                ring_px: Any = img.getpixel((41, 24))
-                self.assertGreater(ring_px[0], bg[0] + 100)
+                self.assertEqual(img.getpixel((39, 24)), bg)
+                # Hand-derived 4x supersampled outer-ring subpixel averages:
+                # At x=40 (subpixels 160..163, dx=64..67, ring [65.5, 68.5]): 8/16 subpixels hit ink -> (127, 126, 122).
+                # At x=41 (subpixels 164..167, dx=68..71, ring [65.5, 68.5]): 4/16 subpixels hit ink -> (70, 69, 67).
+                self.assertEqual(img.getpixel((40, 24)), (127, 126, 122))
+                self.assertEqual(img.getpixel((41, 24)), (70, 69, 67))
+                self.assertEqual(img.getpixel((42, 24)), bg)
 
     def test_gen_motion_gifs_branches_missing_motion_and_font_fallbacks(self):
         self.assertEqual(gen_motion_gifs._hex_rgb("#151514", (0, 0, 0)), (21, 21, 20))

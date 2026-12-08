@@ -362,6 +362,7 @@ def _load_in_memory_test_classes() -> list[type[unittest.TestCase]]:
 
     return [
         t_prop.ColorMathPropertyAndBoundaryTests,
+        t_prop.IconAndMotionGifGeneratorTests,
         t_prop.CompilerTemplateGeometryAndSemanticsTests,
         t_prop.FallbackResilienceAndCliDeterminismTests,
         t_pipe.CompileColorPipelineTests,
@@ -385,6 +386,7 @@ _SKIP_IN_MUTANT_LOOP = {
     "test_cli_exits_nonzero_on_invalid_or_missing_json",
     "test_compile_color_main_branches_visualize_no_visualize_and_errors",
     "test_gen_icon_main_and_corrupt_json_branches",
+    "test_gen_motion_gifs_branches_missing_motion_and_font_fallbacks",
     "test_preview_render_all_branches_and_canvas_resizing",
     "test_extract_nasa_offline_with_mocked_gemini_client",
 }
