@@ -262,8 +262,12 @@ class BrowserUiVerificationTests(unittest.TestCase):
 
                         mean_lums: dict[str, float] = {}
                         for theme in ("dark", "light"):
+                            expected_bg = "rgb(13, 13, 12)" if theme == "dark" else "rgb(244, 242, 236)"
                             page.evaluate(f"document.documentElement.dataset.strata = '{theme}'")
-                            page.wait_for_timeout(50)
+                            page.wait_for_function(
+                                "expected => getComputedStyle(document.body).backgroundColor === expected",
+                                arg=expected_bg,
+                            )
 
                             # Full axe-core WCAG accessibility scan must report zero violations.
                             axe_results = axe.run(page)

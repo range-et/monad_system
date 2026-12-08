@@ -772,16 +772,53 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
             "Border_Subtle": {"hex": "#303234"},
             "Border": {"hex": "#404244"},
             "Primary_Text": {"hex": "#F0F2F4"},
-            "Secondary_Text": {"hex": "#A0A2A4"},
-            "Disabled_Text": {"hex": "#707274"},
+            "Secondary_Text": {"hex": "#20D080"},
+            "Disabled_Text": {"hex": "#D04020"},
         }
         c_bg = (16, 18, 20)
         c_panel = (32, 34, 36)
         c_grid = (48, 50, 52)
         c_rule = (64, 66, 68)
         c_ink = (240, 242, 244)
+        c_sub = (32, 208, 128)
+        c_dis = (208, 64, 32)
 
-        with mock.patch.object(Image.Image, "save", _capture_gif_save):
+        def _count_near_hue(
+            img: Image.Image,
+            box: tuple[int, int, int, int],
+            target: tuple[int, int, int],
+            bg_ref: tuple[int, int, int],
+            other_ref: tuple[int, int, int],
+        ) -> int:
+            raw = img.crop(box).tobytes()
+            t0, t1, t2 = target
+            b0, b1, b2 = bg_ref
+            o0, o1, o2 = other_ref
+            hits = 0
+            for i in range(0, len(raw), 3):
+                r, g, b = raw[i], raw[i + 1], raw[i + 2]
+                if (r, g, b) == bg_ref:
+                    continue
+                d_target = abs(r - t0) + abs(g - t1) + abs(b - t2)
+                d_bg = abs(r - b0) + abs(g - b1) + abs(b - b2)
+                d_other = abs(r - o0) + abs(g - o1) + abs(b - o2)
+                if d_target < d_bg and d_target < d_other:
+                    hits += 1
+            return hits
+
+        orig_image_new = Image.new
+        alloc_counter = {"n": 0}
+
+        def _bounded_image_new(*args: Any, **kwargs: Any) -> Image.Image:
+            alloc_counter["n"] += 1
+            if alloc_counter["n"] > 200:
+                raise MemoryError("Mutant exceeded frame allocation budget")
+            return orig_image_new(*args, **kwargs)
+
+        with (
+            mock.patch.object(Image.Image, "save", _capture_gif_save),
+            mock.patch.object(gen_motion_gifs.Image, "new", side_effect=_bounded_image_new),
+        ):
             gen_motion_gifs.gen_easing_gif({"easings": {}}, custom_ui, Path("unused_e.gif"))
             gen_motion_gifs.gen_duration_gif({"durations": {}}, custom_ui, Path("unused_d.gif"))
             self.assertEqual(saved_gifs, [])
@@ -839,16 +876,11 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
             self.assertEqual(_count_rgb(d_frames[2], bar_box, c_ink), 33426)
             self.assertEqual(d_frames[2].tobytes(), d_frames[17].tobytes())
 
-            # Duration row labels and ms readouts sit left and right of the bars.
-            def _count_non_bg(img: Image.Image, box: tuple[int, int, int, int], bg_ref: tuple[int, int, int]) -> int:
-                raw = img.crop(box).tobytes()
-                b0, b1, b2 = bg_ref
-                return sum(1 for i in range(0, len(raw), 3) if raw[i] != b0 or raw[i + 1] != b1 or raw[i + 2] != b2)
-
-            self.assertGreater(_count_non_bg(d_frames[0], (28, 40, 120, 68), c_bg), 5)
-            self.assertGreater(_count_non_bg(d_frames[0], (28, 86, 120, 114), c_bg), 5)
-            self.assertGreater(_count_non_bg(d_frames[0], (760, 40, 860, 68), c_bg), 5)
-            self.assertGreater(_count_non_bg(d_frames[0], (760, 86, 860, 114), c_bg), 5)
+            # Duration row labels use Secondary_Text and ms readouts use Disabled_Text.
+            self.assertGreater(_count_near_hue(d_frames[0], (28, 40, 120, 68), c_sub, c_bg, c_dis), 5)
+            self.assertGreater(_count_near_hue(d_frames[0], (28, 86, 120, 114), c_sub, c_bg, c_dis), 5)
+            self.assertGreater(_count_near_hue(d_frames[0], (760, 40, 860, 68), c_dis, c_bg, c_sub), 5)
+            self.assertGreater(_count_near_hue(d_frames[0], (760, 86, 860, 114), c_dis, c_bg, c_sub), 5)
 
             # main() skips missing/empty Motion and runs both generators on valid Motion.
             with tempfile.TemporaryDirectory() as tmp:

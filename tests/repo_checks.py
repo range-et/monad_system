@@ -268,7 +268,7 @@ def _resolve_gitleaks_binary() -> str:
 
 def _staged_files() -> list[Path]:
     proc = subprocess.run(
-        ["git", "diff", "--cached", "--name-only"],
+        ["git", "diff", "--cached", "--name-only", "--diff-filter=d"],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
