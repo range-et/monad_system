@@ -110,7 +110,7 @@ public enum MonadStrata {{
         Color(nsColor: NSColor(name: nil, dynamicProvider: {{ appearance in
             let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             return NSColor.black.withAlphaComponent(dark ? {overlay_dark_alpha:.2f} : {overlay_light_alpha:.2f})
-        }})!)
+        }}))
         #else
         Color(uiColor: UIColor {{ traits in
             traits.userInterfaceStyle == .dark
@@ -176,7 +176,7 @@ public enum MonadStrata {{
         Color(nsColor: NSColor(name: nil, dynamicProvider: {{ appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             return NSColor(hex: isDark ? dark : light)
-        }})!)
+        }}))
         #else
         Color(uiColor: UIColor {{ traits in
             UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)

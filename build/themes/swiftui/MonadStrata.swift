@@ -59,7 +59,7 @@ public enum MonadStrata {
         Color(nsColor: NSColor(name: nil, dynamicProvider: { appearance in
             let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             return NSColor.black.withAlphaComponent(dark ? 0.72 : 0.32)
-        })!)
+        }))
         #else
         Color(uiColor: UIColor { traits in
             traits.userInterfaceStyle == .dark
@@ -125,7 +125,7 @@ public enum MonadStrata {
         Color(nsColor: NSColor(name: nil, dynamicProvider: { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             return NSColor(hex: isDark ? dark : light)
-        })!)
+        }))
         #else
         Color(uiColor: UIColor { traits in
             UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
