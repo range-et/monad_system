@@ -475,7 +475,7 @@ code, pre, kbd, samp, .stCode {{{{
 /* ── Status surfaces (alerts) ──────────────────────────────────────────── */
 [data-testid="stAlert"] {{{{
   border-radius: 0 !important;
-  border-left-width: 3px !important;
+  border-width: 1px !important;
 }}}}
 [data-baseweb="notification"][kind="info"]    {{{{ border-color: var(--strata-support-info)    !important; }}}}
 [data-baseweb="notification"][kind="positive"]{{{{ border-color: var(--strata-support-success) !important; }}}}

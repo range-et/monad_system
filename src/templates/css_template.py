@@ -287,7 +287,7 @@ code, pre {{
   border: 1px solid var(--strata-border-subtle);
 }}
 code {{ padding: 1px 5px; }}
-pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--strata-text-primary); }}
+pre  {{ padding: var(--space-2); overflow-x: auto; }}
 
 ::selection {{
   background: var(--strata-text-primary);
@@ -743,8 +743,7 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
 .atomos-tile:hover  {{ background: var(--strata-layer-02); border-color: var(--strata-text-primary); text-decoration: none; }}
 .atomos-tile.active {{
   background: var(--strata-layer-02);
-  border-left: 2px solid var(--strata-text-primary);
-  padding-left: calc(var(--space-3) - 2px);
+  border-color: var(--strata-text-primary);
 }}
 
 /* Stat readout — nominal metrics stay monochrome; warning/error fire by exception */
@@ -860,7 +859,6 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   padding: var(--space-15) var(--space-2);
   background: var(--strata-layer-01);
   border: 1px solid var(--strata-border);
-  border-left: 3px solid var(--strata-text-primary);
   font-size: var(--type-sm);
 }}
 .atomos-notice__icon  {{ flex-shrink: 0; margin-top: 1px; font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); }}
@@ -874,13 +872,9 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
 }}
 .atomos-notice__close:hover {{ color: var(--strata-text-primary); }}
 
-.atomos-notice--info    {{ border-left-color: var(--strata-info); }}
 .atomos-notice--info .atomos-notice__icon    {{ color: var(--strata-info-text); }}
-.atomos-notice--success {{ border-left-color: var(--strata-success); }}
 .atomos-notice--success .atomos-notice__icon {{ color: var(--strata-success-text); }}
-.atomos-notice--warning {{ border-left-color: var(--strata-warning); }}
 .atomos-notice--warning .atomos-notice__icon {{ color: var(--strata-warning-text); }}
-.atomos-notice--error   {{ border-left-color: var(--strata-error); }}
 .atomos-notice--error .atomos-notice__icon   {{ color: var(--strata-error-text); }}
 
 /* =========================================================================
