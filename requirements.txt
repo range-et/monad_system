@@ -3,7 +3,7 @@ Pillow>=10.0.0
 
 # Runtime dependencies — required to use the generated seaborn_palette.py
 matplotlib>=3.7.0
-numpy>=1.24.0
+numpy>=2.5.5
 seaborn>=0.12.0
 
 # Doc extraction (src/extract_nasa.py)
