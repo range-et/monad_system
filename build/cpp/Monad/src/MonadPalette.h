@@ -44,54 +44,56 @@ constexpr bool mono(uint32_t c, uint8_t threshold = 128) {
 
 // ── Dark theme (default) ───────────────────────────────────────────────
 namespace dark {
-    constexpr uint32_t BACKGROUND        = 0x0F1113;
-    constexpr uint32_t LAYER_01          = 0x171A1E;
-    constexpr uint32_t LAYER_02          = 0x1F242B;
-    constexpr uint32_t LAYER_03          = 0x2A313A;
-    constexpr uint32_t TEXT_PRIMARY      = 0xEEF2F6;
-    constexpr uint32_t TEXT_SECONDARY    = 0xB6BFCC;
-    constexpr uint32_t TEXT_DISABLED     = 0x7D8794;
-    constexpr uint32_t BORDER            = 0x3A434F;
-    constexpr uint32_t BORDER_SUBTLE     = 0x2B323A;
+    constexpr uint32_t BACKGROUND        = 0x0D0D0C;
+    constexpr uint32_t LAYER_01          = 0x151514;
+    constexpr uint32_t LAYER_02          = 0x1E1E1C;
+    constexpr uint32_t LAYER_03          = 0x282825;
+    constexpr uint32_t TEXT_PRIMARY      = 0xF2F0E8;
+    constexpr uint32_t TEXT_SECONDARY    = 0xA6A49D;
+    constexpr uint32_t TEXT_DISABLED     = 0x817F78;
+    constexpr uint32_t BORDER            = 0x383734;
+    constexpr uint32_t BORDER_SUBTLE     = 0x242421;
 
     // Shared semantic tokens
-    constexpr uint32_t INTERACTIVE       = 0x1E88C8;
-    constexpr uint32_t SUPPORT_INFO      = 0x2B9ED1;
-    constexpr uint32_t SUPPORT_SUCCESS   = 0x6EAD45;
-    constexpr uint32_t SUPPORT_WARNING   = 0xD7A12A;
+    constexpr uint32_t INFORMATION       = 0x3586E8;
+    constexpr uint32_t WARNING           = 0xE0A419;
+    constexpr uint32_t START             = 0x2FA35E;
+    constexpr uint32_t END               = 0x9B6BE0;
+    constexpr uint32_t ALERT             = 0xE4002B;
+    constexpr uint32_t INTERACTIVE       = 0x3586E8;
+    constexpr uint32_t SUPPORT_INFO      = 0x3586E8;
+    constexpr uint32_t SUPPORT_SUCCESS   = 0x2FA35E;
+    constexpr uint32_t SUPPORT_WARNING   = 0xE0A419;
     constexpr uint32_t SUPPORT_ERROR     = 0xE4002B;
-    constexpr uint32_t HIGHLIGHT         = 0xFFEB3B;
-    constexpr uint32_t DISABLED          = 0x757575;
-    constexpr uint32_t MOVE_START        = 0x4CAF50;
-    constexpr uint32_t MOVE_HAND         = 0x03A9F4;
-    constexpr uint32_t MOVE_FOOT         = 0xFFEB3B;
-    constexpr uint32_t MOVE_FINISH       = 0x9C27B0;
+    constexpr uint32_t HIGHLIGHT         = 0xE0A419;
+    constexpr uint32_t DISABLED          = 0x817F78;
 }  // namespace dark
 
 // ── Light theme ────────────────────────────────────────────────────────
 namespace light {
-    constexpr uint32_t BACKGROUND        = 0xF2F4F7;
-    constexpr uint32_t LAYER_01          = 0xFFFFFF;
-    constexpr uint32_t LAYER_02          = 0xEDF1F5;
-    constexpr uint32_t LAYER_03          = 0xE3E8EE;
-    constexpr uint32_t TEXT_PRIMARY      = 0x141A22;
-    constexpr uint32_t TEXT_SECONDARY    = 0x4F5A69;
-    constexpr uint32_t TEXT_DISABLED     = 0x7E8998;
-    constexpr uint32_t BORDER            = 0xBCC6D2;
-    constexpr uint32_t BORDER_SUBTLE     = 0xD8DFE7;
+    constexpr uint32_t BACKGROUND        = 0xF4F2EC;
+    constexpr uint32_t LAYER_01          = 0xFAF9F5;
+    constexpr uint32_t LAYER_02          = 0xEAE7DF;
+    constexpr uint32_t LAYER_03          = 0xDDD9CE;
+    constexpr uint32_t TEXT_PRIMARY      = 0x121210;
+    constexpr uint32_t TEXT_SECONDARY    = 0x5A5A56;
+    constexpr uint32_t TEXT_DISABLED     = 0x706E68;
+    constexpr uint32_t BORDER            = 0xB8B4A8;
+    constexpr uint32_t BORDER_SUBTLE     = 0xD8D4C9;
 
     // Shared semantic tokens
-    constexpr uint32_t INTERACTIVE       = 0x1E88C8;
-    constexpr uint32_t SUPPORT_INFO      = 0x2B9ED1;
-    constexpr uint32_t SUPPORT_SUCCESS   = 0x6EAD45;
-    constexpr uint32_t SUPPORT_WARNING   = 0xD7A12A;
+    constexpr uint32_t INFORMATION       = 0x3586E8;
+    constexpr uint32_t WARNING           = 0xE0A419;
+    constexpr uint32_t START             = 0x2FA35E;
+    constexpr uint32_t END               = 0x9B6BE0;
+    constexpr uint32_t ALERT             = 0xE4002B;
+    constexpr uint32_t INTERACTIVE       = 0x3586E8;
+    constexpr uint32_t SUPPORT_INFO      = 0x3586E8;
+    constexpr uint32_t SUPPORT_SUCCESS   = 0x2FA35E;
+    constexpr uint32_t SUPPORT_WARNING   = 0xE0A419;
     constexpr uint32_t SUPPORT_ERROR     = 0xE4002B;
-    constexpr uint32_t HIGHLIGHT         = 0xFFEB3B;
-    constexpr uint32_t DISABLED          = 0x757575;
-    constexpr uint32_t MOVE_START        = 0x4CAF50;
-    constexpr uint32_t MOVE_HAND         = 0x03A9F4;
-    constexpr uint32_t MOVE_FOOT         = 0xFFEB3B;
-    constexpr uint32_t MOVE_FINISH       = 0x9C27B0;
+    constexpr uint32_t HIGHLIGHT         = 0xE0A419;
+    constexpr uint32_t DISABLED          = 0x817F78;
 }  // namespace light
 
 // ── Active theme alias ─────────────────────────────────────────────────

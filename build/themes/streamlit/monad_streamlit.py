@@ -4,7 +4,7 @@ monad_streamlit.py
 
 Apply the Monad System design language to a Streamlit app.
 
-Generated from colors.json on 2026-06-03.
+Generated from colors.json — do not edit directly.
 
 Usage
 -----
@@ -24,43 +24,45 @@ import streamlit as st
 # ── Token tables ─────────────────────────────────────────────────────────────
 
 DARK_TOKENS = {
-    "background":       "#0F1113",
-    "layer-01":         "#171A1E",
-    "layer-02":         "#1F242B",
-    "layer-03":         "#2A313A",
-    "text-primary":     "#EEF2F6",
-    "text-secondary":   "#B6BFCC",
-    "text-disabled":    "#7D8794",
-    "border":           "#3A434F",
-    "border-subtle":    "#2B323A",
+    "background":       "#0D0D0C",
+    "layer-01":         "#151514",
+    "layer-02":         "#1E1E1C",
+    "layer-03":         "#282825",
+    "text-primary":     "#F2F0E8",
+    "text-secondary":   "#A6A49D",
+    "text-disabled":    "#817F78",
+    "border":           "#383734",
+    "border-subtle":    "#242421",
 }
 
 LIGHT_TOKENS = {
-    "background":       "#F2F4F7",
-    "layer-01":         "#ffffff",
-    "layer-02":         "#EDF1F5",
-    "layer-03":         "#E3E8EE",
-    "text-primary":     "#141A22",
-    "text-secondary":   "#4F5A69",
-    "text-disabled":    "#7E8998",
-    "border":           "#BCC6D2",
-    "border-subtle":    "#D8DFE7",
+    "background":       "#F4F2EC",
+    "layer-01":         "#FAF9F5",
+    "layer-02":         "#EAE7DF",
+    "layer-03":         "#DDD9CE",
+    "text-primary":     "#121210",
+    "text-secondary":   "#5A5A56",
+    "text-disabled":    "#706E68",
+    "border":           "#B8B4A8",
+    "border-subtle":    "#D8D4C9",
 }
 
 SIGNAL_TOKENS = {
-    "interactive":         "#1E88C8",
-    "interactive-hover":   "#1973AA",
-    "interactive-active":  "#166696",
-    "support-info":        "#2B9ED1",
-    "support-success":     "#6EAD45",
-    "support-warning":     "#D7A12A",
+    "interactive":         "#3586E8",
+    "interactive-hover":   "#2D71C5",
+    "interactive-active":  "#2764AE",
+    "support-info":        "#3586E8",
+    "support-success":     "#2FA35E",
+    "support-warning":     "#E0A419",
     "support-error":       "#E4002B",
-    "highlight":           "#FFEB3B",
-    "disabled":            "#757575",
+    "start":               "#2FA35E",
+    "end":                 "#9B6BE0",
+    "highlight":           "#E0A419",
+    "disabled":            "#817F78",
 }
 
 LIGHT_SIGNAL_OVERRIDES = {
-    "interactive":         "#1973AA",
+    "interactive":         "#0047AB",
 }
 
 MOTION_TOKENS = {
@@ -104,7 +106,7 @@ html, body, [data-testid="stApp"], .stApp,
 [data-testid="stAppViewContainer"] > .main {{
   background-color: var(--strata-background) !important;
   color: var(--strata-text-primary) !important;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
 }}
 
 /* ── Sidebar ────────────────────────────────────────────────────────────── */
@@ -116,11 +118,12 @@ section[data-testid="stSidebar"] * {{
   color: var(--strata-text-primary);
 }}
 
-/* ── Headings ──────────────────────────────────────────────────────────── */
+/* ── Headings (NASA / Swiss sentence case, Medium weight) ──────────────── */
 h1, h2, h3, h4, h5, h6 {{
   color: var(--strata-text-primary);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-weight: 500;
+  letter-spacing: normal;
 }}
 
 /* ── Body text ─────────────────────────────────────────────────────────── */
@@ -151,17 +154,17 @@ small, .caption, [data-testid="stCaptionContainer"] {{
 .stTextArea textarea:focus,
 .stNumberInput input:focus {{
   outline: none !important;
-  border-color: var(--strata-interactive) !important;
-  box-shadow: 0 0 0 2px var(--strata-interactive) !important;
+  border-color: var(--strata-text-primary) !important;
+  box-shadow: inset 2px 0 0 var(--strata-text-primary) !important;
 }}
 
-/* ── Buttons ───────────────────────────────────────────────────────────── */
+/* ── Buttons (monochrome ink inversion) ────────────────────────────────── */
 .stButton > button,
 .stDownloadButton > button,
 .stFormSubmitButton > button {{
-  background-color: var(--strata-layer-02);
+  background-color: transparent;
   color: var(--strata-text-primary);
-  border: 1px solid var(--strata-border);
+  border: 1px solid var(--strata-text-primary);
   border-radius: 0;
   font-weight: 500;
   transition: background-color var(--threshold-fast),
@@ -171,57 +174,59 @@ small, .caption, [data-testid="stCaptionContainer"] {{
 .stButton > button:hover,
 .stDownloadButton > button:hover,
 .stFormSubmitButton > button:hover {{
-  background-color: var(--strata-interactive);
-  border-color:     var(--strata-interactive);
-  color: #ffffff;
+  background-color: var(--strata-text-primary);
+  border-color:     var(--strata-text-primary);
+  color: var(--strata-background);
 }}
 .stButton > button:active,
 .stDownloadButton > button:active,
 .stFormSubmitButton > button:active {{
-  background-color: var(--strata-interactive-active);
-  border-color:     var(--strata-interactive-active);
+  background-color: var(--strata-text-secondary);
+  border-color:     var(--strata-text-secondary);
+  color: var(--strata-background);
 }}
 .stButton > button:focus-visible {{
-  outline: 2px solid var(--strata-interactive);
+  outline: 2px solid var(--strata-text-primary);
   outline-offset: 2px;
 }}
 
-/* Primary button (kind="primary") */
+/* Primary button (kind="primary") — solid ink fill */
 .stButton > button[kind="primary"],
 .stFormSubmitButton > button[kind="primary"] {{
-  background-color: var(--strata-interactive);
-  border-color:     var(--strata-interactive);
-  color: #ffffff;
+  background-color: var(--strata-text-primary);
+  border-color:     var(--strata-text-primary);
+  color: var(--strata-background);
 }}
 .stButton > button[kind="primary"]:hover {{
-  background-color: var(--strata-interactive-hover);
-  border-color:     var(--strata-interactive-hover);
+  background-color: var(--strata-text-secondary);
+  border-color:     var(--strata-text-secondary);
+  color: var(--strata-background);
 }}
 
-/* ── Sliders, checkboxes, radios — accent only ─────────────────────────── */
+/* ── Sliders, checkboxes, radios — monochrome ink accent ───────────────── */
 input[type="range"],
 input[type="checkbox"],
 input[type="radio"] {{
-  accent-color: var(--strata-interactive);
+  accent-color: var(--strata-text-primary);
 }}
 
-/* ── Tabs ──────────────────────────────────────────────────────────────── */
+/* ── Tabs (Helvetica Medium, sentence case, ink active rule) ───────────── */
 .stTabs [data-baseweb="tab-list"] {{
-  border-bottom: 1px solid var(--strata-border-subtle);
+  border-bottom: 1px solid var(--strata-border);
   gap: 0;
 }}
 .stTabs [data-baseweb="tab"] {{
   background: transparent;
   border: none;
   color: var(--strata-text-secondary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.75rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-weight: 400;
+  font-size: 0.875rem;
 }}
 .stTabs [aria-selected="true"] {{
   color: var(--strata-text-primary) !important;
-  border-bottom: 2px solid var(--strata-interactive) !important;
+  font-weight: 500 !important;
+  border-bottom: 2px solid var(--strata-text-primary) !important;
 }}
 
 /* ── Code, pre, kbd ────────────────────────────────────────────────────── */
@@ -230,38 +235,41 @@ code, pre, kbd, samp, .stCode {{
   color: var(--strata-text-primary) !important;
   border: 1px solid var(--strata-border-subtle);
   border-radius: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }}
 
-/* ── Tables / dataframes ───────────────────────────────────────────────── */
+/* ── Tables / dataframes (Swiss schedule rules) ────────────────────────── */
 [data-testid="stDataFrame"], [data-testid="stTable"] {{
-  border: 1px solid var(--strata-border-subtle);
+  border-top: 2px solid var(--strata-text-primary);
+  border-bottom: 1px solid var(--strata-border);
+  font-variant-numeric: tabular-nums;
 }}
 [data-testid="stDataFrame"] th {{
-  background-color: var(--strata-layer-02) !important;
+  background-color: transparent !important;
   color: var(--strata-text-secondary) !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 0.72rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
+  border-bottom: 1px solid var(--strata-text-primary) !important;
 }}
 
-/* ── Metrics ───────────────────────────────────────────────────────────── */
+/* ── Metrics (sentence-case label, tabular mono value) ─────────────────── */
 [data-testid="stMetric"] {{
-  background-color: var(--strata-layer-01);
-  border: 1px solid var(--strata-border-subtle);
+  background-color: var(--strata-background);
+  border: 1px solid var(--strata-border);
   padding: 0.75rem 1rem;
 }}
 [data-testid="stMetricLabel"] {{
   color: var(--strata-text-secondary) !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.7rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
 }}
 [data-testid="stMetricValue"] {{
   color: var(--strata-text-primary) !important;
-  font-weight: 600;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }}
 
 /* ── Status surfaces (alerts) ──────────────────────────────────────────── */

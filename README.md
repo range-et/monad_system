@@ -12,13 +12,13 @@ Source: `colors.json`. Build outputs go to `build/`.
 - Rebuild once.
 - All artifacts regenerate from the same palette input.
 
-This is enforced by pipeline tests:
+Pipeline tests check this contract:
 
 ```bash
 python -m unittest discover -s tests -p 'test_*.py' -q
 ```
 
-The tests verify token propagation across CSS, C#, Python, SwiftUI, VS Code, Ghostty, Xcode, C++/Arduino, and Streamlit outputs.
+The tests check token propagation across CSS, C#, Python, SwiftUI, VS Code, Ghostty, Xcode, C++/Arduino, and Streamlit outputs.
 
 ## Tiers
 
@@ -54,9 +54,12 @@ python src/compile_color.py --json_path colors.json --output_path build/
 | `build/themes/xcode/` | Xcode editor themes |
 | `build/cpp/Monad/` | C++ / Arduino — header-only library (TFT, OLED, e-ink) |
 | `build/themes/streamlit/` | Streamlit — `config.toml` + `monad_streamlit.py` helper |
-| `terminal/zsh/` | Zsh / Oh My Zsh + Powerlevel10k profile (checked-in dotfiles, not compiled) |
+| `terminal/zsh/` | Zsh / Oh My Zsh + Powerlevel10k profile (tracked dotfiles, not compiled) |
 
 ```bash
+make test           # unit, property, target-language, and browser UI tests
+make mutate         # AST mutation testing across changed compiler modules
+make check          # format, lint, types, 100% branch coverage, mutate, audit, gitleaks, prose lint
 make serve          # localhost:8000
 make dev            # build + serve + open
 make clean
@@ -77,7 +80,7 @@ Text("Title").foregroundStyle(MonadStrata.textPrimary)
 Rectangle().fill(MonadStrata.layer01)
 ```
 
-Adaptive colors follow system light/dark. Shared tokens (`interactive`, `info`, movement, etc.) are fixed hex. `MonadStrata.thresholdFastSeconds` is `0.08`.
+Adaptive colors follow system light and dark mode. Shared signal tokens (`info`, `warning`, `start`, `end`, `error`) use fixed hex values. `MonadMotion.durationFast` is `0.080`.
 
 ## HTML
 
@@ -86,7 +89,7 @@ Adaptive colors follow system light/dark. Shared tokens (`interactive`, `info`, 
 <script src="build/monad.js"></script>
 ```
 
-Theme: dark default; light = `data-strata="light"`. Toggle: `data-mn-theme-toggle`.
+Dark mode is the default. Set `data-strata="light"` for light mode. Use `data-mn-theme-toggle` on a button to switch modes.
 
 ## Unity
 
@@ -140,7 +143,7 @@ st.set_page_config(layout="wide")
 apply_monad_theme("dark")        # or "light"
 ```
 
-`config.toml` configures the native Streamlit `[theme]` block; `apply_monad_theme()` then injects the full `--strata-*` token set plus Atomos surface styles (squared corners, mono labels, focus rings, reduced-motion). `get_tokens(mode)` returns the same colors as a dict for Plotly / Altair / Matplotlib.
+`config.toml` sets the native Streamlit `[theme]` block. `apply_monad_theme()` then injects the `--strata-*` variables and Atomos component styles (square corners, mono labels, focus bars, and reduced-motion rules). `get_tokens(mode)` returns the same colors as a dict for Plotly, Altair, or Matplotlib.
 
 ## Samples
 
@@ -152,16 +155,18 @@ apply_monad_theme("dark")        # or "light"
 
 ## `colors.json`
 
-- `Default_Colors` — dark ground + shared semantics
-- `Light_Mode.General_UI_Colors` — light ground overrides
+- `Default_Colors.General_UI_Colors` — dark carbon ground, ink, and rules
+- `Default_Colors.Signal_Colors` — five canonical agnostic signals (`Information`, `Warning`, `Start`, `End`, `Alert`)
+- `Light_Mode.General_UI_Colors` — warm paper light ground, ink, and rules
+- `Light_Mode.Signal_Text_Colors` — contrast-verified light-mode signal inks
 
 ## Typography (CSS)
 
 | Token | Stack |
 |---|---|
-| `--font-sans` | Helvetica Neue (Inter fallback) |
-| `--font-mono` | JetBrains Mono |
-| `--font-serif` | Lora |
+| `--font-sans` | Helvetica Neue, Helvetica, Arial |
+| `--font-mono` | JetBrains Mono, SF Mono, Cascadia Mono, Menlo, Consolas |
+| `--font-serif` | Times New Roman, Times, Georgia |
 
 ## Submodule / copy
 
@@ -171,7 +176,7 @@ git submodule add https://github.com/range-et/monad_system.git design-tokens
 
 ## References
 
-- [SCENESCAPES (uispace.org)](https://uispace.org/) — cinematic FUI gallery; reference for HUD, terminal, and dashboard aesthetics.
+- [SCENESCAPES (uispace.org)](https://uispace.org/) — interface gallery for HUD, terminal, and dashboard layouts.
 
 ## Used by
 

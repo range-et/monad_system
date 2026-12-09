@@ -6,7 +6,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
@@ -18,7 +17,7 @@ from preview_render import render_palette
 
 class CompileColorPipelineTests(unittest.TestCase):
     def _load_colors(self):
-        with open(REPO_ROOT / "colors.json", "r", encoding="utf-8") as f:
+        with open(REPO_ROOT / "colors.json", encoding="utf-8") as f:
             return json.load(f)
 
     @staticmethod
@@ -52,23 +51,28 @@ class CompileColorPipelineTests(unittest.TestCase):
         }
         self.assertTrue(expected_keys.issubset(outputs.keys()))
 
-    def test_information_2_propagates_to_ghostty_css_and_swiftui(self):
+    def test_information_signal_propagates_to_ghostty_css_and_swiftui(self):
         data = self._load_colors()
         modified = copy.deepcopy(data)
-        info2 = "#1A2B3C"
+        info_hex = "#1A2B3C"
 
-        modified["Default_Colors"]["Information_Indicators"]["Information_2"]["hex"] = info2
+        modified["Default_Colors"]["Signal_Colors"]["Information"]["hex"] = info_hex
         outputs = cc.prepare_templates(modified)
 
-        hover = cc._darken(info2, 0.85)
-        active = cc._darken(info2, 0.75)
+        hover = cc._darken(info_hex, 0.85)
+        active = cc._darken(info_hex, 0.75)
 
-        self.assertIn(f"cursor-color       = {info2}", outputs["ghostty_dark"])
-        self.assertIn(f"--strata-interactive:        {info2};", outputs["css_library"])
+        self.assertIn(f"cursor-color       = {info_hex}", outputs["ghostty_dark"])
+        self.assertIn(f"--strata-info:       {info_hex};", outputs["css_library"])
+        self.assertIn(f"--strata-interactive:        {info_hex};", outputs["css_library"])
         self.assertIn(f"--strata-interactive-hover:  {hover};", outputs["css_library"])
         self.assertIn(f"--strata-interactive-active: {active};", outputs["css_library"])
         self.assertIn(
-            f'public static let interactive = Color(hex: "{info2}")',
+            f'public static let info = Color(hex: "{info_hex}")',
+            outputs["swiftui_strata"],
+        )
+        self.assertIn(
+            f'public static let interactive = Color(hex: "{info_hex}")',
             outputs["swiftui_strata"],
         )
         self.assertIn(
@@ -137,8 +141,10 @@ class CompileColorPipelineTests(unittest.TestCase):
 
         self.assertIn("--strata-on-interactive:", css)
         self.assertIn("--strata-on-info:", css)
+        self.assertIn("--strata-on-start:", css)
         self.assertIn("--strata-on-success:", css)
         self.assertIn("--strata-on-warning:", css)
+        self.assertIn("--strata-on-end:", css)
         self.assertIn("--strata-on-error:", css)
         self.assertIn(".atomos-switch input:focus-visible + .atomos-switch__track", css)
 
@@ -146,21 +152,24 @@ class CompileColorPipelineTests(unittest.TestCase):
         data = self._load_colors()
         modified = copy.deepcopy(data)
 
-        info2 = "#13579B"
-        modified["Default_Colors"]["Information_Indicators"]["Information_2"]["hex"] = info2
+        info_hex = "#13579B"
+        modified["Default_Colors"]["Signal_Colors"]["Information"]["hex"] = info_hex
 
         outputs = cc.prepare_templates(modified)
 
-        self.assertIn(f"--strata-interactive:        {info2};", outputs["css_library"])
-        self.assertIn(f"Information2 = ColorFromHex(\"{info2}\");", outputs["c_sharp_dark"])
-        self.assertIn(f'"interactive":    "{info2}"', outputs["python"])
-        self.assertIn(f'public static let interactive = Color(hex: "{info2}")', outputs["swiftui_strata"])
-        self.assertIn(f"cursor-color       = {info2}", outputs["ghostty_dark"])
-        self.assertIn(f'"button.background": "{info2}"', outputs["vscode_dark"])
+        self.assertIn(f"--strata-info:       {info_hex};", outputs["css_library"])
+        self.assertIn(f"--strata-interactive:        {info_hex};", outputs["css_library"])
+        self.assertIn(f'Information = ColorFromHex("{info_hex}");', outputs["c_sharp_dark"])
+        self.assertIn(f'"info":           "{info_hex}"', outputs["python"])
+        self.assertIn(f'"interactive":    "{info_hex}"', outputs["python"])
+        self.assertIn(f'public static let info = Color(hex: "{info_hex}")', outputs["swiftui_strata"])
+        self.assertIn(f'public static let interactive = Color(hex: "{info_hex}")', outputs["swiftui_strata"])
+        self.assertIn(f"cursor-color       = {info_hex}", outputs["ghostty_dark"])
+        self.assertIn(f'"button.background": "{info_hex}"', outputs["vscode_dark"])
 
         # Xcode themes store normalized RGBA floats, not hex literals.
-        xcode_info2 = self._xcode_color(info2)
-        self.assertIn(xcode_info2, outputs["xcode_dark"])
+        xcode_info = self._xcode_color(info_hex)
+        self.assertIn(xcode_info, outputs["xcode_dark"])
 
     def test_light_base_tokens_propagate_across_light_targets(self):
         data = self._load_colors()
@@ -173,8 +182,8 @@ class CompileColorPipelineTests(unittest.TestCase):
 
         outputs = cc.prepare_templates(modified)
 
-        self.assertIn(f"Background = ColorFromHex(\"{light_bg}\");", outputs["c_sharp_light"])
-        self.assertIn(f"PrimaryText = ColorFromHex(\"{light_text}\");", outputs["c_sharp_light"])
+        self.assertIn(f'Background = ColorFromHex("{light_bg}");', outputs["c_sharp_light"])
+        self.assertIn(f'PrimaryText = ColorFromHex("{light_text}");', outputs["c_sharp_light"])
         self.assertIn(f'"editor.background": "{light_bg}"', outputs["vscode_light"])
         self.assertIn(f"background = {light_bg}", outputs["ghostty_light"])
         self.assertIn(f"foreground = {light_text}", outputs["ghostty_light"])
@@ -219,14 +228,10 @@ class CompileColorPipelineTests(unittest.TestCase):
 
         # Layer_01/02/03 fields are exposed and assigned in both themes.
         for field in ("Layer_01", "Layer_02", "Layer_03"):
-            self.assertIn(f"public static readonly Color {field};", dark,
-                          f"Dark C# missing field {field}")
-            self.assertIn(f"public static readonly Color {field};", light,
-                          f"Light C# missing field {field}")
-            self.assertIn(f"{field} = ColorFromHex(", dark,
-                          f"Dark C# missing assignment for {field}")
-            self.assertIn(f"{field} = ColorFromHex(", light,
-                          f"Light C# missing assignment for {field}")
+            self.assertIn(f"public static readonly Color {field};", dark, f"Dark C# missing field {field}")
+            self.assertIn(f"public static readonly Color {field};", light, f"Light C# missing field {field}")
+            self.assertIn(f"{field} = ColorFromHex(", dark, f"Dark C# missing assignment for {field}")
+            self.assertIn(f"{field} = ColorFromHex(", light, f"Light C# missing assignment for {field}")
 
     def test_csharp_layer_tokens_propagate_from_colors_json(self):
         """Editing Light_Mode.General_UI_Colors.Layer_01 in colors.json must
@@ -238,9 +243,7 @@ class CompileColorPipelineTests(unittest.TestCase):
         modified["Light_Mode"]["General_UI_Colors"]["Layer_01"]["hex"] = layer1_light
 
         outputs = cc.prepare_templates(modified)
-        self.assertIn(f'Layer_01 = ColorFromHex("{layer1_light}");',
-                      outputs["c_sharp_light"])
-
+        self.assertIn(f'Layer_01 = ColorFromHex("{layer1_light}");', outputs["c_sharp_light"])
 
     # ── HTML showcase tests ─────────────────────────────────────────────────
 
@@ -248,15 +251,23 @@ class CompileColorPipelineTests(unittest.TestCase):
         html_path = REPO_ROOT / "samples" / "components.html"
         html = html_path.read_text(encoding="utf-8")
         for tid in ("dot", "hatch-v", "hatch-h", "hatch-x", "hatch-fwd", "hatch-bwd"):
-            self.assertIn(f"atomos-texture--{tid}", html,
-                          f"components.html missing texture class for {tid}")
+            self.assertIn(f"atomos-texture--{tid}", html, f"components.html missing texture class for {tid}")
 
     def test_components_html_references_strata_color_tokens(self):
         html_path = REPO_ROOT / "samples" / "components.html"
         html = html_path.read_text(encoding="utf-8")
-        for token in ("--strata-bg", "--strata-interactive", "--strata-info",
-                      "--strata-success", "--strata-warning", "--strata-error",
-                      "--strata-text-primary", "--strata-border"):
+        for token in (
+            "--strata-bg",
+            "--strata-interactive",
+            "--strata-info",
+            "--strata-start",
+            "--strata-success",
+            "--strata-warning",
+            "--strata-end",
+            "--strata-error",
+            "--strata-text-primary",
+            "--strata-border",
+        ):
             self.assertIn(token, html, f"components.html missing token {token}")
 
     def test_built_css_contains_colors_from_json(self):
@@ -266,10 +277,14 @@ class CompileColorPipelineTests(unittest.TestCase):
         d = data["Default_Colors"]
         # Verify key hex values from colors.json appear in the CSS
         bg = d["General_UI_Colors"]["Background"]["hex"]
-        interactive = d["Information_Indicators"]["Information_2"]["hex"]
-        error = d["Warnings_and_Alerts"]["Alert_1"]["hex"]
+        info = d["Signal_Colors"]["Information"]["hex"]
+        start = d["Signal_Colors"]["Start"]["hex"]
+        end = d["Signal_Colors"]["End"]["hex"]
+        error = d["Signal_Colors"]["Alert"]["hex"]
         self.assertIn(bg, css, "Background hex missing from CSS")
-        self.assertIn(interactive, css, "Interactive hex missing from CSS")
+        self.assertIn(info, css, "Information hex missing from CSS")
+        self.assertIn(start, css, "Start hex missing from CSS")
+        self.assertIn(end, css, "End hex missing from CSS")
         self.assertIn(error, css, "Error hex missing from CSS")
 
     # ── Palette render tests ────────────────────────────────────────────────
@@ -319,8 +334,14 @@ class CompileColorPipelineTests(unittest.TestCase):
         outputs = cc.prepare_templates(data)
         cs = outputs["texture_csharp"]
 
-        for method in ("CreateDot", "CreateHatchVertical", "CreateHatchHorizontal",
-                       "CreateCrossHatch", "CreateHatchForward", "CreateHatchBackward"):
+        for method in (
+            "CreateDot",
+            "CreateHatchVertical",
+            "CreateHatchHorizontal",
+            "CreateCrossHatch",
+            "CreateHatchForward",
+            "CreateHatchBackward",
+        ):
             self.assertIn(method, cs)
         self.assertIn("Texture2D", cs)
         self.assertIn("namespace Monad", cs)
@@ -331,8 +352,7 @@ class CompileColorPipelineTests(unittest.TestCase):
         swift = outputs["texture_swiftui"]
 
         self.assertIn("enum MonadTexture", swift)
-        for case in ("case dot", "case hatchV", "case hatchH", "case hatchX",
-                     "case hatchFwd", "case hatchBwd"):
+        for case in ("case dot", "case hatchV", "case hatchH", "case hatchX", "case hatchFwd", "case hatchBwd"):
             self.assertIn(case, swift)
         self.assertIn("func monadTexture(", swift)
         self.assertIn("TexturePatternView", swift)
@@ -355,10 +375,24 @@ class CompileColorPipelineTests(unittest.TestCase):
         outputs = cc.prepare_templates(modified)
 
         # All original 16 keys still present
-        for key in ("css_tokens", "css_library", "c_sharp_dark", "c_sharp_light",
-                    "python", "js", "vscode_dark", "vscode_light", "vscode_pkg",
-                    "vscode_readme", "vscode_license", "ghostty_dark", "ghostty_light",
-                    "xcode_dark", "xcode_light", "swiftui_strata"):
+        for key in (
+            "css_tokens",
+            "css_library",
+            "c_sharp_dark",
+            "c_sharp_light",
+            "python",
+            "js",
+            "vscode_dark",
+            "vscode_light",
+            "vscode_pkg",
+            "vscode_readme",
+            "vscode_license",
+            "ghostty_dark",
+            "ghostty_light",
+            "xcode_dark",
+            "xcode_light",
+            "swiftui_strata",
+        ):
             self.assertIn(key, outputs)
 
         # Texture artifacts should be empty strings
@@ -367,7 +401,6 @@ class CompileColorPipelineTests(unittest.TestCase):
 
         # No texture tokens in CSS
         self.assertNotIn("--strata-texture-", outputs["css_library"])
-
 
     # ── Motion token tests ─────────────────────────────────────────────────
 
@@ -477,10 +510,24 @@ class CompileColorPipelineTests(unittest.TestCase):
         outputs = cc.prepare_templates(modified)
 
         # All original 16 keys still present
-        for key in ("css_tokens", "css_library", "c_sharp_dark", "c_sharp_light",
-                    "python", "js", "vscode_dark", "vscode_light", "vscode_pkg",
-                    "vscode_readme", "vscode_license", "ghostty_dark", "ghostty_light",
-                    "xcode_dark", "xcode_light", "swiftui_strata"):
+        for key in (
+            "css_tokens",
+            "css_library",
+            "c_sharp_dark",
+            "c_sharp_light",
+            "python",
+            "js",
+            "vscode_dark",
+            "vscode_light",
+            "vscode_pkg",
+            "vscode_readme",
+            "vscode_license",
+            "ghostty_dark",
+            "ghostty_light",
+            "xcode_dark",
+            "xcode_light",
+            "swiftui_strata",
+        ):
             self.assertIn(key, outputs)
 
         # Motion artifacts should be empty strings
@@ -495,8 +542,7 @@ class CompileColorPipelineTests(unittest.TestCase):
 
     def test_cpp_artifacts_emitted(self):
         outputs = cc.prepare_templates(self._load_colors())
-        for key in ("cpp_palette", "cpp_motion", "cpp_umbrella",
-                    "cpp_library_properties", "cpp_keywords"):
+        for key in ("cpp_palette", "cpp_motion", "cpp_umbrella", "cpp_library_properties", "cpp_keywords"):
             self.assertIn(key, outputs)
             self.assertTrue(outputs[key], f"{key} should be non-empty")
 
@@ -521,26 +567,44 @@ class CompileColorPipelineTests(unittest.TestCase):
         self.assertIn("constexpr uint8_t gray8(uint32_t c)", h)
         self.assertIn("constexpr bool mono(uint32_t c", h)
 
-        # All semantic and surface tokens present in both themes
-        for token in ("BACKGROUND", "LAYER_01", "LAYER_02", "LAYER_03",
-                      "TEXT_PRIMARY", "TEXT_SECONDARY", "TEXT_DISABLED",
-                      "BORDER", "BORDER_SUBTLE", "INTERACTIVE",
-                      "SUPPORT_INFO", "SUPPORT_SUCCESS", "SUPPORT_WARNING",
-                      "SUPPORT_ERROR", "HIGHLIGHT", "DISABLED",
-                      "MOVE_START", "MOVE_HAND", "MOVE_FOOT", "MOVE_FINISH"):
+        # All canonical signal and surface tokens present in both themes
+        for token in (
+            "BACKGROUND",
+            "LAYER_01",
+            "LAYER_02",
+            "LAYER_03",
+            "TEXT_PRIMARY",
+            "TEXT_SECONDARY",
+            "TEXT_DISABLED",
+            "BORDER",
+            "BORDER_SUBTLE",
+            "INFORMATION",
+            "WARNING",
+            "START",
+            "END",
+            "ALERT",
+            "INTERACTIVE",
+            "SUPPORT_INFO",
+            "SUPPORT_SUCCESS",
+            "SUPPORT_WARNING",
+            "SUPPORT_ERROR",
+            "HIGHLIGHT",
+            "DISABLED",
+        ):
             self.assertIn(token, h, f"missing token {token} in MonadPalette.h")
+        for retired in ("MOVE_START", "MOVE_HAND", "MOVE_FOOT", "MOVE_FINISH"):
+            self.assertNotIn(retired, h, f"retired domain token {retired} still in MonadPalette.h")
 
     def test_cpp_palette_hex_propagates_from_json(self):
         data = self._load_colors()
         modified = copy.deepcopy(data)
-        info2 = "#13579B"
-        modified["Default_Colors"]["Information_Indicators"]["Information_2"]["hex"] = info2
+        end_hex = "#7A45C9"
+        modified["Default_Colors"]["Signal_Colors"]["End"]["hex"] = end_hex
         outputs = cc.prepare_templates(modified)
 
-        # 0x13579B should appear as the INTERACTIVE constant in both namespaces
-        self.assertIn("INTERACTIVE       = 0x13579B;", outputs["cpp_palette"])
-        # Counts: shared block is emitted in both dark and light → 2 occurrences
-        self.assertEqual(outputs["cpp_palette"].count("0x13579B"), 2)
+        # 0x7A45C9 appears as the END constant in both dark and light namespaces
+        self.assertIn("END               = 0x7A45C9;", outputs["cpp_palette"])
+        self.assertEqual(outputs["cpp_palette"].count("0x7A45C9"), 2)
 
     def test_cpp_palette_dark_background_propagates(self):
         data = self._load_colors()
@@ -552,8 +616,7 @@ class CompileColorPipelineTests(unittest.TestCase):
         # Dark BACKGROUND constant uses the new hex
         self.assertIn("BACKGROUND        = 0x102030;", outputs["cpp_palette"])
         # Light theme background must be unchanged (different value)
-        self.assertNotIn("BACKGROUND        = 0x102030;\n}",
-                         outputs["cpp_palette"].split("namespace light {")[1])
+        self.assertNotIn("BACKGROUND        = 0x102030;\n}", outputs["cpp_palette"].split("namespace light {")[1])
 
     def test_cpp_motion_durations_and_easings(self):
         outputs = cc.prepare_templates(self._load_colors())
@@ -615,9 +678,18 @@ class CompileColorPipelineTests(unittest.TestCase):
     def test_cpp_library_properties_arduino_fields(self):
         outputs = cc.prepare_templates(self._load_colors())
         props = outputs["cpp_library_properties"]
-        for field in ("name=", "version=", "author=", "maintainer=",
-                      "sentence=", "paragraph=", "category=", "url=",
-                      "architectures=", "includes=Monad.h"):
+        for field in (
+            "name=",
+            "version=",
+            "author=",
+            "maintainer=",
+            "sentence=",
+            "paragraph=",
+            "category=",
+            "url=",
+            "architectures=",
+            "includes=Monad.h",
+        ):
             self.assertIn(field, props)
 
     def test_cpp_keywords_uses_tabs(self):
@@ -632,8 +704,7 @@ class CompileColorPipelineTests(unittest.TestCase):
 
     def test_streamlit_artifacts_emitted(self):
         outputs = cc.prepare_templates(self._load_colors())
-        for key in ("streamlit_config", "streamlit_config_light",
-                    "streamlit_helper", "streamlit_readme"):
+        for key in ("streamlit_config", "streamlit_config_light", "streamlit_helper", "streamlit_readme"):
             self.assertIn(key, outputs)
             self.assertTrue(outputs[key], f"{key} should be non-empty")
 
@@ -661,12 +732,12 @@ class CompileColorPipelineTests(unittest.TestCase):
         outputs = cc.prepare_templates(data)
         light = outputs["streamlit_config_light"]
 
-        l = data["Light_Mode"]["General_UI_Colors"]
+        lm_ui = data["Light_Mode"]["General_UI_Colors"]
         self.assertIn('base                     = "light"', light)
-        self.assertIn(f'backgroundColor          = "{l["Background"]["hex"]}"', light)
-        self.assertIn(f'secondaryBackgroundColor = "{l["Layer_02"]["hex"]}"', light)
-        self.assertIn(f'textColor                = "{l["Primary_Text"]["hex"]}"', light)
-        self.assertIn(f'borderColor              = "{l["Border"]["hex"]}"', light)
+        self.assertIn(f'backgroundColor          = "{lm_ui["Background"]["hex"]}"', light)
+        self.assertIn(f'secondaryBackgroundColor = "{lm_ui["Layer_02"]["hex"]}"', light)
+        self.assertIn(f'textColor                = "{lm_ui["Primary_Text"]["hex"]}"', light)
+        self.assertIn(f'borderColor              = "{lm_ui["Border"]["hex"]}"', light)
         self.assertIn('baseRadius               = "none"', light)
 
     def test_streamlit_helper_exposes_apply_and_token_tables(self):
@@ -691,10 +762,8 @@ class CompileColorPipelineTests(unittest.TestCase):
         modified["Default_Colors"]["General_UI_Colors"]["Background"]["hex"] = bg
         outputs = cc.prepare_templates(modified)
 
-        self.assertIn(f'backgroundColor          = "{bg}"',
-                      outputs["streamlit_config"])
-        self.assertIn(f'"background":       "{bg}"',
-                      outputs["streamlit_helper"])
+        self.assertIn(f'backgroundColor          = "{bg}"', outputs["streamlit_config"])
+        self.assertIn(f'"background":       "{bg}"', outputs["streamlit_helper"])
 
     def test_streamlit_light_token_propagates_from_json(self):
         data = self._load_colors()
@@ -703,74 +772,83 @@ class CompileColorPipelineTests(unittest.TestCase):
         modified["Light_Mode"]["General_UI_Colors"]["Background"]["hex"] = light_bg
         outputs = cc.prepare_templates(modified)
 
-        self.assertIn(f'backgroundColor          = "{light_bg}"',
-                      outputs["streamlit_config_light"])
-        self.assertIn(f'"background":       "{light_bg}"',
-                      outputs["streamlit_helper"])
+        self.assertIn(f'backgroundColor          = "{light_bg}"', outputs["streamlit_config_light"])
+        self.assertIn(f'"background":       "{light_bg}"', outputs["streamlit_helper"])
 
     def test_streamlit_readme_documents_artifacts(self):
         outputs = cc.prepare_templates(self._load_colors())
         readme = outputs["streamlit_readme"]
-        for token in ("config.toml", "config-light.toml",
-                      "monad_streamlit.py", "apply_monad_theme"):
-            self.assertIn(token, readme,
-                          f"streamlit README missing reference to {token}")
+        for token in ("config.toml", "config-light.toml", "monad_streamlit.py", "apply_monad_theme"):
+            self.assertIn(token, readme, f"streamlit README missing reference to {token}")
 
     # ── HTML showcase tests (dashboard + motion) ───────────────────────────
 
     def test_dashboard_html_references_strata_tokens(self):
         html_path = REPO_ROOT / "samples" / "dashboard.html"
         html = html_path.read_text(encoding="utf-8")
-        for token in ("--strata-bg", "--strata-layer-01", "--strata-layer-02",
-                      "--strata-border", "--strata-border-subtle",
-                      "--strata-text-primary", "--strata-text-secondary",
-                      "--strata-text-disabled",
-                      "--strata-interactive", "--strata-on-interactive",
-                      "--strata-info", "--strata-success",
-                      "--strata-warning", "--strata-error",
-                      "--threshold-fast"):
-            self.assertIn(token, html,
-                          f"dashboard.html missing token {token}")
+        for token in (
+            "--strata-bg",
+            "--strata-layer-01",
+            "--strata-layer-02",
+            "--strata-border",
+            "--strata-border-subtle",
+            "--strata-text-primary",
+            "--strata-text-secondary",
+            "--strata-text-disabled",
+            "--strata-interactive",
+            "--strata-on-interactive",
+            "--strata-info",
+            "--strata-start",
+            "--strata-success",
+            "--strata-warning",
+            "--strata-end",
+            "--strata-error",
+            "--threshold-fast",
+        ):
+            self.assertIn(token, html, f"dashboard.html missing token {token}")
 
     def test_motion_html_references_threshold_tokens(self):
         html_path = REPO_ROOT / "samples" / "motion.html"
         html = html_path.read_text(encoding="utf-8")
         # Motion page must reference the duration + easing tokens it showcases
-        for token in ("--threshold-duration-fast",
-                      "--threshold-duration-base",
-                      "--threshold-duration-slow",
-                      "--threshold-duration-slower",
-                      "--threshold-ease-linear",
-                      "--threshold-ease-out",
-                      "--threshold-ease-in",
-                      "--threshold-ease-in-out"):
-            self.assertIn(token, html,
-                          f"motion.html missing token {token}")
+        for token in (
+            "--threshold-duration-fast",
+            "--threshold-duration-base",
+            "--threshold-duration-slow",
+            "--threshold-duration-slower",
+            "--threshold-ease-linear",
+            "--threshold-ease-out",
+            "--threshold-ease-in",
+            "--threshold-ease-in-out",
+        ):
+            self.assertIn(token, html, f"motion.html missing token {token}")
         # Plus the strata surface tokens used to render the demos
-        for token in ("--strata-layer-01", "--strata-layer-02",
-                      "--strata-interactive", "--strata-text-primary",
-                      "--strata-border"):
-            self.assertIn(token, html,
-                          f"motion.html missing strata token {token}")
+        for token in (
+            "--strata-layer-01",
+            "--strata-layer-02",
+            "--strata-interactive",
+            "--strata-text-primary",
+            "--strata-border",
+        ):
+            self.assertIn(token, html, f"motion.html missing strata token {token}")
 
     # ── VS Code package.json metadata ──────────────────────────────────────
 
     def test_vscode_package_json_is_valid_and_lists_both_themes(self):
         import json as _json
+
         outputs = cc.prepare_templates(self._load_colors())
         pkg = _json.loads(outputs["vscode_pkg"])
 
         # Required VS Code extension fields
-        for field in ("name", "displayName", "version", "publisher",
-                      "engines", "categories", "contributes"):
+        for field in ("name", "displayName", "version", "publisher", "engines", "categories", "contributes"):
             self.assertIn(field, pkg, f"package.json missing {field}")
 
         self.assertIn("Themes", pkg["categories"])
         self.assertIn("vscode", pkg["engines"])
 
         themes = pkg["contributes"].get("themes", [])
-        self.assertEqual(len(themes), 2,
-                         "package.json must contribute both dark + light themes")
+        self.assertEqual(len(themes), 2, "package.json must contribute both dark + light themes")
 
         labels = {t.get("label") for t in themes}
         self.assertEqual(labels, {"Monad Dark", "Monad Light"})
@@ -793,34 +871,45 @@ class CompileColorPipelineTests(unittest.TestCase):
         self.assertIn("Monad Light", outputs["vscode_readme"])
         # LICENSE has a recognizable header
         license_text = outputs["vscode_license"]
-        self.assertTrue(len(license_text) > 200,
-                        "LICENSE looks suspiciously short")
+        self.assertTrue(len(license_text) > 200, "LICENSE looks suspiciously short")
 
     # ── draw.io exporter tests ─────────────────────────────────────────────
 
     def test_drawio_artifacts_emitted(self):
         outputs = cc.prepare_templates(self._load_colors())
-        for key in ("drawio_styles_json", "drawio_stylesheet",
-                    "drawio_example", "drawio_readme"):
+        for key in ("drawio_styles_json", "drawio_stylesheet", "drawio_example", "drawio_readme"):
             self.assertIn(key, outputs)
             self.assertTrue(outputs[key], f"{key} should be non-empty")
 
     def test_drawio_styles_json_is_valid_and_themed(self):
         import json as _json
+
         outputs = cc.prepare_templates(self._load_colors())
         data = _json.loads(outputs["drawio_styles_json"])
         self.assertIn("dark", data)
         self.assertIn("light", data)
 
         expected_tokens = {
-            "monad.surface", "monad.layer-01", "monad.layer-02", "monad.layer-03",
-            "monad.interactive", "monad.info", "monad.success",
-            "monad.warning", "monad.error", "monad.highlight", "monad.disabled",
-            "monad.text-primary", "monad.text-secondary", "monad.text-disabled",
-            "monad.edge", "monad.edge-subtle",
-            "monad.edge-interactive", "monad.edge-dashed",
-            "monad.move-start", "monad.move-hand",
-            "monad.move-foot", "monad.move-finish",
+            "monad.surface",
+            "monad.layer-01",
+            "monad.layer-02",
+            "monad.layer-03",
+            "monad.interactive",
+            "monad.info",
+            "monad.start",
+            "monad.success",
+            "monad.warning",
+            "monad.end",
+            "monad.error",
+            "monad.highlight",
+            "monad.disabled",
+            "monad.text-primary",
+            "monad.text-secondary",
+            "monad.text-disabled",
+            "monad.edge",
+            "monad.edge-subtle",
+            "monad.edge-interactive",
+            "monad.edge-dashed",
         }
         self.assertEqual(set(data["dark"].keys()), expected_tokens)
         self.assertEqual(set(data["light"].keys()), expected_tokens)
@@ -842,24 +931,27 @@ class CompileColorPipelineTests(unittest.TestCase):
 
     def test_drawio_dark_palette_token_propagates(self):
         import json as _json
+
         data = self._load_colors()
         modified = copy.deepcopy(data)
-        info2 = "#13579B"
-        modified["Default_Colors"]["Information_Indicators"]["Information_2"]["hex"] = info2
+        info_hex = "#13579B"
+        modified["Default_Colors"]["Signal_Colors"]["Information"]["hex"] = info_hex
         outputs = cc.prepare_templates(modified)
         styles = _json.loads(outputs["drawio_styles_json"])
 
-        # interactive node + edge in dark theme use the new hex
-        self.assertIn(f"fillColor={info2}", styles["dark"]["monad.interactive"])
-        self.assertIn(f"strokeColor={info2}", styles["dark"]["monad.interactive"])
-        self.assertIn(f"strokeColor={info2}", styles["dark"]["monad.edge-interactive"])
+        # info + interactive node + edge in dark theme use the new hex
+        self.assertIn(f"fillColor={info_hex}", styles["dark"]["monad.info"])
+        self.assertIn(f"fillColor={info_hex}", styles["dark"]["monad.interactive"])
+        self.assertIn(f"strokeColor={info_hex}", styles["dark"]["monad.interactive"])
+        self.assertIn(f"strokeColor={info_hex}", styles["dark"]["monad.edge-interactive"])
         # And in the stylesheet snippet
-        self.assertIn(f'value="{info2}"', outputs["drawio_stylesheet"])
+        self.assertIn(f'value="{info_hex}"', outputs["drawio_stylesheet"])
         # Same token shared across themes — also present in light palette
-        self.assertIn(f"fillColor={info2}", styles["light"]["monad.interactive"])
+        self.assertIn(f"fillColor={info_hex}", styles["light"]["monad.interactive"])
 
     def test_drawio_light_layer_token_propagates(self):
         import json as _json
+
         data = self._load_colors()
         modified = copy.deepcopy(data)
         layer1_light = "#F1F2F3"
@@ -869,11 +961,11 @@ class CompileColorPipelineTests(unittest.TestCase):
 
         self.assertIn(f"fillColor={layer1_light}", styles["light"]["monad.layer-01"])
         # Dark layer-01 unchanged
-        self.assertNotIn(f"fillColor={layer1_light}",
-                         styles["dark"]["monad.layer-01"])
+        self.assertNotIn(f"fillColor={layer1_light}", styles["dark"]["monad.layer-01"])
 
     def test_drawio_stylesheet_is_valid_xml(self):
         import xml.etree.ElementTree as ET
+
         outputs = cc.prepare_templates(self._load_colors())
         tree = ET.fromstring(outputs["drawio_stylesheet"])
         self.assertEqual(tree.tag, "mxStylesheet")
@@ -891,12 +983,12 @@ class CompileColorPipelineTests(unittest.TestCase):
         into the drawio_create tool.
         """
         import xml.etree.ElementTree as ET
+
         outputs = cc.prepare_templates(self._load_colors())
         xml = outputs["drawio_example"].strip()
 
         # Rule 1: must start with <mxGraphModel
-        self.assertTrue(xml.startswith("<mxGraphModel"),
-                        f"example must start with <mxGraphModel>, got: {xml[:40]!r}")
+        self.assertTrue(xml.startswith("<mxGraphModel"), f"example must start with <mxGraphModel>, got: {xml[:40]!r}")
 
         # Rule 2: zero XML comments
         self.assertNotIn("<!--", xml)
@@ -912,15 +1004,186 @@ class CompileColorPipelineTests(unittest.TestCase):
         for edge in edges:
             geom = edge.find("mxGeometry")
             self.assertIsNotNone(geom, "edge missing <mxGeometry>")
-            self.assertEqual(geom.get("relative"), "1",
-                             "edge geometry must have relative=\"1\"")
-            self.assertEqual(geom.get("as"), "geometry",
-                             "edge geometry must have as=\"geometry\"")
+            assert geom is not None
+            self.assertEqual(geom.get("relative"), "1", 'edge geometry must have relative="1"')
+            self.assertEqual(geom.get("as"), "geometry", 'edge geometry must have as="geometry"')
 
         # Rule 5: every mxCell id is unique
         ids = [c.get("id") for c in root.iter("mxCell")]
-        self.assertEqual(len(ids), len(set(ids)),
-                         "duplicate mxCell ids in example")
+        self.assertEqual(len(ids), len(set(ids)), "duplicate mxCell ids in example")
+
+    # ── Print / milspec discipline & WCAG AA contrast tests ────────────────
+
+    @staticmethod
+    def _contrast_ratio(hex_a, hex_b):
+        def _rel_lum(h):
+            h = h.lstrip("#")
+            rgb = [int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+            lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+            return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+        la, lb = _rel_lum(hex_a), _rel_lum(hex_b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+    def test_css_enforces_offline_fonts_ink_buttons_and_swiss_primitives(self):
+        outputs = cc.prepare_templates(self._load_colors())
+        css = outputs["css_library"]
+
+        # No external Google Fonts network fetch
+        self.assertNotIn("fonts.googleapis.com", css)
+        # No legacy pastel 10% alpha wash tokens
+        self.assertNotIn("--strata-info-bg:", css)
+
+        # Swiss & milspec structural primitives exist
+        for selector in (
+            ".monad-section",
+            ".monad-matrix",
+            ".monad-rule--heavy",
+            ".atomos-kv",
+            ".atomos-table--compact",
+        ):
+            self.assertIn(selector, css, f"monad.css missing {selector}")
+
+        # Primary button uses monochrome ink inversion
+        self.assertIn(
+            ".atomos-btn--primary {\n  background: var(--strata-text-primary);\n  color: var(--strata-bg);",
+            css,
+        )
+
+    def test_all_foreground_text_and_signal_inks_meet_wcag_aa_in_both_themes(self):
+        data = self._load_colors()
+        d = data["Default_Colors"]
+        g_dark = d["General_UI_Colors"]
+        g_light = data["Light_Mode"]["General_UI_Colors"]
+        s_light = data["Light_Mode"]["Signal_Text_Colors"]
+        sig = d["Signal_Colors"]
+
+        dark_surfaces = [g_dark["Background"]["hex"], g_dark["Layer_01"]["hex"]]
+        dark_inks = {
+            "dark_primary": g_dark["Primary_Text"]["hex"],
+            "dark_secondary": g_dark["Secondary_Text"]["hex"],
+            "dark_disabled": g_dark["Disabled_Text"]["hex"],
+            "dark_info": sig["Information"]["hex"],
+            "dark_warning": sig["Warning"]["hex"],
+            "dark_start": sig["Start"]["hex"],
+            "dark_end": sig["End"]["hex"],
+            "dark_error_text": sig["Alert_Text_Dark"]["hex"],
+        }
+        for name, fg in dark_inks.items():
+            for surf in dark_surfaces:
+                ratio = self._contrast_ratio(fg, surf)
+                self.assertGreaterEqual(ratio, 4.5, f"{name} ({fg}) on {surf} is {ratio:.2f}:1 (< 4.5:1)")
+
+        light_surfaces = [g_light["Background"]["hex"], g_light["Layer_01"]["hex"]]
+        light_inks = {
+            "light_primary": g_light["Primary_Text"]["hex"],
+            "light_secondary": g_light["Secondary_Text"]["hex"],
+            "light_disabled": g_light["Disabled_Text"]["hex"],
+            "light_info_text": s_light["Information_Text"]["hex"],
+            "light_warning_text": s_light["Warning_Text"]["hex"],
+            "light_start_text": s_light["Start_Text"]["hex"],
+            "light_end_text": s_light["End_Text"]["hex"],
+            "light_error_text": s_light["Alert_Text"]["hex"],
+        }
+        for name, fg in light_inks.items():
+            for surf in light_surfaces:
+                ratio = self._contrast_ratio(fg, surf)
+                self.assertGreaterEqual(ratio, 4.5, f"{name} ({fg}) on {surf} is {ratio:.2f}:1 (< 4.5:1)")
+
+        # NASA Red master-alarm callout field contrast with warm white on-error ink
+        nasa_red = sig["Alert"]["hex"]
+        on_error = g_light["Layer_01"]["hex"]
+        self.assertGreaterEqual(self._contrast_ratio(on_error, nasa_red), 4.5)
+
+    def test_texture_mask_renders_on_pseudo_element_for_light_mode_surfaces(self):
+        outputs = cc.prepare_templates(self._load_colors())
+        css = outputs["css_library"]
+
+        # Mask must live on ::before so background-color on .atomos-texture
+        # sets the underlying surface rather than overwriting pattern ink.
+        self.assertIn(".atomos-texture::before {", css)
+        self.assertIn("mask-image: var(--strata-texture-mask);", css)
+        self.assertIn("--strata-texture-mask: var(--strata-texture-mask-dot);", css)
+
+    def test_single_source_light_signal_and_dark_layers_propagate_everywhere(self):
+        data = self._load_colors()
+        modified = copy.deepcopy(data)
+
+        custom_dark_l1 = "#191816"
+        custom_dark_border = "#41403C"
+        custom_light_info = "#063C8F"
+        modified["Default_Colors"]["General_UI_Colors"]["Layer_01"]["hex"] = custom_dark_l1
+        modified["Default_Colors"]["General_UI_Colors"]["Border"]["hex"] = custom_dark_border
+        modified["Light_Mode"]["Signal_Text_Colors"]["Information_Text"]["hex"] = custom_light_info
+
+        outputs = cc.prepare_templates(modified)
+
+        # Dark layer + border propagate to Python/Seaborn and VS Code without hardcodes
+        self.assertIn(f'"layer_01":       "{custom_dark_l1}"', outputs["python"])
+        self.assertIn(f'"border":         "{custom_dark_border}"', outputs["python"])
+        self.assertNotIn('"Inter"', outputs["python"])
+        self.assertIn(custom_dark_border, outputs["vscode_dark"])
+
+        # Light signal ink propagates identically across all dual-theme targets
+        self.assertIn(f"--strata-link:           {custom_light_info};", outputs["css_library"])
+        self.assertIn(f'light: "{custom_light_info}"', outputs["swiftui_strata"])
+        self.assertIn(f'"info_text":        "{custom_light_info}"', outputs["python"])
+        self.assertIn(custom_light_info, outputs["vscode_light"])
+        self.assertIn(f"cursor-color       = {custom_light_info}", outputs["ghostty_light"])
+        self.assertIn(self._xcode_color(custom_light_info), outputs["xcode_light"])
+        self.assertIn(f'primaryColor             = "{custom_light_info}"', outputs["streamlit_config_light"])
+        self.assertIn(custom_light_info, outputs["sublime_light_scheme"])
+
+    def test_canonical_agnostic_signals_replace_movement_tokens(self):
+        data = self._load_colors()
+        self.assertNotIn("Movement_Colors", data["Default_Colors"])
+        self.assertEqual(
+            set(data["Default_Colors"]["Signal_Colors"].keys()),
+            {"Information", "Warning", "Start", "End", "Alert", "Alert_Text_Dark"},
+        )
+        self.assertEqual(
+            set(data["Light_Mode"]["Signal_Text_Colors"].keys()),
+            {"Information_Text", "Warning_Text", "Start_Text", "End_Text", "Alert_Text"},
+        )
+
+        modified = copy.deepcopy(data)
+        custom_start = "#249B52"
+        custom_end = "#8B57D8"
+        modified["Default_Colors"]["Signal_Colors"]["Start"]["hex"] = custom_start
+        modified["Default_Colors"]["Signal_Colors"]["End"]["hex"] = custom_end
+        outputs = cc.prepare_templates(modified)
+
+        # Canonical Start and End propagate across all compiled targets
+        self.assertIn(f"--start: {custom_start};", outputs["css_tokens"])
+        self.assertIn(f"--end: {custom_end};", outputs["css_tokens"])
+        self.assertIn(f"--strata-start:      {custom_start};", outputs["css_library"])
+        self.assertIn(f"--strata-end:        {custom_end};", outputs["css_library"])
+        self.assertIn(f'Start = ColorFromHex("{custom_start}");', outputs["c_sharp_dark"])
+        self.assertIn(f'End = ColorFromHex("{custom_end}");', outputs["c_sharp_dark"])
+        self.assertIn(f'"start":          "{custom_start}"', outputs["python"])
+        self.assertIn(f'"end":            "{custom_end}"', outputs["python"])
+        self.assertIn(f'public static let start = Color(hex: "{custom_start}")', outputs["swiftui_strata"])
+        self.assertIn(f'public static let end = Color(hex: "{custom_end}")', outputs["swiftui_strata"])
+        self.assertIn("START             = 0x249B52;", outputs["cpp_palette"])
+        self.assertIn("END               = 0x8B57D8;", outputs["cpp_palette"])
+        self.assertIn(custom_end, outputs["vscode_dark"])
+        self.assertIn(custom_end, outputs["ghostty_dark"])
+        self.assertIn(self._xcode_color(custom_end), outputs["xcode_dark"])
+        self.assertIn(custom_end, outputs["sublime_dark_scheme"])
+        self.assertIn(custom_end, outputs["streamlit_helper"])
+        self.assertIn(custom_end, outputs["drawio_styles_json"])
+
+        # Zero domain-coupled movement tokens remain in any artifact
+        self.assertNotIn("--strata-move-", outputs["css_library"])
+        self.assertNotIn(".atomos-hold", outputs["css_library"])
+        self.assertNotIn("MOVEMENT_COLORS", outputs["python"])
+        self.assertNotIn("moveStart", outputs["swiftui_strata"])
+        self.assertNotIn("MOVE_START", outputs["cpp_palette"])
+        self.assertNotIn("monad.move-", outputs["drawio_styles_json"])
+        self.assertNotIn("move_finish", outputs["sublime_dark_scheme"])
+        self.assertNotIn("Hand =", outputs["c_sharp_dark"])
+        self.assertNotIn("Foot =", outputs["c_sharp_dark"])
+        self.assertNotIn("Finish =", outputs["c_sharp_dark"])
 
 
 if __name__ == "__main__":

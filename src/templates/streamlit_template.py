@@ -27,10 +27,8 @@ Use:
     apply_monad_theme("dark")    # or "light"
 """
 
-from datetime import datetime
-
-
 # ─── config.toml ─────────────────────────────────────────────────────────────
+
 
 def create_streamlit_config(
     *,
@@ -59,10 +57,9 @@ def create_streamlit_config(
     is provided as a separate sibling block; users can swap by renaming or
     by maintaining ``config-light.toml`` alongside.
     """
-    today = datetime.now().strftime("%Y-%m-%d")
     return f"""\
 # Monad System — Streamlit theme
-# Generated from colors.json on {today}
+# Generated from colors.json — do not edit directly.
 #
 # Drop into your app at: .streamlit/config.toml
 # The default [theme] below is the Monad dark theme. To switch to light,
@@ -123,10 +120,9 @@ def create_streamlit_config_light(
     interactive_light,
 ):
     """Return a standalone Monad Light ``config.toml``."""
-    today = datetime.now().strftime("%Y-%m-%d")
     return f"""\
 # Monad System — Streamlit theme (Light)
-# Generated from colors.json on {today}
+# Generated from colors.json — do not edit directly.
 #
 # Drop into your app at: .streamlit/config.toml
 
@@ -153,6 +149,7 @@ borderColor              = "{border_light}"
 
 
 # ─── monad_streamlit.py helper module ────────────────────────────────────────
+
 
 def create_streamlit_helper(
     *,
@@ -187,6 +184,8 @@ def create_streamlit_helper(
     support_error,
     highlight,
     disabled,
+    start="#2FA35E",
+    end="#9B6BE0",
     # Motion
     threshold_fast="80ms linear",
     threshold_base="160ms linear",
@@ -198,7 +197,6 @@ def create_streamlit_helper(
     Monad token set and Atomos primitive styles via a single
     ``st.markdown`` call.
     """
-    today = datetime.now().strftime("%Y-%m-%d")
     return f'''\
 """
 monad_streamlit.py
@@ -206,7 +204,7 @@ monad_streamlit.py
 
 Apply the Monad System design language to a Streamlit app.
 
-Generated from colors.json on {today}.
+Generated from colors.json — do not edit directly.
 
 Usage
 -----
@@ -257,6 +255,8 @@ SIGNAL_TOKENS = {{
     "support-success":     "{support_success}",
     "support-warning":     "{support_warning}",
     "support-error":       "{support_error}",
+    "start":               "{start}",
+    "end":                 "{end}",
     "highlight":           "{highlight}",
     "disabled":            "{disabled}",
 }}
@@ -306,7 +306,7 @@ html, body, [data-testid="stApp"], .stApp,
 [data-testid="stAppViewContainer"] > .main {{{{
   background-color: var(--strata-background) !important;
   color: var(--strata-text-primary) !important;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
 }}}}
 
 /* ── Sidebar ────────────────────────────────────────────────────────────── */
@@ -318,11 +318,12 @@ section[data-testid="stSidebar"] * {{{{
   color: var(--strata-text-primary);
 }}}}
 
-/* ── Headings ──────────────────────────────────────────────────────────── */
+/* ── Headings (NASA / Swiss sentence case, Medium weight) ──────────────── */
 h1, h2, h3, h4, h5, h6 {{{{
   color: var(--strata-text-primary);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-weight: 500;
+  letter-spacing: normal;
 }}}}
 
 /* ── Body text ─────────────────────────────────────────────────────────── */
@@ -353,17 +354,17 @@ small, .caption, [data-testid="stCaptionContainer"] {{{{
 .stTextArea textarea:focus,
 .stNumberInput input:focus {{{{
   outline: none !important;
-  border-color: var(--strata-interactive) !important;
-  box-shadow: 0 0 0 2px var(--strata-interactive) !important;
+  border-color: var(--strata-text-primary) !important;
+  box-shadow: inset 2px 0 0 var(--strata-text-primary) !important;
 }}}}
 
-/* ── Buttons ───────────────────────────────────────────────────────────── */
+/* ── Buttons (monochrome ink inversion) ────────────────────────────────── */
 .stButton > button,
 .stDownloadButton > button,
 .stFormSubmitButton > button {{{{
-  background-color: var(--strata-layer-02);
+  background-color: transparent;
   color: var(--strata-text-primary);
-  border: 1px solid var(--strata-border);
+  border: 1px solid var(--strata-text-primary);
   border-radius: 0;
   font-weight: 500;
   transition: background-color var(--threshold-fast),
@@ -373,57 +374,59 @@ small, .caption, [data-testid="stCaptionContainer"] {{{{
 .stButton > button:hover,
 .stDownloadButton > button:hover,
 .stFormSubmitButton > button:hover {{{{
-  background-color: var(--strata-interactive);
-  border-color:     var(--strata-interactive);
-  color: #ffffff;
+  background-color: var(--strata-text-primary);
+  border-color:     var(--strata-text-primary);
+  color: var(--strata-background);
 }}}}
 .stButton > button:active,
 .stDownloadButton > button:active,
 .stFormSubmitButton > button:active {{{{
-  background-color: var(--strata-interactive-active);
-  border-color:     var(--strata-interactive-active);
+  background-color: var(--strata-text-secondary);
+  border-color:     var(--strata-text-secondary);
+  color: var(--strata-background);
 }}}}
 .stButton > button:focus-visible {{{{
-  outline: 2px solid var(--strata-interactive);
+  outline: 2px solid var(--strata-text-primary);
   outline-offset: 2px;
 }}}}
 
-/* Primary button (kind="primary") */
+/* Primary button (kind="primary") — solid ink fill */
 .stButton > button[kind="primary"],
 .stFormSubmitButton > button[kind="primary"] {{{{
-  background-color: var(--strata-interactive);
-  border-color:     var(--strata-interactive);
-  color: #ffffff;
+  background-color: var(--strata-text-primary);
+  border-color:     var(--strata-text-primary);
+  color: var(--strata-background);
 }}}}
 .stButton > button[kind="primary"]:hover {{{{
-  background-color: var(--strata-interactive-hover);
-  border-color:     var(--strata-interactive-hover);
+  background-color: var(--strata-text-secondary);
+  border-color:     var(--strata-text-secondary);
+  color: var(--strata-background);
 }}}}
 
-/* ── Sliders, checkboxes, radios — accent only ─────────────────────────── */
+/* ── Sliders, checkboxes, radios — monochrome ink accent ───────────────── */
 input[type="range"],
 input[type="checkbox"],
 input[type="radio"] {{{{
-  accent-color: var(--strata-interactive);
+  accent-color: var(--strata-text-primary);
 }}}}
 
-/* ── Tabs ──────────────────────────────────────────────────────────────── */
+/* ── Tabs (Helvetica Medium, sentence case, ink active rule) ───────────── */
 .stTabs [data-baseweb="tab-list"] {{{{
-  border-bottom: 1px solid var(--strata-border-subtle);
+  border-bottom: 1px solid var(--strata-border);
   gap: 0;
 }}}}
 .stTabs [data-baseweb="tab"] {{{{
   background: transparent;
   border: none;
   color: var(--strata-text-secondary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.75rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-weight: 400;
+  font-size: 0.875rem;
 }}}}
 .stTabs [aria-selected="true"] {{{{
   color: var(--strata-text-primary) !important;
-  border-bottom: 2px solid var(--strata-interactive) !important;
+  font-weight: 500 !important;
+  border-bottom: 2px solid var(--strata-text-primary) !important;
 }}}}
 
 /* ── Code, pre, kbd ────────────────────────────────────────────────────── */
@@ -432,38 +435,41 @@ code, pre, kbd, samp, .stCode {{{{
   color: var(--strata-text-primary) !important;
   border: 1px solid var(--strata-border-subtle);
   border-radius: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }}}}
 
-/* ── Tables / dataframes ───────────────────────────────────────────────── */
+/* ── Tables / dataframes (Swiss schedule rules) ────────────────────────── */
 [data-testid="stDataFrame"], [data-testid="stTable"] {{{{
-  border: 1px solid var(--strata-border-subtle);
+  border-top: 2px solid var(--strata-text-primary);
+  border-bottom: 1px solid var(--strata-border);
+  font-variant-numeric: tabular-nums;
 }}}}
 [data-testid="stDataFrame"] th {{{{
-  background-color: var(--strata-layer-02) !important;
+  background-color: transparent !important;
   color: var(--strata-text-secondary) !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 0.72rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
+  border-bottom: 1px solid var(--strata-text-primary) !important;
 }}}}
 
-/* ── Metrics ───────────────────────────────────────────────────────────── */
+/* ── Metrics (sentence-case label, tabular mono value) ─────────────────── */
 [data-testid="stMetric"] {{{{
-  background-color: var(--strata-layer-01);
-  border: 1px solid var(--strata-border-subtle);
+  background-color: var(--strata-background);
+  border: 1px solid var(--strata-border);
   padding: 0.75rem 1rem;
 }}}}
 [data-testid="stMetricLabel"] {{{{
   color: var(--strata-text-secondary) !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.7rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
 }}}}
 [data-testid="stMetricValue"] {{{{
   color: var(--strata-text-primary) !important;
-  font-weight: 600;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }}}}
 
 /* ── Status surfaces (alerts) ──────────────────────────────────────────── */
@@ -540,12 +546,12 @@ __all__ = ["apply_monad_theme", "get_tokens",
 
 # ─── README.md ───────────────────────────────────────────────────────────────
 
+
 def create_streamlit_readme():
-    today = datetime.now().strftime("%Y-%m-%d")
-    return f"""\
+    return """\
 # Monad System — Streamlit theme
 
-Generated from `colors.json` on {today}.
+Generated from `colors.json` — do not edit directly.
 
 Two artifacts ship in this directory:
 

@@ -3,15 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monad System — Standards Manual</title>
-  <meta name="description" content="Design tokens and generated outputs for HTML, Unity, Python, Streamlit, SwiftUI, VS Code, Ghostty, Xcode, Sublime Text, draw.io, and embedded C++/Arduino.">
+  <title>Monad System</title>
+  <meta name="description" content="Design tokens and compiled outputs for HTML, Unity, Python, Streamlit, SwiftUI, VS Code, Ghostty, Xcode, Sublime Text, draw.io, and C++/Arduino.">
   <link rel="stylesheet" href="build/monad.css">
   <script src="build/monad.js"></script>
   <style>
-    /* Landing-page-only layout. These styles are not part of the system.
-       The layout follows a page of the NASA standards manual. Type is
-       Helvetica, flush left. Each numbered section starts below a heavy
-       rule. Sections do not use boxes. */
     .land {
       max-width: 1200px;
       margin: 0 auto;
@@ -19,8 +15,8 @@
     }
     @media (max-width: 672px) { .land { padding: 0 var(--space-2); } }
 
-    /* Cover */
-    .cover { padding: var(--space-6) 0 var(--space-8); }
+    /* Cover — Swiss / 1960 print poster proportion: generous negative space, one focal title */
+    .cover { padding: var(--space-8) 0 var(--space-10); }
     .cover__meta {
       display: flex;
       justify-content: space-between;
@@ -28,167 +24,151 @@
       padding-bottom: var(--space-1);
       border-bottom: 1px solid var(--strata-text-primary);
       font-size: var(--type-sm);
+      font-family: var(--font-sans);
       font-weight: 500;
       color: var(--strata-text-primary);
     }
-    .cover__meta span:last-child { color: var(--strata-text-secondary); font-weight: 400; }
+    .cover__meta span:last-child { color: var(--strata-text-secondary); }
     .cover__title {
-      margin-top: var(--space-6);
-      font-size: clamp(5rem, 17vw, 13.5rem);
+      margin-top: var(--space-8);
+      font-size: clamp(5rem, 16vw, 12.5rem);
       font-weight: 700;
-      line-height: 0.82;
+      line-height: 0.84;
       letter-spacing: -0.045em;
-      margin-left: -0.05em;
+      margin-left: -0.04em;
     }
     .cover__sub {
       margin-top: var(--space-4);
-      max-width: 22ch;
-      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
-      font-weight: 300;
-      line-height: 1.12;
+      max-width: 26ch;
+      font-size: clamp(1.5rem, 3.2vw, 2.375rem);
+      font-weight: 400;
+      line-height: 1.15;
       color: var(--strata-text-primary);
     }
     .cover__foot {
       margin-top: var(--space-8);
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr auto;
       gap: var(--space-4);
       align-items: end;
     }
     .cover__lead {
-      font-size: var(--type-md);
+      font-size: var(--type-base);
       color: var(--strata-text-secondary);
-      max-width: 46ch;
+      max-width: 52ch;
     }
-    .cover__actions { display: flex; gap: var(--space-1); flex-wrap: wrap; justify-content: flex-end; }
+    .cover__actions { display: flex; gap: var(--space-1); flex-wrap: wrap; }
     @media (max-width: 768px) {
       .cover__foot { grid-template-columns: 1fr; }
-      .cover__actions { justify-content: flex-start; }
     }
 
-    /* Contents (manual index) */
+    /* Contents schedule */
     .contents {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       grid-template-rows: repeat(4, auto);
       grid-auto-flow: column;
       column-gap: var(--space-4);
-      margin-top: var(--space-6);
-      border-top: 1px solid var(--strata-border);
+      margin-top: var(--space-8);
+      border-top: 1px solid var(--strata-text-primary);
     }
     @media (max-width: 600px) { .contents { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; } }
     .contents a {
       display: grid;
       grid-template-columns: 2.5rem 1fr auto;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--strata-border);
+      padding: 9px 0;
+      border-bottom: 1px solid var(--strata-border-subtle);
       color: var(--strata-text-primary);
       font-size: var(--type-sm);
+      text-decoration: none;
     }
-    .contents a:hover { color: var(--strata-interactive); text-decoration: none; }
-    .contents__n { font-weight: 500; }
-    .contents__p { color: var(--strata-text-secondary); font-variant-numeric: tabular-nums; }
-
-    /* Section — number and title hang in the left column */
-    .sec {
-      display: grid;
-      grid-template-columns: 1fr 3fr;
-      gap: var(--space-4);
-      padding: var(--space-3) 0 var(--space-10);
-      border-top: 3px solid var(--strata-text-primary);
-      scroll-margin-top: 48px;
-    }
-    @media (max-width: 860px) {
-      .sec { grid-template-columns: 1fr; gap: var(--space-3); padding-bottom: var(--space-8); }
-    }
-    .sec__num {
-      display: block;
-      font-size: var(--type-5xl);
-      font-weight: 300;
-      line-height: 1;
-      color: var(--strata-text-primary);
-    }
-    .sec__title {
-      margin-top: var(--space-2);
-      font-size: var(--type-xl);
-    }
-    .sec__intro {
-      margin-top: var(--space-1);
-      font-size: var(--type-sm);
-      color: var(--strata-text-secondary);
-      max-width: 28ch;
-    }
-    .sec__body { min-width: 0; }
+    .contents a:hover { background: var(--strata-layer-01); text-decoration: none; }
+    .contents__n { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); align-self: center; }
+    .contents__p { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-disabled); align-self: center; }
 
     /* Numbered entries: 1.1, 1.2 … */
     .entries {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: var(--space-4) var(--space-4);
+      gap: var(--space-4);
     }
     .entries--3 { grid-template-columns: repeat(3, 1fr); }
     @media (max-width: 860px) { .entries--3 { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .entries, .entries--3 { grid-template-columns: 1fr; } }
     .entry { border-top: 1px solid var(--strata-border); padding-top: var(--space-2); }
-    .entry__n { font-size: var(--type-sm); color: var(--strata-text-secondary); font-variant-numeric: tabular-nums; }
-    .entry__title { margin-top: 4px; font-size: var(--type-xl); font-weight: 500; }
-    .entry__code { margin-top: 4px; font-family: var(--font-mono); font-size: var(--type-sm); color: var(--strata-interactive); }
-    .entry__text { margin-top: var(--space-1); font-size: var(--type-base); }
+    .entry__n { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-disabled); }
+    .entry__title { margin-top: 4px; font-size: var(--type-lg); font-weight: 500; }
+    .entry__code { margin-top: 4px; font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); }
+    .entry__text { margin-top: var(--space-1); font-size: var(--type-sm); }
 
-    /* Colour standards */
-    .swatches { display: grid; gap: var(--space-3); }
-    .swatches--signal { grid-template-columns: 2fr 1fr 1fr 1fr; }
-    .swatches--neutral { grid-template-columns: repeat(8, 1fr); gap: var(--space-2); }
-    .swatches--domain { grid-template-columns: repeat(4, 1fr); }
-    @media (max-width: 860px) {
-      .swatches--signal { grid-template-columns: repeat(2, 1fr); }
-      .swatches--neutral { grid-template-columns: repeat(4, 1fr); }
+    /* Colour specimen blocks */
+    .swatch-group { margin-top: var(--space-6); }
+    .swatch-group:first-child { margin-top: 0; }
+    .swatch-group__label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-2);
+      font-size: var(--type-sm);
+      font-weight: 500;
+      padding-bottom: var(--space-1);
+      margin-bottom: var(--space-2);
+      border-bottom: 1px solid var(--strata-border);
     }
-    @media (max-width: 560px) { .swatches--domain { grid-template-columns: repeat(2, 1fr); } }
-    .swatch__field { height: 136px; }
-    .swatches--neutral .swatch__field { height: 72px; box-shadow: inset 0 0 0 1px var(--strata-border-subtle); }
-    .swatches--domain .swatch__field { height: 48px; }
+    .swatch-group__label span { font-weight: 400; font-size: var(--type-xs); color: var(--strata-text-secondary); }
+
+    .swatches { display: grid; gap: var(--space-2); }
+    .swatches--neutral { grid-template-columns: repeat(8, 1fr); }
+    .swatches--unified { grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+    @media (max-width: 860px) {
+      .swatches--neutral { grid-template-columns: repeat(4, 1fr); }
+      .swatches--unified { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .swatches--unified { grid-template-columns: 1fr; }
+    }
+    .swatch__field { height: 72px; border: 1px solid var(--strata-border); }
+    .swatches--unified .swatch__field { height: 88px; }
     .swatch__name { margin-top: var(--space-1); font-size: var(--type-sm); font-weight: 500; color: var(--strata-text-primary); }
     .swatches--neutral .swatch__name { font-size: var(--type-xs); }
-    .swatch__meta { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); line-height: 1.6; }
-    .swatch-group { margin-top: var(--space-6); }
-    .swatch-group__label { font-size: var(--type-sm); font-weight: 500; margin-bottom: var(--space-2); }
-    .swatch-group__label span { font-weight: 400; color: var(--strata-text-secondary); }
+    .swatch__meta { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); line-height: 1.5; margin-top: 2px; }
+    .swatch__role { font-size: var(--type-xs); color: var(--strata-text-secondary); margin-top: 4px; line-height: 1.45; }
 
-    /* NASA Red swatch at full width, with its on-error text colour */
+    /* NASA Red field — isolated from other pigments per Section 1.3 of the 1976 manual */
     .redfield {
-      margin-top: var(--space-3);
+      margin-top: var(--space-6);
       display: grid;
-      grid-template-columns: 2fr 1fr;
+      grid-template-columns: 1.6fr 1fr;
       gap: var(--space-4);
-      min-height: 240px;
+      min-height: 200px;
       padding: var(--space-3);
       background: var(--strata-error);
       color: var(--strata-on-error);
     }
     .redfield * { color: inherit; }
-    .redfield__title { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.03em; align-self: end; }
-    .redfield__text { align-self: end; font-size: var(--type-base); line-height: 1.5; }
-    .redfield__meta { font-family: var(--font-mono); font-size: var(--type-xs); display: block; margin-bottom: var(--space-1); }
+    .redfield code, .redfield pre { background: transparent; border-color: currentColor; }
+    .redfield__title { font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.03em; align-self: end; }
+    .redfield__text { align-self: end; font-size: var(--type-sm); line-height: 1.5; }
+    .redfield__meta { font-family: var(--font-sans); font-weight: 500; font-size: var(--type-xs); display: block; margin-bottom: var(--space-1); }
     @media (max-width: 680px) { .redfield { grid-template-columns: 1fr; } }
 
     /* Samples index */
     .index a {
       display: grid;
-      grid-template-columns: 3rem 12rem 1fr auto;
+      grid-template-columns: 3rem 11rem 1fr auto;
       gap: var(--space-2);
       align-items: baseline;
       padding: var(--space-2) 0;
       border-top: 1px solid var(--strata-border);
       color: var(--strata-text-primary);
+      text-decoration: none;
     }
     .index a:last-child { border-bottom: 1px solid var(--strata-border); }
-    .index a:hover { text-decoration: none; }
-    .index a:hover .index__title { color: var(--strata-interactive); }
-    .index__n { font-size: var(--type-sm); color: var(--strata-text-secondary); }
-    .index__title { font-size: var(--type-xl); font-weight: 500; transition: color var(--threshold-fast); }
+    .index a:hover { background: var(--strata-layer-01); text-decoration: none; }
+    .index__n { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-disabled); }
+    .index__title { font-size: var(--type-lg); font-weight: 500; }
     .index__desc { font-size: var(--type-sm); color: var(--strata-text-secondary); }
-    .index__file { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); }
+    .index__file { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-disabled); }
     @media (max-width: 760px) {
       .index a { grid-template-columns: 3rem 1fr; }
       .index__desc, .index__file { grid-column: 2; }
@@ -197,17 +177,17 @@
     /* Benchmark */
     .bench { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
     @media (max-width: 760px) { .bench { grid-template-columns: 1fr; } }
-    .bench__fig { font-size: clamp(5rem, 11vw, 8rem); font-weight: 300; line-height: 0.9; letter-spacing: -0.04em; }
+    .bench__fig { font-family: var(--font-mono); font-size: clamp(4.5rem, 10vw, 7rem); font-weight: 500; line-height: 0.9; letter-spacing: -0.04em; }
     .bench__fig-label { margin-top: var(--space-1); font-size: var(--type-md); font-weight: 500; }
     .bench__text { margin-top: var(--space-2); font-size: var(--type-sm); max-width: 52ch; }
-    .bench__demo { margin-top: var(--space-6); display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--space-4); align-items: start; }
+    .bench__demo { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--strata-border); display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--space-4); align-items: start; }
     @media (max-width: 760px) { .bench__demo { grid-template-columns: 1fr; } }
 
     .caption { font-size: var(--type-sm); color: var(--strata-text-secondary); }
     .caption b { font-weight: 500; color: var(--strata-text-primary); }
     .more { display: inline-block; margin-top: var(--space-2); font-size: var(--type-sm); font-weight: 500; }
 
-    /* Code */
+    /* Code blocks — monochrome typographic styling */
     .code-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4) var(--space-3); margin-top: var(--space-4); }
     @media (max-width: 760px) { .code-grid { grid-template-columns: 1fr; } }
     .code { margin-top: var(--space-1); }
@@ -215,19 +195,16 @@
       margin: 0;
       padding: var(--space-2) var(--space-3);
       background: var(--strata-layer-01);
-      border: 0;
+      border: 1px solid var(--strata-border-subtle);
       border-left: 2px solid var(--strata-text-primary);
-      font-size: var(--type-sm);
-      line-height: 1.7;
-      color: var(--strata-text-secondary);
+      font-size: var(--type-xs);
+      line-height: 1.65;
+      color: var(--strata-text-primary);
     }
-    .code-grid .code pre { font-size: var(--type-xs); }
-    .code-kw  { color: var(--strata-interactive); }
-    .code-str { color: var(--strata-success); }
     .code-cmt { color: var(--strata-text-disabled); }
 
-    .out td:first-child { font-family: var(--font-mono); white-space: nowrap; }
-    .out td:last-child  { color: var(--strata-text-secondary); white-space: nowrap; }
+    .out td:first-child { font-family: var(--font-mono); font-size: var(--type-xs); white-space: nowrap; }
+    .out td:last-child  { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); white-space: nowrap; }
     .out code { font-size: var(--type-xs); }
 
     /* Colophon */
@@ -240,7 +217,7 @@
       font-size: var(--type-sm);
       color: var(--strata-text-secondary);
     }
-    .colophon b { display: block; font-weight: 500; color: var(--strata-text-primary); }
+    .colophon b { display: block; font-weight: 500; color: var(--strata-text-primary); margin-bottom: 2px; }
     @media (max-width: 600px) { .colophon { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -250,7 +227,8 @@
     <span class="monad-header__name">Monad</span>
     <nav class="threshold-nav mn-hide-md" data-mn-threshold-nav>
       <a href="#tiers">Tiers</a>
-      <a href="#colour">Colour</a>
+      <a href="#color">Color</a>
+      <a href="#rules">Rules</a>
       <a href="#samples">Samples</a>
       <a href="#start">Start</a>
       <a href="#outputs">Outputs</a>
@@ -271,237 +249,241 @@
     <section class="cover">
       <div class="cover__meta">
         <span>Monad System</span>
-        <span>Standards Manual</span>
+        <span>Source: <code>colors.json</code></span>
       </div>
-      <h1 class="cover__title">Monad</h1>
-      <p class="cover__sub">A unified visual communications system for software.</p>
+      <h1 class="cover__title">Monad.</h1>
+      <p class="cover__sub">Color, type, texture, and motion tokens compiled from one JSON file.</p>
 
       <div class="cover__foot">
-        <p class="cover__lead">The compiler reads one source file, <code>colors.json</code>. It writes themes and tokens for CSS and JavaScript, Unity, Python, Streamlit, SwiftUI, VS Code, Ghostty, Xcode, Sublime Text, draw.io and C++/Arduino.</p>
+        <p class="cover__lead">The Python compiler reads <code>colors.json</code> and writes tokens and themes for CSS, JavaScript, Unity, Python, Streamlit, SwiftUI, VS Code, Ghostty, Xcode, Sublime Text, draw.io, and C++/Arduino.</p>
         <div class="cover__actions">
-          <a class="atomos-btn atomos-btn--primary atomos-btn--lg" href="samples/dashboard.html">Dashboard sample</a>
-          <a class="atomos-btn atomos-btn--secondary atomos-btn--lg" href="samples/components.html">Components</a>
-          <a class="atomos-btn atomos-btn--ghost atomos-btn--lg" href="https://github.com/range-et/monad_system" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="atomos-btn atomos-btn--primary" href="samples/dashboard.html">Dashboard</a>
+          <a class="atomos-btn atomos-btn--secondary" href="samples/components.html">Components</a>
+          <a class="atomos-btn atomos-btn--ghost" href="https://github.com/range-et/monad_system" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
       </div>
 
       <nav class="contents" aria-label="Contents">
-        <a href="#tiers"><span class="contents__n">1</span><span>Tiers</span><span class="contents__p">Structure</span></a>
-        <a href="#colour"><span class="contents__n">2</span><span>Colour standards</span><span class="contents__p">Tokens</span></a>
-        <a href="#rules"><span class="contents__n">3</span><span>Rules</span><span class="contents__p">Discipline</span></a>
-        <a href="#samples"><span class="contents__n">4</span><span>Samples</span><span class="contents__p">Reference</span></a>
-        <a href="#benchmark"><span class="contents__n">5</span><span>Perception benchmark</span><span class="contents__p">Evidence</span></a>
-        <a href="#start"><span class="contents__n">6</span><span>Quick start</span><span class="contents__p">Usage</span></a>
-        <a href="#outputs"><span class="contents__n">7</span><span>Build outputs</span><span class="contents__p">Artifacts</span></a>
-        <a href="colors.json"><span class="contents__n">—</span><span>Source</span><span class="contents__p">colors.json</span></a>
+        <a href="#tiers"><span class="contents__n">01</span><span>Tiers</span><span class="contents__p">CSS scope</span></a>
+        <a href="#color"><span class="contents__n">02</span><span>Color</span><span class="contents__p">Tokens</span></a>
+        <a href="#rules"><span class="contents__n">03</span><span>Rules</span><span class="contents__p">Defaults</span></a>
+        <a href="#samples"><span class="contents__n">04</span><span>Sample pages</span><span class="contents__p">HTML</span></a>
+        <a href="#benchmark"><span class="contents__n">05</span><span>Benchmark</span><span class="contents__p">Saliency</span></a>
+        <a href="#start"><span class="contents__n">06</span><span>Quick start</span><span class="contents__p">Usage</span></a>
+        <a href="#outputs"><span class="contents__n">07</span><span>Build outputs</span><span class="contents__p">15 targets</span></a>
+        <a href="colors.json"><span class="contents__n">00</span><span>Source</span><span class="contents__p">colors.json</span></a>
       </nav>
     </section>
 
     <!-- 1 Tiers -->
-    <section class="sec" id="tiers">
+    <section class="monad-section" id="tiers">
       <header>
-        <span class="sec__num">1</span>
-        <h2 class="sec__title">Tiers</h2>
-        <p class="sec__intro">The system has four layers. Each layer has one job and one prefix.</p>
+        <span class="monad-section__num">1</span>
+        <h2 class="monad-section__title">Tiers</h2>
+        <p class="monad-section__intro">The CSS output splits into four namespaces. Each namespace has one prefix.</p>
       </header>
-      <div class="sec__body entries">
+      <div class="monad-section__body entries">
         <div class="entry">
           <div class="entry__n">1.1</div>
           <h3 class="entry__title">Strata</h3>
           <div class="entry__code">--strata-*</div>
-          <p class="entry__text">CSS custom properties for colour, spacing, type and motion. All other layers read their values from these tokens.</p>
+          <p class="entry__text">Variables for background, text, border, signal colors, spacing, type, and motion. All components read from Strata.</p>
         </div>
         <div class="entry">
           <div class="entry__n">1.2</div>
           <h3 class="entry__title">Monad</h3>
           <div class="entry__code">.monad-*</div>
-          <p class="entry__text">Classes for page structure: shell, grid, header, rail and content area.</p>
+          <p class="entry__text">Page layout: 16-column grid, horizontal rules, section columns, 1px matrices, header, and sidebar.</p>
         </div>
         <div class="entry">
           <div class="entry__n">1.3</div>
           <h3 class="entry__title">Atomos</h3>
           <div class="entry__code">.atomos-*</div>
-          <p class="entry__text">Classes for components: buttons, cards, tags, callouts, forms, tables and progress bars.</p>
+          <p class="entry__text">UI components: buttons, key-value rows, stats, callouts, notices, forms, tables, tags, markers, and textures.</p>
         </div>
         <div class="entry">
           <div class="entry__n">1.4</div>
           <h3 class="entry__title">Threshold</h3>
           <div class="entry__code">.threshold-*</div>
-          <p class="entry__text">Classes for navigation and state changes: menu toggle, rail drawer and transitions.</p>
+          <p class="entry__text">Navigation and motion: top navigation, drawer toggles, overlay backdrop, durations, and easing curves.</p>
         </div>
       </div>
     </section>
 
-    <!-- 2 Colour -->
-    <section class="sec" id="colour">
+    <!-- 2 Color -->
+    <section class="monad-section" id="color">
       <header>
-        <span class="sec__num">2</span>
-        <h2 class="sec__title">Colour standards</h2>
-        <p class="sec__intro">The palette has neutral surfaces, one action colour and four status colours. This page reads each value from the active theme.</p>
+        <span class="monad-section__num">2</span>
+        <h2 class="monad-section__title">Color</h2>
+        <p class="monad-section__intro">Surfaces and controls use black, warm white, and gray. Five signal colors mark alerts, warnings, and state markers.</p>
       </header>
-      <div class="sec__body">
-        <div class="swatches swatches--signal">
-          <div>
-            <div class="swatch__field" style="background:var(--strata-interactive)"></div>
-            <div class="swatch__name">Interactive</div>
-            <div class="swatch__meta">--strata-interactive<br><span data-hex="--strata-interactive"></span></div>
-          </div>
-          <div>
-            <div class="swatch__field" style="background:var(--strata-info)"></div>
-            <div class="swatch__name">Info</div>
-            <div class="swatch__meta">--strata-info<br><span data-hex="--strata-info"></span></div>
-          </div>
-          <div>
-            <div class="swatch__field" style="background:var(--strata-success)"></div>
-            <div class="swatch__name">Success</div>
-            <div class="swatch__meta">--strata-success<br><span data-hex="--strata-success"></span></div>
-          </div>
-          <div>
-            <div class="swatch__field" style="background:var(--strata-warning)"></div>
-            <div class="swatch__name">Warning</div>
-            <div class="swatch__meta">--strata-warning<br><span data-hex="--strata-warning"></span></div>
-          </div>
-        </div>
-
-        <div class="redfield">
-          <div class="redfield__title">NASA Red</div>
-          <div class="redfield__text">
-            <span class="redfield__meta">--strata-error · <span data-hex="--strata-error"></span> · PMS 179</span>
-            Use NASA Red only for conditions where the user must stop now. Do not use it for decoration or as an accent colour. Fill the area with red and set the message in near-white type.
-          </div>
-        </div>
+      <div class="monad-section__body">
 
         <div class="swatch-group">
-          <div class="swatch-group__label">Surfaces and text <span>— values change with the theme</span></div>
+          <div class="swatch-group__label">
+            <div>2.1 Neutral surfaces and text</div>
+            <span>Dark carbon default · warm paper light theme</span>
+          </div>
           <div class="swatches swatches--neutral">
             <div><div class="swatch__field" style="background:var(--strata-bg)"></div><div class="swatch__name">bg</div><div class="swatch__meta" data-hex="--strata-bg"></div></div>
             <div><div class="swatch__field" style="background:var(--strata-layer-01)"></div><div class="swatch__name">layer-01</div><div class="swatch__meta" data-hex="--strata-layer-01"></div></div>
             <div><div class="swatch__field" style="background:var(--strata-layer-02)"></div><div class="swatch__name">layer-02</div><div class="swatch__meta" data-hex="--strata-layer-02"></div></div>
             <div><div class="swatch__field" style="background:var(--strata-layer-03)"></div><div class="swatch__name">layer-03</div><div class="swatch__meta" data-hex="--strata-layer-03"></div></div>
             <div><div class="swatch__field" style="background:var(--strata-border)"></div><div class="swatch__name">border</div><div class="swatch__meta" data-hex="--strata-border"></div></div>
-            <div><div class="swatch__field" style="background:var(--strata-text-disabled)"></div><div class="swatch__name">text-disabled</div><div class="swatch__meta" data-hex="--strata-text-disabled"></div></div>
-            <div><div class="swatch__field" style="background:var(--strata-text-secondary)"></div><div class="swatch__name">text-secondary</div><div class="swatch__meta" data-hex="--strata-text-secondary"></div></div>
-            <div><div class="swatch__field" style="background:var(--strata-text-primary)"></div><div class="swatch__name">text-primary</div><div class="swatch__meta" data-hex="--strata-text-primary"></div></div>
+            <div><div class="swatch__field" style="background:var(--strata-text-disabled)"></div><div class="swatch__name">disabled</div><div class="swatch__meta" data-hex="--strata-text-disabled"></div></div>
+            <div><div class="swatch__field" style="background:var(--strata-text-secondary)"></div><div class="swatch__name">secondary</div><div class="swatch__meta" data-hex="--strata-text-secondary"></div></div>
+            <div><div class="swatch__field" style="background:var(--strata-text-primary)"></div><div class="swatch__name">primary</div><div class="swatch__meta" data-hex="--strata-text-primary"></div></div>
+          </div>
+        </div>
+
+        <div class="redfield">
+          <div class="redfield__title">NASA Red</div>
+          <div class="redfield__text">
+            <span class="redfield__meta"><span class="mn-text-mono">2.2</span> Alert · <span class="mn-text-mono">--strata-error</span> · <span class="mn-text-mono" data-hex="--strata-error"></span> · <span class="mn-text-mono">PMS 179</span></span>
+            Use red only for faults and stop actions. Fill the callout block with solid red and set text in warm white.
           </div>
         </div>
 
         <div class="swatch-group">
-          <div class="swatch-group__label">Movement <span>— domain colours. Do not use them for interface status.</span></div>
-          <div class="swatches swatches--domain">
-            <div><div class="swatch__field" style="background:var(--strata-move-start)"></div><div class="swatch__name">Start</div><div class="swatch__meta" data-hex="--strata-move-start"></div></div>
-            <div><div class="swatch__field" style="background:var(--strata-move-hand)"></div><div class="swatch__name">Hand</div><div class="swatch__meta" data-hex="--strata-move-hand"></div></div>
-            <div><div class="swatch__field" style="background:var(--strata-move-foot)"></div><div class="swatch__name">Foot</div><div class="swatch__meta" data-hex="--strata-move-foot"></div></div>
-            <div><div class="swatch__field" style="background:var(--strata-move-finish)"></div><div class="swatch__name">Finish</div><div class="swatch__meta" data-hex="--strata-move-finish"></div></div>
+          <div class="swatch-group__label">
+            <div>2.3 Signal colors</div>
+            <span>Domain-agnostic roles · views reuse the signals that match their state model</span>
+          </div>
+          <div class="swatches swatches--unified">
+            <div>
+              <div class="swatch__field" style="background:var(--strata-info)"></div>
+              <div class="swatch__name">Information</div>
+              <div class="swatch__meta">--strata-info · --strata-interactive<br><span data-hex="--strata-info"></span></div>
+              <div class="swatch__role">Telemetry, links, code cursors, and intermediate markers.</div>
+            </div>
+            <div>
+              <div class="swatch__field" style="background:var(--strata-warning)"></div>
+              <div class="swatch__name">Warn / Highlight</div>
+              <div class="swatch__meta">--strata-warning · --strata-highlight<br><span data-hex="--strata-warning"></span></div>
+              <div class="swatch__role">Warnings, caution thresholds, and highlighted items.</div>
+            </div>
+            <div>
+              <div class="swatch__field" style="background:var(--strata-start)"></div>
+              <div class="swatch__name">Start</div>
+              <div class="swatch__meta">--strata-start · --strata-success<br><span data-hex="--strata-start"></span></div>
+              <div class="swatch__role">Start markers, ready states, and positive confirmations.</div>
+            </div>
+            <div>
+              <div class="swatch__field" style="background:var(--strata-end)"></div>
+              <div class="swatch__name">End</div>
+              <div class="swatch__meta">--strata-end<br><span data-hex="--strata-end"></span></div>
+              <div class="swatch__role">End markers and completion states. Violet stays distinct from red alerts.</div>
+            </div>
           </div>
         </div>
+
       </div>
     </section>
 
     <!-- 3 Rules -->
-    <section class="sec" id="rules">
+    <section class="monad-section" id="rules">
       <header>
-        <span class="sec__num">3</span>
-        <h2 class="sec__title">Rules</h2>
-        <p class="sec__intro">Form follows function. If it doesn't serve a function, delete it.</p>
+        <span class="monad-section__num">3</span>
+        <h2 class="monad-section__title">Rules</h2>
+        <p class="monad-section__intro">Defaults enforced across CSS and native outputs.</p>
       </header>
-      <div class="sec__body entries entries--3">
-        <div class="entry"><div class="entry__n">3.1</div><h3 class="entry__title">Shape</h3><p class="entry__text">Use square corners. Do not use border radius.</p></div>
-        <div class="entry"><div class="entry__n">3.2</div><h3 class="entry__title">Depth</h3><p class="entry__text">Do not use gradients or decorative shadows. Use layer steps and rules to show hierarchy.</p></div>
-        <div class="entry"><div class="entry__n">3.3</div><h3 class="entry__title">Motion</h3><p class="entry__text">Use 80 ms linear transitions for state changes. Do not animate elements for decoration.</p></div>
-        <div class="entry"><div class="entry__n">3.4</div><h3 class="entry__title">Colour</h3><p class="entry__text">Components do not contain hardcoded colours. Each colour comes from a <code>--strata-*</code> token.</p></div>
-        <div class="entry"><div class="entry__n">3.5</div><h3 class="entry__title">Type</h3><p class="entry__text">Set text in Helvetica, flush left, in sentence case. Use mono only for data: values, IDs, code and timestamps.</p></div>
-        <div class="entry"><div class="entry__n">3.6</div><h3 class="entry__title">Scope</h3><p class="entry__text">Keep decoration out of the system. Use borders only to separate content.</p></div>
+      <div class="monad-section__body entries entries--3">
+        <div class="entry"><div class="entry__n">3.1</div><h3 class="entry__title">Monochrome default</h3><p class="entry__text">Normal states use black, white, and gray. Buttons and active tabs invert text and background colors.</p></div>
+        <div class="entry"><div class="entry__n">3.2</div><h3 class="entry__title">Horizontal rules</h3><p class="entry__text">Separate sections with horizontal rules and 1px shared borders instead of nested cards.</p></div>
+        <div class="entry"><div class="entry__n">3.3</div><h3 class="entry__title">Square corners</h3><p class="entry__text">Set border-radius to zero. Omit drop shadows, gradients, and background glows.</p></div>
+        <div class="entry"><div class="entry__n">3.4</div><h3 class="entry__title">Typefaces</h3><p class="entry__text">Use Helvetica, flush left, in sentence case for prose and headings. Use monospace for numbers, IDs, and code.</p></div>
+        <div class="entry"><div class="entry__n">3.5</div><h3 class="entry__title">Transitions</h3><p class="entry__text">Default UI transitions run in 80 ms linear time. Omit decorative or looping animations.</p></div>
+        <div class="entry"><div class="entry__n">3.6</div><h3 class="entry__title">Single source</h3><p class="entry__text">Components read <code>--strata-*</code> variables only. Every target compiles from <code>colors.json</code>.</p></div>
       </div>
     </section>
 
     <!-- 4 Samples -->
-    <section class="sec" id="samples">
+    <section class="monad-section" id="samples">
       <header>
-        <span class="sec__num">4</span>
-        <h2 class="sec__title">Samples</h2>
-        <p class="sec__intro">Each sample page uses only system classes and tokens.</p>
+        <span class="monad-section__num">4</span>
+        <h2 class="monad-section__title">Sample pages</h2>
+        <p class="monad-section__intro">HTML pages built with <code>build/monad.css</code> and <code>build/monad.js</code>.</p>
       </header>
-      <div class="sec__body index">
+      <div class="monad-section__body index">
         <a href="samples/dashboard.html">
           <span class="index__n">4.1</span>
           <span class="index__title">Dashboard</span>
-          <span class="index__desc">App shell with header, rail, stats, activity feed and table.</span>
+          <span class="index__desc">Stat matrix, build log, warning callout, and artifact table.</span>
           <span class="index__file">dashboard.html</span>
         </a>
         <a href="samples/components.html">
           <span class="index__n">4.2</span>
           <span class="index__title">Components</span>
-          <span class="index__desc">Buttons, cards, tags, notices, callouts, forms, tables and progress.</span>
+          <span class="index__desc">Buttons, matrices, tags, notices, callouts, forms, tables, markers, and textures.</span>
           <span class="index__file">components.html</span>
         </a>
         <a href="samples/motion.html">
           <span class="index__n">4.3</span>
           <span class="index__title">Motion</span>
-          <span class="index__desc">Duration and easing tokens with live previews across platforms.</span>
+          <span class="index__desc">Duration bars, cubic-bezier curves, reduced-motion CSS, and generated APIs.</span>
           <span class="index__file">motion.html</span>
         </a>
         <a href="benchmark/report.md">
           <span class="index__n">4.4</span>
-          <span class="index__title">Benchmark</span>
-          <span class="index__desc">45 renders × 2 saliency models × 2 metrics. Last run 13 October 2026.</span>
+          <span class="index__title">Benchmark report</span>
+          <span class="index__desc">45 layouts scored with UMSI++ and DeepGazeIIE saliency models across three screen formats.</span>
           <span class="index__file">report.md</span>
         </a>
       </div>
     </section>
 
     <!-- 5 Benchmark -->
-    <section class="sec" id="benchmark">
+    <section class="monad-section" id="benchmark">
       <header>
-        <span class="sec__num">5</span>
-        <h2 class="sec__title">Perception benchmark</h2>
-        <p class="sec__intro">Saliency models predict where a user looks first.</p>
+        <span class="monad-section__num">5</span>
+        <h2 class="monad-section__title">Benchmark</h2>
+        <p class="monad-section__intro">Saliency models score first-second visual attention on a marked target element.</p>
       </header>
-      <div class="sec__body">
+      <div class="monad-section__body">
         <div class="bench">
           <div>
             <div class="bench__fig">#1</div>
-            <div class="bench__fig-label">First of five systems</div>
+            <div class="bench__fig-label">Mean rank across five design systems</div>
             <p class="bench__text">
-              The benchmark has 45 layouts: 5 systems × 3 form factors × 3 scenarios.
-              Two independent saliency models (UMSI++ and DeepGazeIIE) score each layout on two
-              metrics (mass-on-target and z-scored NSS). Monad has the best mean rank across the four
-              lenses (2.00) and the most per-cell wins (11 of 36). Material 3 is second (2.25).
-              Material has the higher mass-on-target on both models.
+              The benchmark renders 45 layouts across 5 design systems, 3 screen formats, and 3 alert levels.
+              UMSI++ and DeepGazeIIE score each render on mass-on-target and NSS-on-target.
+              Monad ranks first on mean rank (2.00) and cell wins (11 of 36).
             </p>
-            <a class="more" href="benchmark/report.md">Read the report →</a>
+            <a class="more" href="benchmark/report.md">Read benchmark report →</a>
           </div>
           <div>
-            <table class="atomos-table">
-              <thead>
-                <tr><th>Rank</th><th>System</th><th style="text-align:right;">Avg rank</th><th style="text-align:right;">Cell wins</th></tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>1</strong></td><td><strong>Monad</strong></td><td style="text-align:right;"><strong>2.00</strong></td><td style="text-align:right;"><strong>11 / 36</strong></td></tr>
-                <tr><td>2</td><td>Material</td><td style="text-align:right;">2.25</td><td style="text-align:right;">8 / 36</td></tr>
-                <tr><td>3</td><td>Apple</td><td style="text-align:right;">3.00</td><td style="text-align:right;">6 / 36</td></tr>
-                <tr><td>4</td><td>NASA</td><td style="text-align:right;">3.25</td><td style="text-align:right;">8 / 36</td></tr>
-                <tr><td>5</td><td>Carbon</td><td style="text-align:right;">4.50</td><td style="text-align:right;">3 / 36</td></tr>
-              </tbody>
-            </table>
+            <div class="atomos-table-wrap">
+              <table class="atomos-table">
+                <thead>
+                  <tr><th>Rank</th><th>System</th><th style="text-align:right;">Mean rank</th><th style="text-align:right;">Cell wins</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>1</strong></td><td><strong>Monad</strong></td><td class="mn-text-mono" style="text-align:right;"><strong>2.00</strong></td><td class="mn-text-mono" style="text-align:right;"><strong>11 / 36</strong></td></tr>
+                  <tr><td>2</td><td>Material 3</td><td class="mn-text-mono" style="text-align:right;">2.25</td><td class="mn-text-mono" style="text-align:right;">8 / 36</td></tr>
+                  <tr><td>3</td><td>Apple HIG</td><td class="mn-text-mono" style="text-align:right;">3.00</td><td class="mn-text-mono" style="text-align:right;">6 / 36</td></tr>
+                  <tr><td>4</td><td>NASA (1976)</td><td class="mn-text-mono" style="text-align:right;">3.25</td><td class="mn-text-mono" style="text-align:right;">8 / 36</td></tr>
+                  <tr><td>5</td><td>Carbon</td><td class="mn-text-mono" style="text-align:right;">4.50</td><td class="mn-text-mono" style="text-align:right;">3 / 36</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
         <div class="bench__demo">
           <p class="caption">
-            <b>Fig. 5.1 — <code>.atomos-callout</code></b><br>
-            The callout fills its area with the status colour. The pattern comes from the 1976
-            NASA Graphics Standards Manual. In the warning scenario, Monad's callout got 86.2%
-            mass-on-target on UMSI++. Material 3 got 86.4%.
-            <br><a class="more" href="samples/components.html#atomos-callout">Reference →</a>
+            <b>Fig. 5.1 — Warning callout (<code>.atomos-callout</code>)</b><br>
+            A solid color fill against a neutral screen directs attention to the alert.
+            Monad warning layouts average 86.2% UMSI++ mass-on-target.
+            <br><a class="more" href="samples/components.html#atomos-callout">View callout examples →</a>
           </p>
           <div class="atomos-callout atomos-callout--warning">
             <div class="atomos-callout__head">
               <span>Heart-rate zone</span>
-              <span>Z4 · Redline</span>
+              <span><span class="mn-text-mono">Z4</span> · Limit</span>
             </div>
             <div class="atomos-callout__body">
               <h3 class="atomos-callout__headline">168 bpm</h3>
-              <p class="atomos-callout__sub">Climbing toward Z5. Ease off a notch.</p>
+              <p class="atomos-callout__sub">Near Z5 threshold. Rest 30 seconds before next move.</p>
               <a href="samples/components.html#atomos-callout" class="atomos-callout__action"><span>Acknowledge</span></a>
             </div>
           </div>
@@ -510,41 +492,31 @@
     </section>
 
     <!-- 6 Quick start -->
-    <section class="sec" id="start">
+    <section class="monad-section" id="start">
       <header>
-        <span class="sec__num">6</span>
-        <h2 class="sec__title">Quick start</h2>
-        <p class="sec__intro">Link the CSS and JavaScript files. Use only tokens in your own styles.</p>
+        <span class="monad-section__num">6</span>
+        <h2 class="monad-section__title">Quick start</h2>
+        <p class="monad-section__intro">Load the generated files and reference <code>--strata-*</code> variables.</p>
       </header>
-      <div class="sec__body">
-        <div class="caption"><b>6.1 HTML</b></div>
-        <div class="code"><pre><span class="code-cmt">&lt;!-- 1. Link the system --&gt;</span>
-<span class="code-kw">&lt;link</span> rel=<span class="code-str">"stylesheet"</span> href=<span class="code-str">"build/monad.css"</span><span class="code-kw">&gt;</span>
-<span class="code-kw">&lt;script</span> src=<span class="code-str">"build/monad.js"</span><span class="code-kw">&gt;&lt;/script&gt;</span>
+      <div class="monad-section__body">
+        <div class="caption"><b>6.1 Web (HTML / CSS / JS)</b></div>
+        <div class="code"><pre><span class="code-cmt">&lt;!-- 1. Load generated CSS and JS --&gt;</span>
+&lt;link rel="stylesheet" href="build/monad.css"&gt;
+&lt;script src="build/monad.js"&gt;&lt;/script&gt;
 
-<span class="code-cmt">&lt;!-- 2. Shell --&gt;</span>
-<span class="code-kw">&lt;header</span> class=<span class="code-str">"monad-header"</span><span class="code-kw">&gt;</span>
-  <span class="code-kw">&lt;span</span> class=<span class="code-str">"monad-header__name"</span><span class="code-kw">&gt;</span>App<span class="code-kw">&lt;/span&gt;</span>
-  <span class="code-kw">&lt;button</span> class=<span class="code-str">"strata-toggle"</span> data-mn-theme-toggle<span class="code-kw">&gt;</span>◑<span class="code-kw">&lt;/button&gt;</span>
-<span class="code-kw">&lt;/header&gt;</span>
-
-<span class="code-cmt">&lt;!-- 3. Components --&gt;</span>
-<span class="code-kw">&lt;button</span> class=<span class="code-str">"atomos-btn atomos-btn--primary"</span><span class="code-kw">&gt;</span>Action<span class="code-kw">&lt;/button&gt;</span>
-
-<span class="code-cmt">&lt;!-- Custom styles: only use --strata-* tokens --&gt;</span>
-<span class="code-kw">&lt;style&gt;</span>
-  .my-component {
-    background: <span class="code-str">var(--strata-layer-01)</span>;
-    border-top: 1px solid <span class="code-str">var(--strata-border)</span>;
-    color: <span class="code-str">var(--strata-text-primary)</span>;
-    transition: background <span class="code-str">var(--threshold-fast)</span>;
-  }
-<span class="code-kw">&lt;/style&gt;</span></pre></div>
+<span class="code-cmt">&lt;!-- 2. Header and primary button --&gt;</span>
+&lt;header class="monad-header"&gt;
+  &lt;span class="monad-header__name"&gt;App&lt;/span&gt;
+  &lt;div class="monad-header__actions"&gt;
+    &lt;button class="atomos-btn atomos-btn--primary atomos-btn--sm"&gt;Save&lt;/button&gt;
+    &lt;button class="strata-toggle" data-mn-theme-toggle&gt;◑&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</pre></div>
 
         <div class="code-grid">
           <div>
-            <div class="caption"><b>6.2 Python</b></div>
-            <div class="code"><pre><span class="code-kw">from</span> build.seaborn_palette <span class="code-kw">import</span> (
+            <div class="caption"><b>6.2 Python / Matplotlib</b></div>
+            <div class="code"><pre>from build.seaborn_palette import (
     PALETTE_DARK, CATEGORICAL,
     apply_dark_theme
 )
@@ -554,64 +526,61 @@ sns.barplot(palette=CATEGORICAL)</pre></div>
           </div>
           <div>
             <div class="caption"><b>6.3 Unity C#</b></div>
-            <div class="code"><pre><span class="code-cmt">// Dark Strata</span>
+            <div class="code"><pre><span class="code-cmt">// Dark theme</span>
 Color bg  = ColorPalette.Background;
-Color sig = ColorPalette.Information2;
+Color fg  = ColorPalette.PrimaryText;
 
-<span class="code-cmt">// Light Strata</span>
-Color bgL = ColorPaletteLight.Background;</pre></div>
+<span class="code-cmt">// Light theme</span>
+Color paper = ColorPaletteLight.Background;</pre></div>
           </div>
           <div>
             <div class="caption"><b>6.4 C++ / Arduino</b></div>
-            <div class="code"><pre><span class="code-kw">#include</span> <span class="code-str">&lt;Monad.h&gt;</span>
-<span class="code-kw">using namespace</span> monad;
+            <div class="code"><pre>#include &lt;Monad.h&gt;
+using namespace monad;
 
 tft.fillScreen(rgb565(theme::BACKGROUND));
 tft.setTextColor(rgb565(theme::TEXT_PRIMARY));
-
-<span class="code-cmt">// Mono e-ink / OLED</span>
-<span class="code-kw">bool</span> ink = !mono(theme::TEXT_PRIMARY);</pre></div>
+bool ink = !mono(theme::TEXT_PRIMARY);</pre></div>
           </div>
           <div>
             <div class="caption"><b>6.5 Streamlit</b></div>
-            <div class="code"><pre><span class="code-cmt"># cp config.toml → .streamlit/config.toml</span>
-<span class="code-kw">import</span> streamlit <span class="code-kw">as</span> st
-<span class="code-kw">from</span> monad_streamlit <span class="code-kw">import</span> apply_monad_theme
+            <div class="code"><pre>import streamlit as st
+from monad_streamlit import apply_monad_theme
 
-st.set_page_config(layout=<span class="code-str">"wide"</span>)
-apply_monad_theme(<span class="code-str">"dark"</span>)  <span class="code-cmt"># or "light"</span></pre></div>
+st.set_page_config(layout="wide")
+apply_monad_theme("dark")  <span class="code-cmt"># or "light"</span></pre></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 7 Outputs -->
-    <section class="sec" id="outputs">
+    <section class="monad-section" id="outputs">
       <header>
-        <span class="sec__num">7</span>
-        <h2 class="sec__title">Build outputs</h2>
-        <p class="sec__intro"><code>make build</code> writes every artifact below from <code>colors.json</code>.</p>
+        <span class="monad-section__num">7</span>
+        <h2 class="monad-section__title">Build outputs</h2>
+        <p class="monad-section__intro"><code>make build</code> writes 15 output groups to <code>build/</code>.</p>
       </header>
-      <div class="sec__body">
-        <div class="atomos-table-wrap" style="border:0;">
+      <div class="monad-section__body">
+        <div class="atomos-table-wrap">
           <table class="atomos-table out">
-            <thead><tr><th>Path</th><th>Contents</th><th>Themes</th></tr></thead>
+            <thead><tr><th>Path</th><th>Description</th><th>Theme</th></tr></thead>
             <tbody>
-              <tr><td>build/monad.css</td><td>Full system: Strata tokens, Monad, Atomos and Threshold classes.</td><td>Dark + light</td></tr>
-              <tr><td>build/monad.js</td><td>Theme toggle, navigation and motion tokens on <code>window.MN</code>.</td><td>—</td></tr>
-              <tr><td>build/ColorPalette.css</td><td>CSS colour tokens only.</td><td>Dark</td></tr>
-              <tr><td>build/ColorPalette*.cs</td><td>Unity C# colour classes.</td><td>Dark + light</td></tr>
-              <tr><td>build/TexturePatterns.cs</td><td>Unity <code>Texture2D</code> pattern generators.</td><td>—</td></tr>
-              <tr><td>build/MotionTokens.cs</td><td>Unity motion constants and easing curves.</td><td>—</td></tr>
-              <tr><td>build/seaborn_palette.py</td><td>matplotlib and seaborn palettes, textures and motion helpers.</td><td>Dark + light</td></tr>
-              <tr><td>build/themes/swiftui/</td><td>Adaptive SwiftUI <code>Color</code>, textures and motion.</td><td>Dark + light</td></tr>
-              <tr><td>build/themes/vscode/</td><td>VS Code / Cursor theme — <code>make install-vscode</code>.</td><td>Dark + light</td></tr>
-              <tr><td>build/themes/ghostty/</td><td>Ghostty terminal themes — <code>make install-ghostty</code>.</td><td>Dark + light</td></tr>
-              <tr><td>build/themes/xcode/</td><td>Xcode font and colour themes — <code>make install-xcode</code>.</td><td>Dark + light</td></tr>
-              <tr><td>build/themes/sublime/</td><td>Sublime Text colour schemes, UI themes and textures.</td><td>Dark + light</td></tr>
-              <tr><td>build/themes/streamlit/</td><td><code>config.toml</code> and the <code>apply_monad_theme()</code> helper.</td><td>Dark + light</td></tr>
-              <tr><td>build/themes/drawio/</td><td>draw.io style sheet, style JSON and an example diagram.</td><td>Dark + light</td></tr>
-              <tr><td>build/cpp/Monad/</td><td>Header-only Arduino library: RGB888, RGB565, gray8 and mono for TFT, OLED and e-ink.</td><td>Dark + light</td></tr>
+              <tr><td>build/monad.css</td><td>Strata variables, Monad layout, Atomos components, Threshold navigation.</td><td>Dark + light</td></tr>
+              <tr><td>build/monad.js</td><td>Theme switcher, drawer toggle, and motion constants on <code>window.MN</code>.</td><td>Runtime</td></tr>
+              <tr><td>build/ColorPalette.css</td><td>Standalone CSS custom properties file.</td><td>Dark</td></tr>
+              <tr><td>build/ColorPalette*.cs</td><td>Unity C# static color classes.</td><td>Dark + light</td></tr>
+              <tr><td>build/TexturePatterns.cs</td><td>Unity <code>Texture2D</code> dot and hatch generators.</td><td>Shared</td></tr>
+              <tr><td>build/MotionTokens.cs</td><td>Unity duration constants and cubic-bezier curves.</td><td>Shared</td></tr>
+              <tr><td>build/seaborn_palette.py</td><td>Matplotlib and seaborn palettes, hatches, and motion dicts.</td><td>Dark + light</td></tr>
+              <tr><td>build/themes/swiftui/</td><td>SwiftUI <code>MonadStrata</code> colors, textures, and motion.</td><td>Dark + light</td></tr>
+              <tr><td>build/themes/vscode/</td><td>VS Code and Cursor editor themes.</td><td>Dark + light</td></tr>
+              <tr><td>build/themes/ghostty/</td><td>Ghostty terminal themes.</td><td>Dark + light</td></tr>
+              <tr><td>build/themes/xcode/</td><td>Xcode editor and console themes.</td><td>Dark + light</td></tr>
+              <tr><td>build/themes/sublime/</td><td>Sublime Text color schemes, UI themes, and PNG textures.</td><td>Dark + light</td></tr>
+              <tr><td>build/themes/streamlit/</td><td>Streamlit <code>config.toml</code> and <code>apply_monad_theme()</code> helper.</td><td>Dark + light</td></tr>
+              <tr><td>build/themes/drawio/</td><td>draw.io stylesheet, JSON style map, and sample diagram.</td><td>Dark + light</td></tr>
+              <tr><td>build/cpp/Monad/</td><td>Header-only C++/Arduino library for RGB888, RGB565, gray8, and 1-bit displays.</td><td>Dark + light</td></tr>
             </tbody>
           </table>
         </div>
@@ -627,8 +596,6 @@ apply_monad_theme(<span class="code-str">"dark"</span>)  <span class="code-cmt">
   </main>
 
   <script>
-    // Each swatch caption reads the token value from the active theme.
-    // The captions always show the values that colors.json produced.
     (function () {
       function hex(v) {
         var m = v.trim().match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);

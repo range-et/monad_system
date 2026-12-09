@@ -8,6 +8,7 @@ Each public function receives the raw ``textures`` dict extracted from
 # Internal helpers
 # ---------------------------------------------------------------------------
 
+
 def _svg_encode(raw):
     """Minimal percent-encoding for inline SVG in CSS url().
 
@@ -21,15 +22,15 @@ def _svg_data_uri(svg_body, width, height):
     """Wrap an SVG body in a full SVG element and return a CSS url() data URI."""
     raw = (
         f"<svg xmlns='http://www.w3.org/2000/svg' "
-        f"width='{width}' height='{height}'>{svg_body}</svg>"
+        f"width='{width}' height='{height}' viewBox='0 0 {width} {height}'>{svg_body}</svg>"
     )
     return f'url("data:image/svg+xml,{_svg_encode(raw)}")'
 
 
 def _build_svg_uris(textures_data):
-    """Return ``{id: css_url_string}`` for every texture definition."""
+    """Return ``{id: (css_url_string, spacing)}`` for every texture definition."""
     uris = {}
-    for key, t in textures_data.items():
+    for _key, t in textures_data.items():
         tid = t["id"]
         sp = t["spacing"]
         op = t["opacity"]
@@ -38,66 +39,66 @@ def _build_svg_uris(textures_data):
             r = t.get("radius", 1.5)
             cx = sp / 2
             cy = sp / 2
-            body = (
-                f"<circle cx='{cx}' cy='{cy}' r='{r}' "
-                f"fill='black' fill-opacity='{op}'/>"
-            )
-            uris[tid] = _svg_data_uri(body, sp, sp)
+            body = f"<circle cx='{cx}' cy='{cy}' r='{r}' fill='black' fill-opacity='{op}'/>"
+            uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
         elif tid == "hatch-v":
             sw = t.get("stroke_width", 1)
             x = sp / 2
             body = (
-                f"<line x1='{x}' y1='0' x2='{x}' y2='{sp}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"<line x1='{x}' y1='0' x2='{x}' y2='{sp}' stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
             )
-            uris[tid] = _svg_data_uri(body, sp, sp)
+            uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
         elif tid == "hatch-h":
             sw = t.get("stroke_width", 1)
             y = sp / 2
             body = (
-                f"<line x1='0' y1='{y}' x2='{sp}' y2='{y}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"<line x1='0' y1='{y}' x2='{sp}' y2='{y}' stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
             )
-            uris[tid] = _svg_data_uri(body, sp, sp)
+            uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
         elif tid == "hatch-x":
             sw = t.get("stroke_width", 1)
             mid_x = sp / 2
             mid_y = sp / 2
             body = (
+                f"<g opacity='{op}'>"
                 f"<line x1='{mid_x}' y1='0' x2='{mid_x}' y2='{sp}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"stroke='black' stroke-width='{sw}'/>"
                 f"<line x1='0' y1='{mid_y}' x2='{sp}' y2='{mid_y}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"stroke='black' stroke-width='{sw}'/>"
+                f"</g>"
             )
-            uris[tid] = _svg_data_uri(body, sp, sp)
+            uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
         elif tid == "hatch-fwd":
             sw = t.get("stroke_width", 1)
-            # Three copies of the diagonal to tile seamlessly
             body = (
+                f"<g opacity='{op}'>"
                 f"<line x1='0' y1='{sp}' x2='{sp}' y2='0' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"stroke='black' stroke-width='{sw}'/>"
                 f"<line x1='-{sp}' y1='{sp}' x2='{sp}' y2='-{sp}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"stroke='black' stroke-width='{sw}'/>"
                 f"<line x1='0' y1='{sp * 2}' x2='{sp * 2}' y2='0' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"stroke='black' stroke-width='{sw}'/>"
+                f"</g>"
             )
-            uris[tid] = _svg_data_uri(body, sp, sp)
+            uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
         elif tid == "hatch-bwd":
             sw = t.get("stroke_width", 1)
             body = (
+                f"<g opacity='{op}'>"
                 f"<line x1='0' y1='0' x2='{sp}' y2='{sp}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"stroke='black' stroke-width='{sw}'/>"
                 f"<line x1='-{sp}' y1='0' x2='{sp}' y2='{sp * 2}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"stroke='black' stroke-width='{sw}'/>"
                 f"<line x1='0' y1='-{sp}' x2='{sp * 2}' y2='{sp}' "
-                f"stroke='black' stroke-width='{sw}' stroke-opacity='{op}'/>"
+                f"stroke='black' stroke-width='{sw}'/>"
+                f"</g>"
             )
-            uris[tid] = _svg_data_uri(body, sp, sp)
+            uris[tid] = (_svg_data_uri(body, sp, sp), sp)
 
     return uris
 
@@ -106,6 +107,7 @@ def _build_svg_uris(textures_data):
 # CSS fragment (injected into monad.css via create_monad_system)
 # ---------------------------------------------------------------------------
 
+
 def create_texture_css_fragment(textures_data):
     """Return a CSS fragment with Strata texture tokens and Atomos utility classes."""
     if not textures_data:
@@ -113,31 +115,23 @@ def create_texture_css_fragment(textures_data):
 
     uris = _build_svg_uris(textures_data)
 
-    # Ordered list of IDs for deterministic output
     ordered = ["dot", "hatch-v", "hatch-h", "hatch-x", "hatch-fwd", "hatch-bwd"]
     ids = [tid for tid in ordered if tid in uris]
 
-    # -- Strata tokens --
-    # SVG bodies are encoded with fill='black'/stroke='black' so they paint a
-    # solid alpha mask. Two parallel token sets are emitted:
-    #   --strata-texture-{id}       → background-image (legacy / printable)
-    #   --strata-texture-mask-{id}  → mask-image       (theme-driven color)
-    # The Atomos utility uses the mask form so the texture inherits the
-    # current `--strata-text-*` token and stays visible on both dark and
-    # light surfaces.
     token_lines = []
     for tid in ids:
-        token_lines.append(f"  --strata-texture-{tid}: {uris[tid]};")
-        token_lines.append(f"  --strata-texture-mask-{tid}: {uris[tid]};")
+        uri, _sp = uris[tid]
+        token_lines.append(f"  --strata-texture-{tid}: {uri};")
+        token_lines.append(f"  --strata-texture-mask-{tid}: {uri};")
     tokens_block = "\n".join(token_lines)
 
-    # -- Atomos utility classes --
     class_lines = []
     for tid in ids:
+        _uri, sp = uris[tid]
         class_lines.append(
             f".atomos-texture--{tid} {{\n"
-            f"  -webkit-mask-image: var(--strata-texture-mask-{tid});\n"
-            f"          mask-image: var(--strata-texture-mask-{tid});\n"
+            f"  --strata-texture-mask: var(--strata-texture-mask-{tid});\n"
+            f"  --strata-texture-size: {sp}px {sp}px;\n"
             f"}}"
         )
     classes_block = "\n".join(class_lines)
@@ -154,17 +148,33 @@ def create_texture_css_fragment(textures_data):
 /* =========================================================================
    ATOMOS — TEXTURE UTILITIES
    -------------------------------------------------------------------------
-   Patterns render via ``mask-image`` so the visible color comes from the
-   current theme token (``--strata-text-secondary`` by default). Override
-   on a per-element basis with ``background-color`` or by setting
-   ``--strata-texture-color``. Works on dark and light surfaces.
+   Patterns render on ``::before`` via ``mask-image`` so ``background-color``
+   on ``.atomos-texture`` sets the underlying surface while pattern strokes
+   automatically inherit ``--strata-text-secondary`` in both dark and light
+   themes (override stroke ink via ``--strata-texture-color``). Child content
+   sits above the pattern unclipped.
    ========================================================================= */
 .atomos-texture {{
+  position: relative;
+  isolation: isolate;
+}}
+.atomos-texture::before {{
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
   background-color: var(--strata-texture-color, var(--strata-text-secondary));
+  -webkit-mask-image: var(--strata-texture-mask);
+          mask-image: var(--strata-texture-mask);
   -webkit-mask-repeat: repeat;
           mask-repeat: repeat;
-  -webkit-mask-size: auto;
-          mask-size: auto;
+  -webkit-mask-size: var(--strata-texture-size, auto);
+          mask-size: var(--strata-texture-size, auto);
+}}
+.atomos-texture > * {{
+  position: relative;
+  z-index: 1;
 }}
 {classes_block}
 """
@@ -174,12 +184,12 @@ def create_texture_css_fragment(textures_data):
 # Python / matplotlib
 # ---------------------------------------------------------------------------
 
+
 def create_texture_python(textures_data):
     """Return a Python code fragment appended to seaborn_palette.py."""
     if not textures_data:
         return ""
 
-    # Map texture IDs to matplotlib hatch characters
     hatch_map = {
         "dot": ".",
         "hatch-v": "|",
@@ -190,17 +200,15 @@ def create_texture_python(textures_data):
     }
 
     param_lines = []
-    for key, t in textures_data.items():
+    for _key, t in textures_data.items():
         tid = t["id"]
         sp = t["spacing"]
         op = t["opacity"]
         density = max(1, int(16 / sp))
-        param_lines.append(
-            f'    "{tid}": {{"density": {density}, "opacity": {op}}},'
-        )
+        param_lines.append(f'    "{tid}": {{"density": {density}, "opacity": {op}}},')
 
     hatch_entries = []
-    for key, t in textures_data.items():
+    for _key, t in textures_data.items():
         tid = t["id"]
         ch = hatch_map.get(tid, "")
         hatch_entries.append(f'    "{tid}": "{ch}",')
@@ -245,12 +253,12 @@ def apply_texture(patches, texture_id, color=None):
 # C# / Unity
 # ---------------------------------------------------------------------------
 
+
 def create_texture_csharp(textures_data):
     """Return a complete TexturePatterns.cs file."""
     if not textures_data:
         return ""
 
-    # Pull default values from JSON
     def _val(key, field, default):
         return textures_data.get(key, {}).get(field, default)
 
@@ -272,7 +280,7 @@ def create_texture_csharp(textures_data):
 //
 // Procedural tileable texture generators for Unity.
 // Usage:
-//   Texture2D tex = TexturePatterns.CreateDot(ColorPalette.Information2);
+//   Texture2D tex = TexturePatterns.CreateDot(ColorPalette.SecondaryText);
 //   material.mainTexture = tex;
 
 using UnityEngine;
@@ -383,13 +391,11 @@ namespace Monad
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {{
-                    // Distance from the nearest diagonal in the tiling grid.
                     float d;
                     if (forward)
                         d = ((x + y) % cellSize);
                     else
                         d = ((x - y % cellSize + cellSize) % cellSize);
-                    // Wrap to center of cell
                     if (d > cellSize * 0.5f) d = cellSize - d;
                     if (d <= halfW) pixels[y * size + x] = color;
                 }}
@@ -406,6 +412,7 @@ namespace Monad
 # ---------------------------------------------------------------------------
 # SwiftUI
 # ---------------------------------------------------------------------------
+
 
 def create_texture_swiftui(textures_data):
     """Return a complete MonadTextures.swift file."""
@@ -434,7 +441,7 @@ def create_texture_swiftui(textures_data):
 // Provides tileable texture patterns as SwiftUI views.
 // Usage:
 //   Rectangle().monadTexture(.dot)
-//   Rectangle().monadTexture(.hatchFwd, color: MonadStrata.interactive)
+//   Rectangle().monadTexture(.hatchFwd, color: MonadStrata.textSecondary)
 
 import SwiftUI
 
@@ -563,7 +570,7 @@ public struct TexturePatternView: View {{
 
 extension View {{
     /// Overlay a repeating Monad texture pattern.
-    public func monadTexture(_ texture: MonadTexture, color: Color = .primary, opacity: Double = 0.6) -> some View {{
+    public func monadTexture(_ texture: MonadTexture, color: Color = MonadStrata.textSecondary, opacity: Double = 0.6) -> some View {{
         self.overlay(TexturePatternView(texture: texture, color: color, opacity: opacity))
     }}
 }}

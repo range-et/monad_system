@@ -23,6 +23,7 @@ Design goals
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _hex_to_uint32(hex_color):
     """``'#0F1113'`` → ``0x0F1113`` (int). Strips a leading ``#`` and any
     trailing 8-digit alpha so the result is always 24-bit RGB888."""
@@ -43,6 +44,7 @@ def _parse_bezier(css_value):
     Returns ``None`` for ``"linear"`` or any unrecognised input.
     """
     import re
+
     m = re.match(
         r"cubic-bezier\(\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\)",
         css_value.strip(),
@@ -55,6 +57,7 @@ def _parse_bezier(css_value):
 # ---------------------------------------------------------------------------
 # MonadPalette.h
 # ---------------------------------------------------------------------------
+
 
 def create_cpp_palette_header(
     *,
@@ -78,55 +81,54 @@ def create_cpp_palette_header(
     text_disabled_light,
     border_light,
     border_subtle_light,
-    # Shared semantic / brand tokens
+    # Canonical agnostic signal tokens
     interactive,
     support_info,
     support_success,
     support_warning,
     support_error,
+    start,
+    end,
     highlight,
     disabled,
-    move_start,
-    move_hand,
-    move_foot,
-    move_finish,
 ):
     """Return the contents of ``MonadPalette.h``."""
 
     shared = [
-        ("INTERACTIVE",     interactive),
-        ("SUPPORT_INFO",    support_info),
+        ("INFORMATION", support_info),
+        ("WARNING", support_warning),
+        ("START", start),
+        ("END", end),
+        ("ALERT", support_error),
+        ("INTERACTIVE", interactive),
+        ("SUPPORT_INFO", support_info),
         ("SUPPORT_SUCCESS", support_success),
         ("SUPPORT_WARNING", support_warning),
-        ("SUPPORT_ERROR",   support_error),
-        ("HIGHLIGHT",       highlight),
-        ("DISABLED",        disabled),
-        ("MOVE_START",      move_start),
-        ("MOVE_HAND",       move_hand),
-        ("MOVE_FOOT",       move_foot),
-        ("MOVE_FINISH",     move_finish),
+        ("SUPPORT_ERROR", support_error),
+        ("HIGHLIGHT", highlight),
+        ("DISABLED", disabled),
     ]
     dark = [
-        ("BACKGROUND",     bg_dark),
-        ("LAYER_01",       layer01_dark),
-        ("LAYER_02",       layer02_dark),
-        ("LAYER_03",       layer03_dark),
-        ("TEXT_PRIMARY",   text_primary_dark),
+        ("BACKGROUND", bg_dark),
+        ("LAYER_01", layer01_dark),
+        ("LAYER_02", layer02_dark),
+        ("LAYER_03", layer03_dark),
+        ("TEXT_PRIMARY", text_primary_dark),
         ("TEXT_SECONDARY", text_secondary_dark),
-        ("TEXT_DISABLED",  text_disabled_dark),
-        ("BORDER",         border_dark),
-        ("BORDER_SUBTLE",  border_subtle_dark),
+        ("TEXT_DISABLED", text_disabled_dark),
+        ("BORDER", border_dark),
+        ("BORDER_SUBTLE", border_subtle_dark),
     ]
     light = [
-        ("BACKGROUND",     bg_light),
-        ("LAYER_01",       layer01_light),
-        ("LAYER_02",       layer02_light),
-        ("LAYER_03",       layer03_light),
-        ("TEXT_PRIMARY",   text_primary_light),
+        ("BACKGROUND", bg_light),
+        ("LAYER_01", layer01_light),
+        ("LAYER_02", layer02_light),
+        ("LAYER_03", layer03_light),
+        ("TEXT_PRIMARY", text_primary_light),
         ("TEXT_SECONDARY", text_secondary_light),
-        ("TEXT_DISABLED",  text_disabled_light),
-        ("BORDER",         border_light),
-        ("BORDER_SUBTLE",  border_subtle_light),
+        ("TEXT_DISABLED", text_disabled_light),
+        ("BORDER", border_light),
+        ("BORDER_SUBTLE", border_subtle_light),
     ]
 
     lines = [
@@ -213,6 +215,7 @@ def create_cpp_palette_header(
 # MonadMotion.h
 # ---------------------------------------------------------------------------
 
+
 def create_cpp_motion_header(motion):
     """Return the contents of ``MonadMotion.h``.
 
@@ -275,10 +278,7 @@ def create_cpp_motion_header(motion):
         if pts is None:
             lines.append(f"// {name}: linear — no bezier control points needed")
             continue
-        lines.append(
-            f"constexpr Bezier {name} = {{ "
-            f"{pts[0]}f, {pts[1]}f, {pts[2]}f, {pts[3]}f }};"
-        )
+        lines.append(f"constexpr Bezier {name} = {{ {pts[0]}f, {pts[1]}f, {pts[2]}f, {pts[3]}f }};")
 
     lines.append("")
     lines.append("// ── Interpolation helpers — handy for LED fades and frame timing ───────")
@@ -307,6 +307,7 @@ def create_cpp_motion_header(motion):
 # ---------------------------------------------------------------------------
 # Monad.h — umbrella header
 # ---------------------------------------------------------------------------
+
 
 def create_cpp_umbrella_header():
     return """\
@@ -351,6 +352,7 @@ def create_cpp_umbrella_header():
 # ---------------------------------------------------------------------------
 # Arduino library metadata
 # ---------------------------------------------------------------------------
+
 
 def create_cpp_library_properties():
     return """\
@@ -397,6 +399,11 @@ def create_cpp_keywords():
         "TEXT_DISABLED\tLITERAL1\n"
         "BORDER\tLITERAL1\n"
         "BORDER_SUBTLE\tLITERAL1\n"
+        "INFORMATION\tLITERAL1\n"
+        "WARNING\tLITERAL1\n"
+        "START\tLITERAL1\n"
+        "END\tLITERAL1\n"
+        "ALERT\tLITERAL1\n"
         "INTERACTIVE\tLITERAL1\n"
         "SUPPORT_INFO\tLITERAL1\n"
         "SUPPORT_SUCCESS\tLITERAL1\n"
@@ -404,10 +411,6 @@ def create_cpp_keywords():
         "SUPPORT_ERROR\tLITERAL1\n"
         "HIGHLIGHT\tLITERAL1\n"
         "DISABLED\tLITERAL1\n"
-        "MOVE_START\tLITERAL1\n"
-        "MOVE_HAND\tLITERAL1\n"
-        "MOVE_FOOT\tLITERAL1\n"
-        "MOVE_FINISH\tLITERAL1\n"
         "DURATION_FAST_MS\tLITERAL1\n"
         "DURATION_BASE_MS\tLITERAL1\n"
         "DURATION_SLOW_MS\tLITERAL1\n"

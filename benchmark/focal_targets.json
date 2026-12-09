@@ -4,9 +4,9 @@
       "calm": {
         "bbox": [
           398,
-          866,
+          864,
           320,
-          166
+          168
         ],
         "intent": "primary speed tile"
       },
@@ -33,9 +33,9 @@
       "calm": {
         "bbox": [
           398,
-          866,
+          864,
           320,
-          166
+          168
         ],
         "intent": "primary cadence tile (HR at-a-glance)"
       },
@@ -93,27 +93,27 @@
       "calm": {
         "bbox": [
           25,
-          888,
+          889,
           320,
-          167
+          166
         ],
         "intent": "primary speed tile"
       },
       "alert": {
         "bbox": [
           1492,
-          454,
+          455.5,
           380,
-          172
+          169
         ],
         "intent": "HR-zone amber flag"
       },
       "warning": {
         "bbox": [
           500,
-          328.2,
+          328.7,
           920,
-          423.59
+          422.59
         ],
         "intent": "warning callout headline"
       }
@@ -122,27 +122,27 @@
       "calm": {
         "bbox": [
           25,
-          888,
+          889,
           320,
-          167
+          166
         ],
         "intent": "primary cadence tile (HR at-a-glance)"
       },
       "alert": {
         "bbox": [
           1472,
-          454,
+          455.5,
           400,
-          172
+          169
         ],
         "intent": "HR-zone amber flag"
       },
       "warning": {
         "bbox": [
           470,
-          328.2,
+          328.7,
           980,
-          423.59
+          422.59
         ],
         "intent": "warning callout headline"
       }
@@ -151,27 +151,27 @@
       "calm": {
         "bbox": [
           16,
-          70,
+          69,
           358,
-          160
+          159
         ],
         "intent": "primary speed tile"
       },
       "alert": {
         "bbox": [
           16,
-          70,
+          69,
           358,
-          171
+          169
         ],
         "intent": "HR-zone amber flag"
       },
       "warning": {
         "bbox": [
           16,
-          70,
+          69,
           358,
-          240.19
+          239.19
         ],
         "intent": "warning callout headline"
       }
@@ -220,9 +220,9 @@
       "alert": {
         "bbox": [
           1412,
-          422,
+          431,
           460,
-          236
+          218
         ],
         "intent": "HR-zone amber flag"
       },
@@ -271,18 +271,18 @@
       "calm": {
         "bbox": [
           700,
-          807,
+          806,
           520,
-          225
+          226
         ],
         "intent": "primary speed tile"
       },
       "alert": {
         "bbox": [
           1412,
-          408,
+          407.5,
           460,
-          264
+          265
         ],
         "intent": "HR-zone amber flag"
       },
@@ -300,18 +300,18 @@
       "calm": {
         "bbox": [
           48,
-          427.5,
+          427,
           480,
-          225
+          226
         ],
         "intent": "primary cadence tile (HR at-a-glance)"
       },
       "alert": {
         "bbox": [
           1412,
-          408,
+          407.5,
           460,
-          264
+          265
         ],
         "intent": "HR-zone amber flag"
       },
@@ -329,25 +329,25 @@
       "calm": {
         "bbox": [
           16,
-          97,
+          96,
           358,
-          185
+          186
         ],
         "intent": "primary speed tile"
       },
       "alert": {
         "bbox": [
           16,
-          97,
+          96,
           358,
-          264
+          266
         ],
         "intent": "HR-zone amber flag"
       },
       "warning": {
         "bbox": [
           12,
-          45,
+          44,
           366,
           349
         ],
@@ -429,7 +429,7 @@
           16,
           119,
           358,
-          201.06
+          200.06
         ],
         "intent": "HR-zone amber flag"
       },

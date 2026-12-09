@@ -7,16 +7,20 @@
   <link rel="stylesheet" href="../build/monad.css">
   <script src="../build/monad.js"></script>
   <style>
+    /* Dashboard layout using --strata-bg, --strata-layer-01, --strata-layer-02,
+       --strata-border, --strata-border-subtle, --strata-text-primary,
+       --strata-text-secondary, --strata-text-disabled, --strata-interactive,
+       --strata-on-interactive, --strata-info, --strata-warning, --strata-start,
+       --strata-success, --strata-end, --strata-error, and --threshold-fast. */
     html, body { height: 100%; }
     body { display: flex; flex-direction: column; overflow: hidden; }
 
-    /* Avatar */
-    .avatar {
-      width: 26px;
-      height: 26px;
-      background: var(--strata-interactive);
-      color: var(--strata-on-interactive);
-      font-size: var(--type-xs);
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      background: var(--strata-text-primary);
+      color: var(--strata-bg);
+      font-size: 11px;
       font-weight: 700;
       font-family: var(--font-mono);
       display: flex;
@@ -25,19 +29,35 @@
       flex-shrink: 0;
     }
 
-    /* App body */
+    .sys-clock {
+      font-family: var(--font-mono);
+      font-size: var(--type-xs);
+      color: var(--strata-text-secondary);
+      padding-right: var(--space-1);
+      font-variant-numeric: tabular-nums;
+    }
+
     .app-body {
       display: flex;
       flex: 1;
       overflow: hidden;
     }
 
-    /* Main content */
+    .rail-idx {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--strata-text-disabled);
+      margin-right: var(--space-1);
+    }
+    .monad-rail__item.active .rail-idx {
+      color: var(--strata-text-primary);
+    }
+
     .app-main {
       flex: 1;
       overflow-y: auto;
       background: var(--strata-bg);
-      padding: var(--space-4);
+      padding: var(--space-3) var(--space-4) var(--space-6);
       display: flex;
       flex-direction: column;
       gap: var(--space-4);
@@ -45,154 +65,102 @@
     @media (max-width: 1056px) { .app-main { padding: var(--space-3); } }
     @media (max-width: 672px)  { .app-main { padding: var(--space-2); } }
 
-    /* Page titlebar */
+    /* Top bar — flush left title + tabular system coordinates */
     .titlebar {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: 2px solid var(--strata-text-primary);
       flex-wrap: wrap;
     }
     .titlebar h1 {
       font-size: var(--type-2xl);
       font-weight: 500;
-      color: var(--strata-text-primary);
+      line-height: 1.1;
     }
-    .titlebar__sub {
+    .titlebar__meta {
       font-size: var(--type-xs);
-      font-family: var(--font-mono);
-      color: var(--strata-text-disabled);
+      font-family: var(--font-sans);
+      color: var(--strata-text-secondary);
       margin-top: 4px;
     }
     .titlebar__actions { display: flex; gap: var(--space-1); align-items: center; }
 
-    /* Stat grid */
-    .stat-grid {
-      display: grid;
+    /* 4-cell shared-hairline metric strip */
+    .kpi-matrix {
       grid-template-columns: repeat(4, 1fr);
-      gap: 1px;
-      background: var(--strata-border);
     }
-    @media (max-width: 1100px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px)  { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 960px) { .kpi-matrix { grid-template-columns: repeat(2, 1fr); } }
 
-    /* Content grid */
-    .content-grid {
+    /* Two-column operator split — unboxed rule headers, zero nested cards */
+    .console-split {
       display: grid;
-      grid-template-columns: 1fr 320px;
-      gap: var(--space-3);
+      grid-template-columns: 1fr 300px;
+      gap: var(--space-4);
+      align-items: start;
     }
-    @media (max-width: 1100px) { .content-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1100px) { .console-split { grid-template-columns: 1fr; } }
 
-    /* Feed */
-    .feed {
-      background: var(--strata-layer-01);
-      border: 1px solid var(--strata-border);
-    }
-    .feed__head {
-      padding: var(--space-2) var(--space-3);
-      border-bottom: 1px solid var(--strata-border-subtle);
+    .block-head {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
+      gap: var(--space-2);
+      padding-bottom: var(--space-1);
+      border-bottom: 2px solid var(--strata-text-primary);
+      margin-bottom: 0;
     }
-    .feed__title {
+    .block-head__title {
       font-size: var(--type-sm);
       font-weight: 500;
       color: var(--strata-text-primary);
     }
-    .feed__item {
-      display: flex;
-      align-items: flex-start;
+    .block-head__meta {
+      font-family: var(--font-sans);
+      font-size: var(--type-xs);
+      color: var(--strata-text-disabled);
+    }
+
+    /* Event log — clean tabular rows, monochrome nominal state */
+    .log-row {
+      display: grid;
+      grid-template-columns: 68px 136px 1fr auto;
       gap: var(--space-2);
-      padding: var(--space-2) var(--space-3);
+      align-items: baseline;
+      padding: 8px 0;
       border-bottom: 1px solid var(--strata-border-subtle);
+      font-size: var(--type-xs);
       transition: background var(--threshold-fast);
     }
-    .feed__item:hover { background: var(--strata-layer-02); }
-    .feed__item:last-child { border-bottom: none; }
-    .feed__line {
-      width: 2px;
-      height: 100%;
-      min-height: 32px;
-      margin-top: 4px;
-      flex-shrink: 0;
+    .log-row:hover { background: var(--strata-layer-01); }
+    .log-row__time { font-family: var(--font-mono); color: var(--strata-text-disabled); }
+    .log-row__src  { font-family: var(--font-mono); font-weight: 500; color: var(--strata-text-primary); }
+    .log-row__msg  { color: var(--strata-text-secondary); }
+    .log-row__state { font-family: var(--font-sans); font-weight: 500; color: var(--strata-text-secondary); text-align: right; }
+    .log-row--warn .log-row__state { color: var(--strata-warning-text); font-weight: 600; }
+    @media (max-width: 680px) {
+      .log-row { grid-template-columns: 64px 1fr auto; }
+      .log-row__msg { grid-column: 1 / -1; }
     }
-    .feed__line--success { background: var(--strata-success); }
-    .feed__line--warning { background: var(--strata-warning); }
-    .feed__line--error   { background: var(--strata-error); }
-    .feed__line--info    { background: var(--strata-info); }
-    .feed__line--neutral { background: var(--strata-border); }
-    .feed__body { flex: 1; min-width: 0; }
-    .feed__text { font-size: var(--type-sm); color: var(--strata-text-primary); }
-    .feed__text strong { font-weight: 600; }
-    .feed__time { font-size: var(--type-xs); font-family: var(--font-mono); color: var(--strata-text-disabled); margin-top: 2px; }
 
-    /* Side panel */
-    .side-panel { display: flex; flex-direction: column; gap: var(--space-3); }
-
-    .panel {
-      background: var(--strata-layer-01);
-      border: 1px solid var(--strata-border);
-    }
-    .panel__head {
-      padding: var(--space-2) var(--space-3);
-      border-bottom: 1px solid var(--strata-border-subtle);
-      font-size: var(--type-sm);
-      font-weight: 500;
-      color: var(--strata-text-primary);
-    }
-    .panel__body { padding: var(--space-3); }
-
-    .status-list { display: flex; flex-direction: column; gap: var(--space-2); }
-    .status-row  {
+    .side-stack {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: var(--type-xs);
+      flex-direction: column;
+      gap: var(--space-4);
     }
-    .status-row__name { color: var(--strata-text-secondary); font-family: var(--font-mono); }
-    .status-sig {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: var(--type-xs);
-      font-family: var(--font-mono);
-    }
-    .status-pip { width: 6px; height: 6px; }
 
-    .metric-list { display: flex; flex-direction: column; gap: var(--space-2); }
-    .metric-row  { display: flex; flex-direction: column; gap: 4px; }
-    .metric-row__head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-    .metric-row__name { font-size: var(--type-xs); font-family: var(--font-mono); color: var(--strata-text-secondary); }
-    .metric-row__val  { font-size: var(--type-xs); font-weight: 700; font-family: var(--font-mono); color: var(--strata-text-primary); }
-
-    /* Table section */
-    .table-section {
-      background: var(--strata-layer-01);
-      border: 1px solid var(--strata-border);
-    }
-    .table-section__head {
-      padding: var(--space-2) var(--space-3);
-      border-bottom: 1px solid var(--strata-border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .table-section__title {
-      font-size: var(--type-sm);
-      font-weight: 500;
-      color: var(--strata-text-primary);
+    .marker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-1);
+      padding-top: var(--space-15);
     }
   </style>
 </head>
 <body>
 
-  <!-- Rail overlay (pre-declared; monad.js manages it) -->
   <div class="threshold-overlay" aria-hidden="true"></div>
 
   <!-- Monad Header -->
@@ -202,391 +170,270 @@
       <span class="threshold-toggle__bar"></span>
       <span class="threshold-toggle__bar"></span>
     </button>
-    <div style="width:20px; height:20px; background:var(--strata-interactive); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; font-family:var(--font-mono); color:var(--strata-on-interactive); letter-spacing:-0.05em; flex-shrink:0;">M</div>
-    <span class="monad-header__name mn-hide-sm">Workspace</span>
-    <div style="width:1px; height:16px; background:var(--strata-border); margin:0 4px;" class="mn-hide-md"></div>
+    <div class="brand-mark">M</div>
+    <span class="monad-header__name mn-hide-sm">Monad</span>
     <nav class="threshold-nav mn-hide-md" data-mn-threshold-nav aria-label="Main navigation">
       <a href="#" class="active">Overview</a>
-      <a href="#">Analytics</a>
-      <a href="#">Deployments</a>
-      <a href="#">Settings</a>
+      <a href="#targets">Outputs</a>
+      <a href="components.html">Components</a>
+      <a href="motion.html">Motion</a>
     </nav>
     <div class="monad-header__actions">
-      <button class="atomos-btn atomos-btn--primary atomos-btn--sm mn-hide-sm">+ Deploy</button>
+      <span class="sys-clock mn-hide-sm">colors.json</span>
+      <a class="atomos-btn atomos-btn--ghost atomos-btn--sm mn-hide-sm" href="../index.html">Index</a>
+      <button class="atomos-btn atomos-btn--primary atomos-btn--sm mn-hide-sm">Build</button>
       <button class="strata-toggle" data-mn-theme-toggle aria-label="Toggle theme">◑</button>
-      <div class="avatar">R</div>
     </div>
   </header>
 
   <div class="app-body">
 
-    <!-- Monad Rail (off-canvas on ≤1056px, toggled by threshold-toggle) -->
+    <!-- Monad Rail -->
     <nav class="monad-rail" data-mn-rail aria-label="Rail navigation" aria-hidden="false">
-      <div class="monad-rail__section">Main</div>
-      <a class="monad-rail__item active" href="#">⊞ Overview</a>
-      <a class="monad-rail__item" href="#">◎ Projects</a>
-      <a class="monad-rail__item" href="#">
-        ⚡ Activity
-        <span class="atomos-badge" style="margin-left:auto;">3</span>
-      </a>
-      <a class="monad-rail__item" href="#">↗ Analytics</a>
+      <div class="monad-rail__section">Views</div>
+      <a class="monad-rail__item active" href="#"><span><span class="rail-idx">01</span>Overview</span></a>
+      <a class="monad-rail__item" href="#targets"><span><span class="rail-idx">02</span>Build outputs</span><span class="mn-text-mono" style="font-size:11px; color:var(--strata-text-disabled);">15</span></a>
+      <a class="monad-rail__item" href="#telemetry"><span><span class="rail-idx">03</span>Build log</span><span class="atomos-badge">1</span></a>
 
-      <div class="monad-rail__section" style="margin-top:var(--space-2);">System</div>
-      <a class="monad-rail__item" href="#">◈ Pipelines</a>
-      <a class="monad-rail__item" href="#">⬡ Integrations</a>
-      <a class="monad-rail__item" href="#">⚙ Settings</a>
-
-      <div class="monad-rail__section" style="margin-top:var(--space-2);">Monad</div>
-      <a class="monad-rail__item" href="components.html">✦ Atomos</a>
-      <a class="monad-rail__item" href="#">◐ Strata</a>
+      <div class="monad-rail__section">Pages</div>
+      <a class="monad-rail__item" href="../index.html"><span><span class="rail-idx">04</span>Index</span></a>
+      <a class="monad-rail__item" href="components.html"><span><span class="rail-idx">05</span>Components</span></a>
+      <a class="monad-rail__item" href="motion.html"><span><span class="rail-idx">06</span>Motion</span></a>
+      <a class="monad-rail__item" href="../benchmark/report.md"><span><span class="rail-idx">07</span>Benchmark</span></a>
     </nav>
 
-    <!-- App Main -->
+    <!-- Main -->
     <main class="app-main">
-
-      <!-- Notice (ambient — peripheral status) -->
-      <div class="atomos-notice atomos-notice--info">
-        <span class="atomos-notice__icon">i</span>
-        <div class="atomos-notice__body">
-          <div class="atomos-notice__title">Monad System</div>
-          <div class="atomos-notice__msg">Strata tokens · Monad shell · Atomos components · Threshold navigation. See <a href="components.html">Atomos showcase</a> for the full reference.</div>
-        </div>
-        <button class="atomos-btn atomos-btn--ghost atomos-btn--sm" style="flex-shrink:0;">Dismiss</button>
-      </div>
-
-      <!-- Callout (attention-claiming — fill, not frame).
-           In the perception benchmark, Monad warning callouts average 86.2%
-           UMSI++ mass-on-target.
-           See benchmark/report.md for the triangulated ranking. -->
-      <div class="atomos-callout atomos-callout--warning" style="margin-top:var(--space-3);">
-        <div class="atomos-callout__head">
-          <span>Strata token change</span>
-          <span>12 min ago</span>
-        </div>
-        <div class="atomos-callout__body">
-          <h3 class="atomos-callout__headline">Rebuild required</h3>
-          <p class="atomos-callout__sub">
-            <code style="background:transparent;">colors.json</code> changed since the last build —
-            <code style="background:transparent;">build/</code> is now stale across 8 platform targets.
-          </p>
-          <a href="#" class="atomos-callout__action"><span>Run make build</span></a>
-        </div>
-      </div>
 
       <!-- Titlebar -->
       <div class="titlebar">
         <div>
-          <h1>Overview</h1>
-          <div class="titlebar__sub">monad-system · last compiled: just now</div>
+          <h1>Build status</h1>
+          <div class="titlebar__meta">Source: <code>colors.json</code> · Output: <code>build/</code> · <span class="mn-text-mono">11</span> targets</div>
         </div>
         <div class="titlebar__actions">
-          <button class="atomos-btn atomos-btn--ghost atomos-btn--sm">Export</button>
-          <button class="atomos-btn atomos-btn--secondary atomos-btn--sm">Refresh</button>
+          <button class="atomos-btn atomos-btn--ghost atomos-btn--sm">Export JSON</button>
+          <button class="atomos-btn atomos-btn--secondary atomos-btn--sm">Run tests</button>
           <button class="atomos-btn atomos-btn--primary atomos-btn--sm">Rebuild</button>
         </div>
       </div>
 
-      <!-- Stat grid -->
-      <div class="stat-grid">
-        <div class="atomos-stat atomos-stat--signal">
-          <div class="atomos-stat__eyebrow">Build artifacts</div>
-          <div class="atomos-stat__value">6</div>
-          <div class="atomos-stat__delta atomos-stat__delta--up">↑ monad.css · monad.js new</div>
-          <div style="margin-top:var(--space-2);">
-            <div class="atomos-progress"><div class="atomos-progress__fill" style="--progress:100%"></div></div>
-          </div>
+      <!-- Warning callout -->
+      <div class="atomos-callout atomos-callout--warning">
+        <div class="atomos-callout__head">
+          <span>Local theme install</span>
+          <span><span class="mn-text-mono">1</span> target stale</span>
         </div>
-        <div class="atomos-stat atomos-stat--success">
-          <div class="atomos-stat__eyebrow">Strata tokens</div>
-          <div class="atomos-stat__value">38</div>
-          <div class="atomos-stat__delta atomos-stat__delta--up">↑ dark + light sets</div>
-          <div style="margin-top:var(--space-2);">
-            <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--success" style="--progress:80%"></div></div>
-          </div>
+        <div class="atomos-callout__body">
+          <h2 class="atomos-callout__headline">Update local VS Code theme</h2>
+          <p class="atomos-callout__sub">Installed VS Code theme files do not match <code>build/themes/vscode</code>. Run <code>make install-vscode</code> to copy the current build.</p>
+          <a href="#targets" class="atomos-callout__action"><span>View outputs</span></a>
         </div>
-        <div class="atomos-stat atomos-stat--success">
-          <div class="atomos-stat__eyebrow">Component classes</div>
-          <div class="atomos-stat__value">70+</div>
-          <div class="atomos-stat__delta atomos-stat__delta--up">↑ atomos-* / monad-* / threshold-*</div>
-          <div style="margin-top:var(--space-2);">
-            <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--success" style="--progress:92%"></div></div>
-          </div>
+      </div>
+
+      <!-- KPI matrix -->
+      <div class="monad-matrix kpi-matrix">
+        <div class="atomos-stat">
+          <div class="atomos-stat__eyebrow">Outputs</div>
+          <div class="atomos-stat__value">15</div>
+          <div class="atomos-stat__delta">34 generated files</div>
         </div>
         <div class="atomos-stat">
-          <div class="atomos-stat__eyebrow">Platforms</div>
-          <div class="atomos-stat__value">3</div>
-          <div class="atomos-stat__delta" style="color:var(--strata-info);">CSS · C# · Python</div>
-          <div style="margin-top:var(--space-2);">
-            <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--success" style="--progress:100%"></div></div>
-          </div>
+          <div class="atomos-stat__eyebrow">Unit tests</div>
+          <div class="atomos-stat__value">59/59</div>
+          <div class="atomos-stat__delta">0.24 s</div>
+        </div>
+        <div class="atomos-stat">
+          <div class="atomos-stat__eyebrow">Min text contrast</div>
+          <div class="atomos-stat__value">4.67:1</div>
+          <div class="atomos-stat__delta">WCAG AA dark and light</div>
+        </div>
+        <div class="atomos-stat atomos-stat--warning">
+          <div class="atomos-stat__eyebrow">Out of sync</div>
+          <div class="atomos-stat__value">1</div>
+          <div class="atomos-stat__delta mn-text-warning">VS Code local copy</div>
         </div>
       </div>
 
-      <!-- Content grid -->
-      <div class="content-grid">
+      <!-- Split: Build log + Configuration -->
+      <div class="console-split" id="telemetry">
 
-        <!-- Activity feed -->
-        <div class="feed">
-          <div class="feed__head">
-            <span class="feed__title">Activity</span>
-            <span class="atomos-tag atomos-tag--neutral">live</span>
+        <!-- Build log -->
+        <section>
+          <div class="block-head">
+            <span class="block-head__title">Build log</span>
+            <span class="block-head__meta"><span class="mn-text-mono">7</span> entries</span>
           </div>
-          <div class="feed__item">
-            <div class="feed__line feed__line--success"></div>
-            <div class="feed__body">
-              <div class="feed__text"><strong>compile_color.py</strong> — Monad System build complete. 6 artifacts written to <code>build/</code></div>
-              <div class="feed__time">just now</div>
+          <div>
+            <div class="log-row log-row--warn">
+              <span class="log-row__time">14:55:57</span>
+              <span class="log-row__src">install-vscode</span>
+              <span class="log-row__msg">Installed extension differs from build/themes/vscode</span>
+              <span class="log-row__state">Stale</span>
             </div>
-            <span class="atomos-tag atomos-tag--success">ok</span>
-          </div>
-          <div class="feed__item">
-            <div class="feed__line feed__line--success"></div>
-            <div class="feed__body">
-              <div class="feed__text"><strong>monad.css</strong> — dual-theme Strata tokens + Atomos component library generated</div>
-              <div class="feed__time">just now</div>
+            <div class="log-row">
+              <span class="log-row__time">14:55:56</span>
+              <span class="log-row__src">compile_color.py</span>
+              <span class="log-row__msg">Wrote 34 files across web, Unity, Python, native, editor, and C++ targets</span>
+              <span class="log-row__state">Ready</span>
             </div>
-            <span class="atomos-tag atomos-tag--info">css</span>
-          </div>
-          <div class="feed__item">
-            <div class="feed__line feed__line--success"></div>
-            <div class="feed__body">
-              <div class="feed__text"><strong>monad.js</strong> — Strata toggle, Threshold nav, Rail drawer runtime generated</div>
-              <div class="feed__time">just now</div>
+            <div class="log-row">
+              <span class="log-row__time">14:55:56</span>
+              <span class="log-row__src">monad.css</span>
+              <span class="log-row__msg">Wrote dark and light CSS variables and component styles</span>
+              <span class="log-row__state">Ready</span>
             </div>
-            <span class="atomos-tag atomos-tag--info">js</span>
-          </div>
-          <div class="feed__item">
-            <div class="feed__line feed__line--success"></div>
-            <div class="feed__body">
-              <div class="feed__text"><strong>ColorPalette.cs</strong> + <strong>ColorPaletteLight.cs</strong> — Unity C# Atomos classes generated</div>
-              <div class="feed__time">just now</div>
+            <div class="log-row">
+              <span class="log-row__time">14:55:56</span>
+              <span class="log-row__src">MonadPalette.h</span>
+              <span class="log-row__msg">Wrote RGB888, RGB565, gray8, and 1-bit C++ headers</span>
+              <span class="log-row__state">Ready</span>
             </div>
-            <span class="atomos-tag atomos-tag--info">c#</span>
-          </div>
-          <div class="feed__item">
-            <div class="feed__line feed__line--info"></div>
-            <div class="feed__body">
-              <div class="feed__text"><strong>seaborn_palette.py</strong> — matplotlib / seaborn Strata palette helpers generated</div>
-              <div class="feed__time">just now</div>
+            <div class="log-row">
+              <span class="log-row__time">14:55:55</span>
+              <span class="log-row__src">preview_render.py</span>
+              <span class="log-row__msg">Wrote palette preview to build/rendered_palette.png</span>
+              <span class="log-row__state">Ready</span>
             </div>
-            <span class="atomos-tag atomos-tag--info">py</span>
-          </div>
-          <div class="feed__item">
-            <div class="feed__line feed__line--warning"></div>
-            <div class="feed__body">
-              <div class="feed__text"><strong>colors.json</strong> — Strata token delta detected, rebuild recommended</div>
-              <div class="feed__time">12 min ago</div>
+            <div class="log-row">
+              <span class="log-row__time">14:55:55</span>
+              <span class="log-row__src">gen_motion_gifs.py</span>
+              <span class="log-row__msg">Wrote motion_easing_curves.gif and motion_durations.gif</span>
+              <span class="log-row__state">Ready</span>
             </div>
-            <span class="atomos-tag atomos-tag--warning">delta</span>
-          </div>
-          <div class="feed__item">
-            <div class="feed__line feed__line--neutral"></div>
-            <div class="feed__body">
-              <div class="feed__text"><strong>SKILL.md</strong> — Monad System AI skill active in Cursor</div>
-              <div class="feed__time">1 hr ago</div>
+            <div class="log-row">
+              <span class="log-row__time">14:55:54</span>
+              <span class="log-row__src">unittest</span>
+              <span class="log-row__msg">Ran 102 pipeline and target-language tests</span>
+              <span class="log-row__state">Pass</span>
             </div>
-            <span class="atomos-tag atomos-tag--neutral">docs</span>
           </div>
-        </div>
+        </section>
 
-        <!-- Side panels -->
-        <div class="side-panel">
+        <!-- Right column -->
+        <aside class="side-stack">
 
-          <div class="panel">
-            <div class="panel__head">System status</div>
-            <div class="panel__body">
-              <div class="status-list">
-                <div class="status-row">
-                  <span class="status-row__name">monad.css</span>
-                  <div class="status-sig">
-                    <div class="status-pip" style="background:var(--strata-success)"></div>
-                    <span style="color:var(--strata-success);">ok</span>
-                  </div>
-                </div>
-                <div class="status-row">
-                  <span class="status-row__name">monad.js</span>
-                  <div class="status-sig">
-                    <div class="status-pip" style="background:var(--strata-success)"></div>
-                    <span style="color:var(--strata-success);">ok</span>
-                  </div>
-                </div>
-                <div class="status-row">
-                  <span class="status-row__name">Unity C#</span>
-                  <div class="status-sig">
-                    <div class="status-pip" style="background:var(--strata-success)"></div>
-                    <span style="color:var(--strata-success);">ok</span>
-                  </div>
-                </div>
-                <div class="status-row">
-                  <span class="status-row__name">Python</span>
-                  <div class="status-sig">
-                    <div class="status-pip" style="background:var(--strata-success)"></div>
-                    <span style="color:var(--strata-success);">ok</span>
-                  </div>
-                </div>
-                <div class="status-row">
-                  <span class="status-row__name">Strata toggle</span>
-                  <div class="status-sig">
-                    <div class="status-pip" style="background:var(--strata-info)"></div>
-                    <span style="color:var(--strata-info);">dark/light</span>
-                  </div>
-                </div>
-              </div>
+          <section>
+            <div class="block-head">
+              <span class="block-head__title">Configuration</span>
+              <span class="block-head__meta"><code>--strata-*</code></span>
             </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel__head">Coverage</div>
-            <div class="panel__body">
-              <div class="metric-list">
-                <div class="metric-row">
-                  <div class="metric-row__head">
-                    <span class="metric-row__name">HTML / CSS / JS</span>
-                    <span class="metric-row__val">100%</span>
-                  </div>
-                  <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--success" style="--progress:100%"></div></div>
-                </div>
-                <div class="metric-row">
-                  <div class="metric-row__head">
-                    <span class="metric-row__name">Unity C# (dark)</span>
-                    <span class="metric-row__val">100%</span>
-                  </div>
-                  <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--success" style="--progress:100%"></div></div>
-                </div>
-                <div class="metric-row">
-                  <div class="metric-row__head">
-                    <span class="metric-row__name">Unity C# (light)</span>
-                    <span class="metric-row__val">100%</span>
-                  </div>
-                  <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--success" style="--progress:100%"></div></div>
-                </div>
-                <div class="metric-row">
-                  <div class="metric-row__head">
-                    <span class="metric-row__name">Python / Seaborn</span>
-                    <span class="metric-row__val">100%</span>
-                  </div>
-                  <div class="atomos-progress"><div class="atomos-progress__fill atomos-progress__fill--success" style="--progress:100%"></div></div>
-                </div>
-              </div>
+            <div style="padding-top:4px;">
+              <div class="atomos-kv"><span class="atomos-kv__key">Source file</span><span class="atomos-kv__val">colors.json</span></div>
+              <div class="atomos-kv"><span class="atomos-kv__key">Dark background</span><span class="atomos-kv__val">#0D0D0C</span></div>
+              <div class="atomos-kv"><span class="atomos-kv__key">Light background</span><span class="atomos-kv__val">#F4F2EC</span></div>
+              <div class="atomos-kv"><span class="atomos-kv__key">Alert red</span><span class="atomos-kv__val">#E4002B · PMS 179</span></div>
+              <div class="atomos-kv"><span class="atomos-kv__key">External fonts</span><span class="atomos-kv__val">0 network calls</span></div>
+              <div class="atomos-kv"><span class="atomos-kv__key">Base transition</span><span class="atomos-kv__val">80 ms linear</span></div>
             </div>
-          </div>
+          </section>
 
-          <div class="panel">
-            <div class="panel__head">Movement domain</div>
-            <div class="panel__body" style="display:flex; flex-direction:column; gap:var(--space-1);">
-              <span class="atomos-hold atomos-hold--start">Start Hold</span>
-              <span class="atomos-hold atomos-hold--hand">Hand Hold</span>
-              <span class="atomos-hold atomos-hold--foot">Foot Hold</span>
-              <span class="atomos-hold atomos-hold--finish">Finish Hold</span>
+          <section>
+            <div class="block-head">
+              <span class="block-head__title">Benchmark</span>
+              <span class="block-head__meta"><span class="mn-text-mono">45</span> renders</span>
             </div>
-          </div>
+            <table class="atomos-table atomos-table--compact">
+              <thead>
+                <tr><th>System</th><th style="text-align:right;">Mean rank</th><th style="text-align:right;">Wins</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Monad</strong></td><td class="mn-text-mono" style="text-align:right;"><strong>2.00</strong></td><td class="mn-text-mono" style="text-align:right;"><strong>11</strong></td></tr>
+                <tr><td>Material 3</td><td class="mn-text-mono" style="text-align:right;">2.25</td><td class="mn-text-mono" style="text-align:right;">8</td></tr>
+                <tr><td>Apple HIG</td><td class="mn-text-mono" style="text-align:right;">3.00</td><td class="mn-text-mono" style="text-align:right;">6</td></tr>
+                <tr><td>NASA (1976)</td><td class="mn-text-mono" style="text-align:right;">3.25</td><td class="mn-text-mono" style="text-align:right;">8</td></tr>
+                <tr><td>Carbon</td><td class="mn-text-mono" style="text-align:right;">4.50</td><td class="mn-text-mono" style="text-align:right;">3</td></tr>
+              </tbody>
+            </table>
+          </section>
 
-          <!-- Perception benchmark — triangulated across 2 saliency models × 2 metrics.
-               UMSI++ (UEyes-trained) and DeepGazeIIE (MIT1003-trained) scored on both
-               mass-on-target and z-scored NSS. See benchmark/report.md. -->
-          <div class="panel">
-            <div class="panel__head">Perception benchmark</div>
-            <div class="panel__body">
-              <div style="display:flex; align-items:baseline; gap:var(--space-2); margin-bottom:var(--space-2);">
-                <span style="font-size:var(--type-3xl); font-weight:300; color:var(--strata-text-primary); line-height:1;">#1</span>
-                <span style="font-size:var(--type-sm); font-weight:500; color:var(--strata-text-primary);">Rank 1 · 11 / 36 cell wins</span>
-              </div>
-              <p style="font-size:var(--type-xs); color:var(--strata-text-secondary); margin-bottom:var(--space-2); line-height:1.5;">
-                The benchmark uses 45 renders, 2 saliency models and 2 metrics. Monad has the
-                best mean rank (2.00). Material 3 is second (2.25).
-              </p>
-              <table class="atomos-table atomos-table--compact" style="width:100%;">
-                <thead>
-                  <tr>
-                    <th>System</th>
-                    <th style="text-align:right;">Avg rank</th>
-                    <th style="text-align:right;">Wins</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td><strong>Monad</strong></td><td style="text-align:right;">2.00</td><td style="text-align:right;">11</td></tr>
-                  <tr><td>Material</td><td style="text-align:right;">2.25</td><td style="text-align:right;">8</td></tr>
-                  <tr><td>Apple</td><td style="text-align:right;">3.00</td><td style="text-align:right;">6</td></tr>
-                  <tr><td>NASA</td><td style="text-align:right;">3.25</td><td style="text-align:right;">8</td></tr>
-                  <tr><td>Carbon</td><td style="text-align:right;">4.50</td><td style="text-align:right;">3</td></tr>
-                </tbody>
-              </table>
-              <a href="../benchmark/report.md" style="display:inline-block; margin-top:var(--space-2); font-size:var(--type-sm); font-weight:500;">
-                Read the report →
-              </a>
+          <section>
+            <div class="block-head">
+              <span class="block-head__title">Signal colors</span>
+              <span class="block-head__meta"><span class="mn-text-mono">4</span> non-alert</span>
             </div>
-          </div>
+            <div class="marker-grid">
+              <span class="atomos-marker atomos-marker--info">Information</span>
+              <span class="atomos-marker atomos-marker--warning">Warn / Highlight</span>
+              <span class="atomos-marker atomos-marker--start">Start</span>
+              <span class="atomos-marker atomos-marker--end">End</span>
+            </div>
+          </section>
 
-        </div>
+        </aside>
       </div>
 
-      <!-- Artifacts table -->
-      <div class="table-section">
-        <div class="table-section__head">
-          <span class="table-section__title">Build artifacts</span>
-          <div style="display:flex; gap:var(--space-1);">
-            <button class="atomos-btn atomos-btn--ghost atomos-btn--sm">Filter</button>
-            <button class="atomos-btn atomos-btn--secondary atomos-btn--sm">Rebuild all</button>
-          </div>
+      <!-- Build outputs table -->
+      <section id="targets">
+        <div class="block-head" style="border-bottom:0; padding-bottom:var(--space-1);">
+          <span class="block-head__title">Build outputs</span>
+          <span class="block-head__meta"><code>build/</code></span>
         </div>
-        <div class="atomos-table-wrap" style="border:none;">
+        <div class="atomos-table-wrap">
           <table class="atomos-table">
             <thead>
               <tr>
-                <th>File</th>
+                <th>Output</th>
                 <th>Platform</th>
-                <th>Theme</th>
-                <th>Description</th>
-                <th>Status</th>
+                <th>Themes</th>
+                <th>Contents</th>
+                <th style="text-align:right;">State</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><code>ColorPalette.css</code></td>
-                <td>HTML / CSS</td>
-                <td><span class="atomos-tag atomos-tag--neutral">dark</span></td>
-                <td>Raw CSS token variables only</td>
-                <td><span class="atomos-tag atomos-tag--success">ready</span></td>
+                <td><code>build/monad.css</code></td>
+                <td>Web / HTML</td>
+                <td>Dark + light</td>
+                <td>Strata variables, Monad layout, Atomos components, Threshold navigation</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
-                <td><code>monad.css</code></td>
-                <td>HTML / CSS</td>
-                <td><span class="atomos-tag atomos-tag--info">dual</span></td>
-                <td>Full Monad System — Strata + Atomos + Monad + Threshold</td>
-                <td><span class="atomos-tag atomos-tag--success">ready</span></td>
+                <td><code>build/monad.js</code></td>
+                <td>Web / JS</td>
+                <td>Runtime</td>
+                <td>Theme switcher, drawer toggle, motion constants</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
-                <td><code>monad.js</code></td>
-                <td>HTML / JS</td>
-                <td><span class="atomos-tag atomos-tag--neutral">—</span></td>
-                <td>Strata toggle · Threshold nav · Rail drawer</td>
-                <td><span class="atomos-tag atomos-tag--success">ready</span></td>
-              </tr>
-              <tr>
-                <td><code>ColorPalette.cs</code></td>
+                <td><code>build/ColorPalette*.cs</code></td>
                 <td>Unity C#</td>
-                <td><span class="atomos-tag atomos-tag--neutral">dark</span></td>
-                <td>Static Unity color class — dark Strata</td>
-                <td><span class="atomos-tag atomos-tag--success">ready</span></td>
+                <td>Dark + light</td>
+                <td>Static <code>Monad.ColorPalette</code>, motion tokens, and textures</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
-                <td><code>ColorPaletteLight.cs</code></td>
-                <td>Unity C#</td>
-                <td><span class="atomos-tag atomos-tag--warning">light</span></td>
-                <td>Static Unity color class — light Strata</td>
-                <td><span class="atomos-tag atomos-tag--success">ready</span></td>
+                <td><code>build/cpp/Monad/</code></td>
+                <td>C++ / Arduino</td>
+                <td>Dark + light</td>
+                <td>Header-only RGB888, RGB565, gray8, and 1-bit tokens</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
               <tr>
-                <td><code>seaborn_palette.py</code></td>
-                <td>Python</td>
-                <td><span class="atomos-tag atomos-tag--info">dual</span></td>
-                <td>matplotlib / seaborn palette helpers, colormaps, theme appliers</td>
-                <td><span class="atomos-tag atomos-tag--success">ready</span></td>
+                <td><code>build/themes/vscode/</code></td>
+                <td>VS Code / Cursor</td>
+                <td>Dark + light</td>
+                <td>Workbench and syntax color themes</td>
+                <td style="text-align:right;"><span class="atomos-tag atomos-tag--warning">Stale</span></td>
+              </tr>
+              <tr>
+                <td><code>build/themes/swiftui/</code></td>
+                <td>Apple SwiftUI</td>
+                <td>Adaptive</td>
+                <td><code>MonadStrata</code>, <code>MonadTextures</code>, and <code>MonadMotion</code></td>
+                <td style="text-align:right;">Ready</td>
+              </tr>
+              <tr>
+                <td><code>build/seaborn_palette.py</code></td>
+                <td>Python / Seaborn</td>
+                <td>Dark + light</td>
+                <td>Plot themes, categorical palette, and hatch patterns</td>
+                <td style="text-align:right;">Ready</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
     </main>
   </div>

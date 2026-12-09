@@ -3,7 +3,7 @@
 //
 // Procedural tileable texture generators for Unity.
 // Usage:
-//   Texture2D tex = TexturePatterns.CreateDot(ColorPalette.Information2);
+//   Texture2D tex = TexturePatterns.CreateDot(ColorPalette.SecondaryText);
 //   material.mainTexture = tex;
 
 using UnityEngine;
@@ -114,13 +114,11 @@ namespace Monad
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
-                    // Distance from the nearest diagonal in the tiling grid.
                     float d;
                     if (forward)
                         d = ((x + y) % cellSize);
                     else
                         d = ((x - y % cellSize + cellSize) % cellSize);
-                    // Wrap to center of cell
                     if (d > cellSize * 0.5f) d = cellSize - d;
                     if (d <= halfW) pixels[y * size + x] = color;
                 }

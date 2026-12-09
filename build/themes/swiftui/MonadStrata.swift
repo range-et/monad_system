@@ -16,88 +16,107 @@ public enum MonadStrata {
     // MARK: - Ground / type / structure (light / dark)
 
     public static let bg = _adaptive(
-        light: "#F2F4F7",
-        dark: "#0F1113"
+        light: "#F4F2EC",
+        dark: "#0D0D0C"
     )
     public static let layer01 = _adaptive(
-        light: "#ffffff",
-        dark: "#171A1E"
+        light: "#FAF9F5",
+        dark: "#151514"
     )
     public static let layer02 = _adaptive(
-        light: "#EDF1F5",
-        dark: "#1F242B"
+        light: "#EAE7DF",
+        dark: "#1E1E1C"
     )
     public static let layer03 = _adaptive(
-        light: "#E3E8EE",
-        dark: "#2A313A"
+        light: "#DDD9CE",
+        dark: "#282825"
     )
 
     public static let textPrimary = _adaptive(
-        light: "#141A22",
-        dark: "#EEF2F6"
+        light: "#121210",
+        dark: "#F2F0E8"
     )
     public static let textSecondary = _adaptive(
-        light: "#4F5A69",
-        dark: "#B6BFCC"
+        light: "#5A5A56",
+        dark: "#A6A49D"
     )
     public static let textDisabled = _adaptive(
-        light: "#7E8998",
-        dark: "#7D8794"
+        light: "#706E68",
+        dark: "#817F78"
     )
 
     public static let border = _adaptive(
-        light: "#BCC6D2",
-        dark: "#3A434F"
+        light: "#B8B4A8",
+        dark: "#383734"
     )
     public static let borderSubtle = _adaptive(
-        light: "#D8DFE7",
-        dark: "#2B323A"
+        light: "#D8D4C9",
+        dark: "#242421"
     )
 
     public static var overlay: Color {
         #if os(macOS)
         Color(nsColor: NSColor(name: nil, dynamicProvider: { appearance in
             let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return NSColor.black.withAlphaComponent(dark ? 0.65 : 0.24)
-        })!)
+            return NSColor.black.withAlphaComponent(dark ? 0.72 : 0.32)
+        }))
         #else
         Color(uiColor: UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor.black.withAlphaComponent(0.65)
-                : UIColor.black.withAlphaComponent(0.24)
+                ? UIColor.black.withAlphaComponent(0.72)
+                : UIColor.black.withAlphaComponent(0.32)
         })
         #endif
     }
 
     // MARK: - Signal (shared + hover states)
 
-    public static let interactive = Color(hex: "#1E88C8")
-    public static let interactiveHover = Color(hex: "#1973AA")
-    public static let interactiveActive = Color(hex: "#166696")
+    public static let interactive = Color(hex: "#3586E8")
+    public static let interactiveHover = Color(hex: "#2D71C5")
+    public static let interactiveActive = Color(hex: "#2764AE")
 
-    // MARK: - Status
+    // MARK: - Canonical signals
 
-    public static let info = Color(hex: "#2B9ED1")
-    public static let success = Color(hex: "#6EAD45")
-    public static let warning = Color(hex: "#D7A12A")
+    public static let info = Color(hex: "#3586E8")
+    public static let warning = Color(hex: "#E0A419")
+    public static let highlight = Color(hex: "#E0A419")
+    public static let start = Color(hex: "#2FA35E")
+    public static let success = Color(hex: "#2FA35E")
+    public static let end = Color(hex: "#9B6BE0")
     public static let error = Color(hex: "#E4002B")
+    public static let onError = Color(hex: "#FAF9F5")
+    public static let disabled = Color(hex: "#817F78")
 
-    public static let infoBg = info.opacity(0.10)
-    public static let successBg = success.opacity(0.10)
-    public static let warningBg = warning.opacity(0.10)
-    public static let errorBg = error.opacity(0.10)
+    // MARK: - Contrast-verified adaptive signal inks (WCAG AA >= 4.5:1)
 
-    // MARK: - Movement domain
-
-    public static let moveStart = Color(hex: "#4CAF50")
-    public static let moveHand = Color(hex: "#03A9F4")
-    public static let moveFoot = Color(hex: "#FFEB3B")
-    public static let moveFinish = Color(hex: "#9C27B0")
-
-    // MARK: - Misc
-
-    public static let highlight = Color(hex: "#FFEB3B")
-    public static let disabled = Color(hex: "#757575")
+    public static let interactiveText = _adaptive(
+        light: "#0047AB",
+        dark: "#3586E8"
+    )
+    public static let infoText = _adaptive(
+        light: "#0047AB",
+        dark: "#3586E8"
+    )
+    public static let warningText = _adaptive(
+        light: "#855600",
+        dark: "#E0A419"
+    )
+    public static let startText = _adaptive(
+        light: "#1A6B37",
+        dark: "#2FA35E"
+    )
+    public static let successText = _adaptive(
+        light: "#1A6B37",
+        dark: "#2FA35E"
+    )
+    public static let endText = _adaptive(
+        light: "#5E2D9C",
+        dark: "#9B6BE0"
+    )
+    public static let errorText = _adaptive(
+        light: "#C40024",
+        dark: "#FF5263"
+    )
 
     // MARK: - Adaptive helper
 
@@ -106,7 +125,7 @@ public enum MonadStrata {
         Color(nsColor: NSColor(name: nil, dynamicProvider: { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             return NSColor(hex: isDark ? dark : light)
-        })!)
+        }))
         #else
         Color(uiColor: UIColor { traits in
             UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)

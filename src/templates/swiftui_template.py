@@ -30,12 +30,18 @@ def create_swiftui_strata(
     support_success,
     support_warning,
     support_error,
+    start,
+    end,
+    error_text_dark="#FF5263",
+    interactive_text_light="#0047AB",
+    info_text_light="#0047AB",
+    success_text_light="#1A6B37",
+    warning_text_light="#855600",
+    start_text_light="#1A6B37",
+    end_text_light="#5E2D9C",
+    error_text_light="#C40024",
     highlight,
     disabled,
-    move_start,
-    move_hand,
-    move_foot,
-    move_finish,
 ):
     """Emit MonadStrata.swift — adaptive Color values aligned with --strata-*."""
 
@@ -104,7 +110,7 @@ public enum MonadStrata {{
         Color(nsColor: NSColor(name: nil, dynamicProvider: {{ appearance in
             let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             return NSColor.black.withAlphaComponent(dark ? {overlay_dark_alpha:.2f} : {overlay_light_alpha:.2f})
-        }})!)
+        }}))
         #else
         Color(uiColor: UIColor {{ traits in
             traits.userInterfaceStyle == .dark
@@ -120,29 +126,48 @@ public enum MonadStrata {{
     public static let interactiveHover = Color(hex: "{esc(interactive_hover)}")
     public static let interactiveActive = Color(hex: "{esc(interactive_active)}")
 
-    // MARK: - Status
+    // MARK: - Canonical signals
 
     public static let info = Color(hex: "{esc(support_info)}")
-    public static let success = Color(hex: "{esc(support_success)}")
     public static let warning = Color(hex: "{esc(support_warning)}")
-    public static let error = Color(hex: "{esc(support_error)}")
-
-    public static let infoBg = info.opacity(0.10)
-    public static let successBg = success.opacity(0.10)
-    public static let warningBg = warning.opacity(0.10)
-    public static let errorBg = error.opacity(0.10)
-
-    // MARK: - Movement domain
-
-    public static let moveStart = Color(hex: "{esc(move_start)}")
-    public static let moveHand = Color(hex: "{esc(move_hand)}")
-    public static let moveFoot = Color(hex: "{esc(move_foot)}")
-    public static let moveFinish = Color(hex: "{esc(move_finish)}")
-
-    // MARK: - Misc
-
     public static let highlight = Color(hex: "{esc(highlight)}")
+    public static let start = Color(hex: "{esc(start)}")
+    public static let success = Color(hex: "{esc(support_success)}")
+    public static let end = Color(hex: "{esc(end)}")
+    public static let error = Color(hex: "{esc(support_error)}")
+    public static let onError = Color(hex: "{esc(layer01_light)}")
     public static let disabled = Color(hex: "{esc(disabled)}")
+
+    // MARK: - Contrast-verified adaptive signal inks (WCAG AA >= 4.5:1)
+
+    public static let interactiveText = _adaptive(
+        light: "{esc(interactive_text_light)}",
+        dark: "{esc(interactive)}"
+    )
+    public static let infoText = _adaptive(
+        light: "{esc(info_text_light)}",
+        dark: "{esc(support_info)}"
+    )
+    public static let warningText = _adaptive(
+        light: "{esc(warning_text_light)}",
+        dark: "{esc(support_warning)}"
+    )
+    public static let startText = _adaptive(
+        light: "{esc(start_text_light)}",
+        dark: "{esc(start)}"
+    )
+    public static let successText = _adaptive(
+        light: "{esc(success_text_light)}",
+        dark: "{esc(support_success)}"
+    )
+    public static let endText = _adaptive(
+        light: "{esc(end_text_light)}",
+        dark: "{esc(end)}"
+    )
+    public static let errorText = _adaptive(
+        light: "{esc(error_text_light)}",
+        dark: "{esc(error_text_dark)}"
+    )
 
     // MARK: - Adaptive helper
 
@@ -151,7 +176,7 @@ public enum MonadStrata {{
         Color(nsColor: NSColor(name: nil, dynamicProvider: {{ appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             return NSColor(hex: isDark ? dark : light)
-        }})!)
+        }}))
         #else
         Color(uiColor: UIColor {{ traits in
             UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)

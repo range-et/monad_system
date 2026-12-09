@@ -1,0 +1,23 @@
+repos:
+  - repo: local
+    hooks:
+      - id: monad-format-check
+        name: Monad format check (ruff format + UTF-8)
+        entry: python3 -m tests.repo_checks format
+        language: system
+        pass_filenames: false
+      - id: monad-lint
+        name: Monad lint (ruff check)
+        entry: python3 -m tests.repo_checks lint
+        language: system
+        pass_filenames: false
+      - id: monad-typecheck
+        name: Monad static type check (mypy)
+        entry: python3 -m tests.repo_checks typecheck
+        language: system
+        pass_filenames: false
+      - id: monad-secret-scan
+        name: Monad secret scan (gitleaks)
+        entry: python3 -m tests.repo_checks scan-secrets
+        language: system
+        pass_filenames: false

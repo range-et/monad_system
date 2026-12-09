@@ -32,12 +32,14 @@ import json
 
 try:
     from PIL import Image, ImageDraw
+
     _PIL_OK = True
 except ImportError:  # pragma: no cover — Pillow already in requirements.txt
     _PIL_OK = False
 
 
 # ─── Color scheme ────────────────────────────────────────────────────────────
+
 
 def _popup_css(p):
     """Minimal CSS for hover-doc popups and the autocomplete detail pane."""
@@ -68,259 +70,233 @@ def _color_scheme(name, variant, p):
         border, border_subtle,
         interactive, interactive_hover, interactive_active,
         info, success, warning, error, highlight,
-        move_start, move_hand, move_foot, move_finish.
+        start, end.
 
     Sublime supports CSS-like color() adjusters — used for translucent washes
     so we don't have to pre-compute alpha hex.
     """
     return {
-        "name":   name,
+        "name": name,
         "author": "Monad System",
-        "variant": variant,           # "dark" or "light"
+        "variant": variant,  # "dark" or "light"
         # popup_css styles hover-doc tooltips and the LSP/auto-complete
         # detail pane. Sublime accepts a small CSS subset here.
         "popup_css": _popup_css(p),
         "variables": {
-            "bg":              p["bg"],
-            "layer01":         p["layer01"],
-            "layer02":         p["layer02"],
-            "layer03":         p["layer03"],
-            "text_primary":    p["text_primary"],
-            "text_secondary":  p["text_secondary"],
-            "text_disabled":   p["text_disabled"],
-            "border":          p["border"],
-            "border_subtle":   p["border_subtle"],
-            "interactive":     p["interactive"],
-            "interactive_hover":  p["interactive_hover"],
+            "bg": p["bg"],
+            "layer01": p["layer01"],
+            "layer02": p["layer02"],
+            "layer03": p["layer03"],
+            "text_primary": p["text_primary"],
+            "text_secondary": p["text_secondary"],
+            "text_disabled": p["text_disabled"],
+            "border": p["border"],
+            "border_subtle": p["border_subtle"],
+            "interactive": p["interactive"],
+            "interactive_hover": p["interactive_hover"],
             "interactive_active": p["interactive_active"],
-            "info":      p["info"],
-            "success":   p["success"],
-            "warning":   p["warning"],
-            "error":     p["error"],
+            "info": p["info"],
+            "success": p["success"],
+            "warning": p["warning"],
+            "error": p["error"],
             "highlight": p["highlight"],
-            "move_start":  p["move_start"],
-            "move_hand":   p["move_hand"],
-            "move_foot":   p["move_foot"],
-            "move_finish": p["move_finish"],
+            "start": p["start"],
+            "end": p["end"],
         },
         # Editor canvas + gutter + diagnostics
         "globals": {
-            "background":                "var(bg)",
-            "foreground":                "var(text_primary)",
-            "invisibles":                "color(var(text_disabled) alpha(0.4))",
-            "caret":                     "var(interactive)",
-            "block_caret":               "var(interactive)",
-            "line_highlight":            "var(layer01)",
-            "misspelling":               "var(error)",
-            "fold_marker":               "var(highlight)",
-            "minimap_border":            "var(border)",
-            "accent":                    "var(interactive)",
-            "gutter":                    "var(bg)",
-            "gutter_foreground":         "var(text_disabled)",
+            "background": "var(bg)",
+            "foreground": "var(text_primary)",
+            "invisibles": "color(var(text_disabled) alpha(0.4))",
+            "caret": "var(interactive)",
+            "block_caret": "var(interactive)",
+            "line_highlight": "var(layer01)",
+            "misspelling": "var(error)",
+            "fold_marker": "var(highlight)",
+            "minimap_border": "var(border)",
+            "accent": "var(interactive)",
+            "gutter": "var(bg)",
+            "gutter_foreground": "var(text_disabled)",
             "gutter_foreground_highlight": "var(text_primary)",
-            "line_diff_added":           "var(success)",
-            "line_diff_modified":        "var(interactive)",
-            "line_diff_deleted":         "var(error)",
-            "selection":                 "color(var(interactive) alpha(0.25))",
-            "selection_foreground":      "var(text_primary)",
-            "selection_border":          "var(interactive)",
-            "selection_border_width":    "0",
-            "inactive_selection":        "color(var(interactive) alpha(0.15))",
+            "line_diff_added": "var(success)",
+            "line_diff_modified": "var(interactive)",
+            "line_diff_deleted": "var(error)",
+            "selection": "color(var(interactive) alpha(0.25))",
+            "selection_foreground": "var(text_primary)",
+            "selection_border": "var(interactive)",
+            "selection_border_width": "0",
+            "inactive_selection": "color(var(interactive) alpha(0.15))",
             "inactive_selection_foreground": "var(text_secondary)",
-            "highlight":                 "var(warning)",
-            "find_highlight":            "color(var(warning) alpha(0.35))",
+            "highlight": "var(warning)",
+            "find_highlight": "color(var(warning) alpha(0.35))",
             "find_highlight_foreground": "var(text_primary)",
-            "guide":                     "var(border_subtle)",
-            "active_guide":              "var(interactive)",
-            "stack_guide":               "var(border)",
-            "shadow":                    "color(black alpha(0.4))",
-            "brackets_options":          "underline",
-            "brackets_foreground":       "var(interactive)",
-            "bracket_contents_options":  "underline",
+            "guide": "var(border_subtle)",
+            "active_guide": "var(interactive)",
+            "stack_guide": "var(border)",
+            "shadow": "color(black alpha(0.4))",
+            "brackets_options": "underline",
+            "brackets_foreground": "var(interactive)",
+            "bracket_contents_options": "underline",
             "bracket_contents_foreground": "var(interactive)",
-            "tags_options":              "stippled_underline",
-            "tags_foreground":           "var(interactive)",
+            "tags_options": "stippled_underline",
+            "tags_foreground": "var(interactive)",
         },
         # Syntax rules — TextMate-style scopes
         "rules": [
-            {"name": "Comment",
-             "scope": "comment, punctuation.definition.comment",
-             "foreground": "var(text_disabled)",
-             "font_style": "italic"},
-
-            {"name": "String",
-             "scope": "string - string.unquoted.heredoc",
-             "foreground": "var(success)"},
-            {"name": "String — regexp",
-             "scope": "string.regexp",
-             "foreground": "var(success)"},
-            {"name": "String — escape",
-             "scope": "constant.character.escape",
-             "foreground": "var(info)"},
-            {"name": "String — interpolation",
-             "scope": "punctuation.section.interpolation, "
-                      "meta.interpolation",
-             "foreground": "var(info)"},
-
-            {"name": "Number / boolean / constant",
-             "scope": "constant.numeric, constant.language",
-             "foreground": "var(warning)"},
-            {"name": "Constant — user",
-             "scope": "constant.other, variable.other.constant",
-             "foreground": "var(highlight)"},
-
-            {"name": "Keyword",
-             "scope": "keyword, keyword.control, storage, "
-                      "storage.type, storage.modifier",
-             "foreground": "var(interactive)"},
-            {"name": "Keyword — control flow",
-             "scope": "keyword.control.flow, keyword.control.return, "
-                      "keyword.control.trycatch",
-             "foreground": "var(interactive)",
-             "font_style": "italic"},
-            {"name": "Operator",
-             "scope": "keyword.operator",
-             "foreground": "var(text_secondary)"},
-            {"name": "Logical operator",
-             "scope": "keyword.operator.logical, "
-                      "keyword.operator.comparison",
-             "foreground": "var(interactive)"},
-
-            {"name": "Function definition",
-             "scope": "entity.name.function",
-             "foreground": "var(info)"},
-            {"name": "Function call",
-             "scope": "variable.function, meta.function-call",
-             "foreground": "var(info)"},
-            {"name": "Function parameter",
-             "scope": "variable.parameter",
-             "foreground": "var(text_secondary)",
-             "font_style": "italic"},
-
-            {"name": "Type / class",
-             "scope": "entity.name.type, entity.name.class, "
-                      "entity.name.struct, entity.name.enum, "
-                      "entity.name.interface, entity.name.trait, "
-                      "support.type, support.class",
-             "foreground": "var(interactive_hover)"},
-            {"name": "Inherited class",
-             "scope": "entity.other.inherited-class",
-             "foreground": "var(interactive_hover)",
-             "font_style": "italic"},
-
-            {"name": "Variable",
-             "scope": "variable, variable.other",
-             "foreground": "var(text_primary)"},
-            {"name": "Self / this",
-             "scope": "variable.language",
-             "foreground": "var(interactive)",
-             "font_style": "italic"},
-            {"name": "Property",
-             "scope": "variable.other.property, support.variable.property",
-             "foreground": "var(text_secondary)"},
-            {"name": "Attribute / object key",
-             "scope": "entity.other.attribute-name, "
-                      "meta.object-literal.key, "
-                      "support.type.property-name",
-             "foreground": "var(info)"},
-
-            {"name": "Punctuation",
-             "scope": "punctuation.separator, punctuation.terminator, "
-                      "punctuation.accessor",
-             "foreground": "var(text_disabled)"},
-            {"name": "Brackets",
-             "scope": "punctuation.definition.brackets, "
-                      "punctuation.section, meta.brace",
-             "foreground": "var(text_secondary)"},
-
-            {"name": "Decorator / annotation",
-             "scope": "meta.annotation, punctuation.definition.annotation, "
-                      "entity.name.function.decorator",
-             "foreground": "var(move_finish)"},
-
-            {"name": "Module / namespace",
-             "scope": "entity.name.namespace, entity.name.module, "
-                      "support.module",
-             "foreground": "var(info)"},
-            {"name": "Import path",
-             "scope": "meta.import string, meta.require string",
-             "foreground": "var(success)"},
-
+            {
+                "name": "Comment",
+                "scope": "comment, punctuation.definition.comment",
+                "foreground": "var(text_disabled)",
+                "font_style": "italic",
+            },
+            {"name": "String", "scope": "string - string.unquoted.heredoc", "foreground": "var(success)"},
+            {"name": "String — regexp", "scope": "string.regexp", "foreground": "var(success)"},
+            {"name": "String — escape", "scope": "constant.character.escape", "foreground": "var(info)"},
+            {
+                "name": "String — interpolation",
+                "scope": "punctuation.section.interpolation, meta.interpolation",
+                "foreground": "var(info)",
+            },
+            {
+                "name": "Number / boolean / constant",
+                "scope": "constant.numeric, constant.language",
+                "foreground": "var(warning)",
+            },
+            {
+                "name": "Constant — user",
+                "scope": "constant.other, variable.other.constant",
+                "foreground": "var(highlight)",
+            },
+            {
+                "name": "Keyword",
+                "scope": "keyword, keyword.control, storage, storage.type, storage.modifier",
+                "foreground": "var(interactive)",
+            },
+            {
+                "name": "Keyword — control flow",
+                "scope": "keyword.control.flow, keyword.control.return, keyword.control.trycatch",
+                "foreground": "var(interactive)",
+                "font_style": "italic",
+            },
+            {"name": "Operator", "scope": "keyword.operator", "foreground": "var(text_secondary)"},
+            {
+                "name": "Logical operator",
+                "scope": "keyword.operator.logical, keyword.operator.comparison",
+                "foreground": "var(interactive)",
+            },
+            {"name": "Function definition", "scope": "entity.name.function", "foreground": "var(info)"},
+            {"name": "Function call", "scope": "variable.function, meta.function-call", "foreground": "var(info)"},
+            {
+                "name": "Function parameter",
+                "scope": "variable.parameter",
+                "foreground": "var(text_secondary)",
+                "font_style": "italic",
+            },
+            {
+                "name": "Type / class",
+                "scope": "entity.name.type, entity.name.class, "
+                "entity.name.struct, entity.name.enum, "
+                "entity.name.interface, entity.name.trait, "
+                "support.type, support.class",
+                "foreground": "var(interactive_hover)",
+            },
+            {
+                "name": "Inherited class",
+                "scope": "entity.other.inherited-class",
+                "foreground": "var(interactive_hover)",
+                "font_style": "italic",
+            },
+            {"name": "Variable", "scope": "variable, variable.other", "foreground": "var(text_primary)"},
+            {
+                "name": "Self / this",
+                "scope": "variable.language",
+                "foreground": "var(interactive)",
+                "font_style": "italic",
+            },
+            {
+                "name": "Property",
+                "scope": "variable.other.property, support.variable.property",
+                "foreground": "var(text_secondary)",
+            },
+            {
+                "name": "Attribute / object key",
+                "scope": "entity.other.attribute-name, meta.object-literal.key, support.type.property-name",
+                "foreground": "var(info)",
+            },
+            {
+                "name": "Punctuation",
+                "scope": "punctuation.separator, punctuation.terminator, punctuation.accessor",
+                "foreground": "var(text_disabled)",
+            },
+            {
+                "name": "Brackets",
+                "scope": "punctuation.definition.brackets, punctuation.section, meta.brace",
+                "foreground": "var(text_secondary)",
+            },
+            {
+                "name": "Decorator / annotation",
+                "scope": "meta.annotation, punctuation.definition.annotation, entity.name.function.decorator",
+                "foreground": "var(end)",
+            },
+            {
+                "name": "Module / namespace",
+                "scope": "entity.name.namespace, entity.name.module, support.module",
+                "foreground": "var(info)",
+            },
+            {"name": "Import path", "scope": "meta.import string, meta.require string", "foreground": "var(success)"},
             # HTML / XML
-            {"name": "HTML tag",
-             "scope": "entity.name.tag",
-             "foreground": "var(interactive)"},
-            {"name": "HTML attribute",
-             "scope": "entity.other.attribute-name.html",
-             "foreground": "var(info)"},
-            {"name": "HTML/XML tag punctuation",
-             "scope": "punctuation.definition.tag",
-             "foreground": "var(border)"},
-
+            {"name": "HTML tag", "scope": "entity.name.tag", "foreground": "var(interactive)"},
+            {"name": "HTML attribute", "scope": "entity.other.attribute-name.html", "foreground": "var(info)"},
+            {"name": "HTML/XML tag punctuation", "scope": "punctuation.definition.tag", "foreground": "var(border)"},
             # CSS
-            {"name": "CSS selector",
-             "scope": "entity.name.tag.css, "
-                      "entity.other.attribute-name.class.css, "
-                      "entity.other.attribute-name.id.css",
-             "foreground": "var(interactive)"},
-            {"name": "CSS property",
-             "scope": "support.type.property-name.css",
-             "foreground": "var(info)"},
-            {"name": "CSS unit / color",
-             "scope": "constant.other.color.rgb-value.css, "
-                      "keyword.other.unit.css, constant.numeric.css",
-             "foreground": "var(warning)"},
-            {"name": "CSS custom property",
-             "scope": "variable.css, variable.scss",
-             "foreground": "var(highlight)"},
-            {"name": "CSS at-rule",
-             "scope": "keyword.control.at-rule",
-             "foreground": "var(move_finish)"},
-
+            {
+                "name": "CSS selector",
+                "scope": "entity.name.tag.css, "
+                "entity.other.attribute-name.class.css, "
+                "entity.other.attribute-name.id.css",
+                "foreground": "var(interactive)",
+            },
+            {"name": "CSS property", "scope": "support.type.property-name.css", "foreground": "var(info)"},
+            {
+                "name": "CSS unit / color",
+                "scope": "constant.other.color.rgb-value.css, keyword.other.unit.css, constant.numeric.css",
+                "foreground": "var(warning)",
+            },
+            {"name": "CSS custom property", "scope": "variable.css, variable.scss", "foreground": "var(highlight)"},
+            {"name": "CSS at-rule", "scope": "keyword.control.at-rule", "foreground": "var(end)"},
             # Markdown
-            {"name": "Markdown heading",
-             "scope": "markup.heading, "
-                      "punctuation.definition.heading",
-             "foreground": "var(interactive)",
-             "font_style": "bold"},
-            {"name": "Markdown bold",
-             "scope": "markup.bold",
-             "foreground": "var(text_primary)",
-             "font_style": "bold"},
-            {"name": "Markdown italic",
-             "scope": "markup.italic",
-             "foreground": "var(text_primary)",
-             "font_style": "italic"},
-            {"name": "Markdown code",
-             "scope": "markup.raw.inline, markup.raw.block",
-             "foreground": "var(success)"},
-            {"name": "Markdown link text",
-             "scope": "markup.underline.link, string.other.link.title",
-             "foreground": "var(info)"},
-            {"name": "Markdown blockquote",
-             "scope": "markup.quote",
-             "foreground": "var(text_disabled)",
-             "font_style": "italic"},
-
+            {
+                "name": "Markdown heading",
+                "scope": "markup.heading, punctuation.definition.heading",
+                "foreground": "var(interactive)",
+                "font_style": "bold",
+            },
+            {"name": "Markdown bold", "scope": "markup.bold", "foreground": "var(text_primary)", "font_style": "bold"},
+            {
+                "name": "Markdown italic",
+                "scope": "markup.italic",
+                "foreground": "var(text_primary)",
+                "font_style": "italic",
+            },
+            {"name": "Markdown code", "scope": "markup.raw.inline, markup.raw.block", "foreground": "var(success)"},
+            {
+                "name": "Markdown link text",
+                "scope": "markup.underline.link, string.other.link.title",
+                "foreground": "var(info)",
+            },
+            {
+                "name": "Markdown blockquote",
+                "scope": "markup.quote",
+                "foreground": "var(text_disabled)",
+                "font_style": "italic",
+            },
             # Diff
-            {"name": "Diff added",
-             "scope": "markup.inserted",
-             "foreground": "var(success)"},
-            {"name": "Diff removed",
-             "scope": "markup.deleted",
-             "foreground": "var(error)"},
-            {"name": "Diff changed",
-             "scope": "markup.changed",
-             "foreground": "var(interactive)"},
-
+            {"name": "Diff added", "scope": "markup.inserted", "foreground": "var(success)"},
+            {"name": "Diff removed", "scope": "markup.deleted", "foreground": "var(error)"},
+            {"name": "Diff changed", "scope": "markup.changed", "foreground": "var(interactive)"},
             # Errors
-            {"name": "Invalid",
-             "scope": "invalid, invalid.illegal",
-             "foreground": "var(error)"},
-            {"name": "Deprecated",
-             "scope": "invalid.deprecated",
-             "foreground": "var(warning)",
-             "font_style": "italic"},
+            {"name": "Invalid", "scope": "invalid, invalid.illegal", "foreground": "var(error)"},
+            {"name": "Deprecated", "scope": "invalid.deprecated", "foreground": "var(warning)", "font_style": "italic"},
         ],
     }
 
@@ -331,6 +307,7 @@ def create_sublime_color_scheme(name, variant, palette):
 
 
 # ─── UI theme (.sublime-theme) ───────────────────────────────────────────────
+
 
 def _ui_theme(name, palette, variant="dark", texture_id="dot"):
     """
@@ -348,7 +325,7 @@ def _ui_theme(name, palette, variant="dark", texture_id="dot"):
     """
     p = palette
     tex_path = f"Monad/textures/{texture_id}.png"
-    is_dark  = (variant == "dark")
+    is_dark = variant == "dark"
     # Light icons on dark surfaces, dark icons on light surfaces.
     dark_content = is_dark
 
@@ -357,266 +334,263 @@ def _ui_theme(name, palette, variant="dark", texture_id="dot"):
         # we override its colors below but inherit its rule shapes.
         "extends": "Adaptive.sublime-theme",
         "variables": {
-            "bg":             p["bg"],
-            "layer01":        p["layer01"],
-            "layer02":        p["layer02"],
-            "layer03":        p["layer03"],
-            "text_primary":   p["text_primary"],
+            "bg": p["bg"],
+            "layer01": p["layer01"],
+            "layer02": p["layer02"],
+            "layer03": p["layer03"],
+            "text_primary": p["text_primary"],
             "text_secondary": p["text_secondary"],
-            "text_disabled":  p["text_disabled"],
-            "border":         p["border"],
-            "border_subtle":  p["border_subtle"],
-            "interactive":    p["interactive"],
-            "success":        p["success"],
-            "warning":        p["warning"],
-            "error":          p["error"],
+            "text_disabled": p["text_disabled"],
+            "border": p["border"],
+            "border_subtle": p["border_subtle"],
+            "interactive": p["interactive"],
+            "info": p["info"],
+            "success": p["success"],
+            "warning": p["warning"],
+            "error": p["error"],
+            "highlight": p["highlight"],
+            "start": p["start"],
+            "end": p["end"],
         },
         "rules": [
             # ── Sidebar (textured layer behind the tinted base) ──────────
             {
                 "class": "sidebar_container",
-                "layer0.tint":    "var(layer01)",
+                "layer0.tint": "var(layer01)",
                 "layer0.opacity": 1.0,
                 "layer1.texture": tex_path,
-                "layer1.tint":    "var(text_disabled)",
+                "layer1.tint": "var(text_disabled)",
                 "layer1.opacity": 0.08,
                 "content_margin": [0, 0, 0, 0],
             },
             {
                 "class": "sidebar_tree",
-                "row_padding":   [8, 4],
-                "indent":        12,
-                "spacer_rows":   True,
-                "dark_content":  dark_content,
+                "row_padding": [8, 4],
+                "indent": 12,
+                "spacer_rows": True,
+                "dark_content": dark_content,
             },
             {
                 "class": "tree_row",
                 "layer0.opacity": 0.0,
             },
             {
-                "class": "tree_row", "attributes": ["hover"],
-                "layer0.tint":    "var(layer02)",
+                "class": "tree_row",
+                "attributes": ["hover"],
+                "layer0.tint": "var(layer02)",
                 "layer0.opacity": 1.0,
             },
             {
-                "class": "tree_row", "attributes": ["selected"],
-                "layer0.tint":    "var(layer03)",
+                "class": "tree_row",
+                "attributes": ["selected"],
+                "layer0.tint": "var(layer03)",
                 "layer0.opacity": 1.0,
             },
             {
                 "class": "sidebar_label",
-                "color":        "var(text_secondary)",
-                "font.size":    12,
+                "color": "var(text_secondary)",
+                "font.size": 12,
             },
             {
-                "class": "sidebar_label", "parents": [
-                    {"class": "tree_row", "attributes": ["selected"]}
-                ],
+                "class": "sidebar_label",
+                "parents": [{"class": "tree_row", "attributes": ["selected"]}],
                 "color": "var(text_primary)",
             },
             {
                 "class": "sidebar_heading",
-                "color":          "var(text_disabled)",
-                "font.size":      11,
-                "font.bold":      False,
-                "case":           "upper",
+                "color": "var(text_disabled)",
+                "font.size": 11,
+                "font.bold": False,
+                "case": "upper",
             },
-
             # ── Tab bar ──────────────────────────────────────────────────
             {
                 "class": "tabset_control",
-                "layer0.tint":    "var(layer01)",
+                "layer0.tint": "var(layer01)",
                 "layer0.opacity": 1.0,
-                "tab_height":     30,
-                "tab_overlap":    0,
-                "tab_min_width":  120,
+                "tab_height": 30,
+                "tab_overlap": 0,
+                "tab_min_width": 120,
             },
             {
                 "class": "tab_control",
-                "layer0.tint":    "var(layer01)",
+                "layer0.tint": "var(layer01)",
                 "layer0.opacity": 1.0,
                 "content_margin": [12, 6, 12, 6],
             },
             {
-                "class": "tab_control", "attributes": ["selected"],
-                "layer0.tint":    "var(bg)",
+                "class": "tab_control",
+                "attributes": ["selected"],
+                "layer0.tint": "var(bg)",
                 "layer0.opacity": 1.0,
             },
             {
-                "class": "tab_control", "attributes": ["hover"],
-                "layer0.tint":    "var(layer02)",
+                "class": "tab_control",
+                "attributes": ["hover"],
+                "layer0.tint": "var(layer02)",
                 "layer0.opacity": 1.0,
             },
             {
                 "class": "tab_label",
-                "color":          "var(text_disabled)",
-                "font.size":      12,
+                "color": "var(text_disabled)",
+                "font.size": 12,
             },
             {
-                "class": "tab_label", "parents": [
-                    {"class": "tab_control", "attributes": ["selected"]}
-                ],
+                "class": "tab_label",
+                "parents": [{"class": "tab_control", "attributes": ["selected"]}],
                 "color": "var(text_primary)",
             },
-
             # ── Status bar ───────────────────────────────────────────────
             {
                 "class": "status_bar",
-                "layer0.tint":    "var(interactive)",
+                "layer0.tint": "var(interactive)",
                 "layer0.opacity": 1.0,
                 "content_margin": [8, 4, 8, 4],
             },
             {
-                "class": "label_control", "parents": [
-                    {"class": "status_bar"}
-                ],
+                "class": "label_control",
+                "parents": [{"class": "status_bar"}],
                 "color": "var(bg)",
                 "font.size": 11,
             },
-
             # ── Title bar ────────────────────────────────────────────────
             {
                 "class": "title_bar",
-                "fg":             "var(text_primary)",
-                "bg":             "var(bg)",
+                "fg": "var(text_primary)",
+                "bg": "var(bg)",
             },
-
             # ── Quick panel / overlay ────────────────────────────────────
             {
                 "class": "overlay_control",
-                "layer0.tint":    "var(layer01)",
+                "layer0.tint": "var(layer01)",
                 "layer0.opacity": 1.0,
                 "content_margin": [0, 0, 0, 0],
             },
             {
                 "class": "quick_panel",
-                "row_padding":    [8, 6],
+                "row_padding": [8, 6],
             },
             {
                 "class": "quick_panel_row",
                 "layer0.opacity": 0.0,
             },
             {
-                "class": "quick_panel_row", "attributes": ["selected"],
-                "layer0.tint":    "var(layer03)",
+                "class": "quick_panel_row",
+                "attributes": ["selected"],
+                "layer0.tint": "var(layer03)",
                 "layer0.opacity": 1.0,
             },
             {
                 "class": "quick_panel_label",
-                "color":            "var(text_secondary)",
-                "fg_blend":         False,
-                "match_fg":         "var(interactive)",
-                "selected_fg":      "var(text_primary)",
-                "selected_match_fg":"var(interactive)",
+                "color": "var(text_secondary)",
+                "fg_blend": False,
+                "match_fg": "var(interactive)",
+                "selected_fg": "var(text_primary)",
+                "selected_match_fg": "var(interactive)",
             },
-
             # ── Console / output panels ──────────────────────────────────
             {
                 "class": "console",
-                "layer0.tint":    "var(bg)",
+                "layer0.tint": "var(bg)",
                 "layer0.opacity": 1.0,
             },
-
             # ── Scroll bars ──────────────────────────────────────────────
             {
                 "class": "scroll_bar_control",
-                "layer0.tint":    "var(bg)",
+                "layer0.tint": "var(bg)",
                 "layer0.opacity": 1.0,
             },
             {
                 "class": "puck_control",
-                "layer0.tint":    "var(border)",
+                "layer0.tint": "var(border)",
                 "layer0.opacity": 1.0,
             },
             {
-                "class": "puck_control", "attributes": ["hover"],
-                "layer0.tint":    "var(text_disabled)",
+                "class": "puck_control",
+                "attributes": ["hover"],
+                "layer0.tint": "var(text_disabled)",
                 "layer0.opacity": 1.0,
             },
-
             # ── Find panel ───────────────────────────────────────────────
             {
                 "class": "panel_control",
-                "layer0.tint":    "var(layer01)",
+                "layer0.tint": "var(layer01)",
                 "layer0.opacity": 1.0,
                 "content_margin": [8, 8, 8, 8],
             },
             {
                 "class": "text_line_control",
-                "layer0.tint":    "var(layer02)",
+                "layer0.tint": "var(layer02)",
                 "layer0.opacity": 1.0,
                 "content_margin": [6, 4, 6, 4],
             },
-
             # ── Buttons ──────────────────────────────────────────────────
             {
                 "class": "icon_button_control",
-                "layer0.tint":    "var(layer02)",
+                "layer0.tint": "var(layer02)",
                 "layer0.opacity": 1.0,
                 "content_margin": [6, 4],
             },
             {
-                "class": "icon_button_control", "attributes": ["hover"],
-                "layer0.tint":    "var(layer03)",
+                "class": "icon_button_control",
+                "attributes": ["hover"],
+                "layer0.tint": "var(layer03)",
             },
             {
-                "class": "icon_button_control", "attributes": ["pressed"],
-                "layer0.tint":    "var(interactive)",
+                "class": "icon_button_control",
+                "attributes": ["pressed"],
+                "layer0.tint": "var(interactive)",
             },
-
             # ── Sheet container (frame around editor sheets) ─────────────
             {
                 "class": "sheet_container_control",
-                "layer0.tint":    "var(bg)",
+                "layer0.tint": "var(bg)",
                 "layer0.opacity": 1.0,
             },
-
             # ── Mini-map ─────────────────────────────────────────────────
             {
                 "class": "mini_map_control",
-                "viewport_color":           "color(var(interactive) alpha(0.30))",
-                "viewport_outline_color":   "color(var(interactive) alpha(0.50))",
+                "viewport_color": "color(var(interactive) alpha(0.30))",
+                "viewport_outline_color": "color(var(interactive) alpha(0.50))",
             },
-
             # ── Auto-complete popup ──────────────────────────────────────
             {
                 "class": "auto_complete",
-                "layer0.tint":    "var(layer01)",
+                "layer0.tint": "var(layer01)",
                 "layer0.opacity": 1.0,
-                "row_padding":    [10, 6],
-                "tint_index":     0,
-                "dark_content":   dark_content,
+                "row_padding": [10, 6],
+                "tint_index": 0,
+                "dark_content": dark_content,
             },
             {
                 "class": "auto_complete_label",
-                "fg":               "var(text_secondary)",
-                "match_fg":         "var(interactive)",
-                "selected_fg":      "var(text_primary)",
-                "selected_match_fg":"var(interactive)",
+                "fg": "var(text_secondary)",
+                "match_fg": "var(interactive)",
+                "selected_fg": "var(text_primary)",
+                "selected_match_fg": "var(interactive)",
             },
             {
                 "class": "auto_complete_detail_pane",
-                "layer0.tint":    "var(layer02)",
+                "layer0.tint": "var(layer02)",
                 "layer0.opacity": 1.0,
             },
             {
                 "class": "auto_complete_info_label",
-                "fg":             "var(text_disabled)",
+                "fg": "var(text_disabled)",
             },
             {
                 "class": "auto_complete_info_key",
-                "fg":             "var(text_disabled)",
+                "fg": "var(text_disabled)",
             },
             {
                 "class": "auto_complete_info_value",
-                "fg":             "var(text_secondary)",
+                "fg": "var(text_secondary)",
             },
             {
                 "class": "auto_complete_hint",
-                "color":          "var(text_disabled)",
-                "font.italic":    True,
+                "color": "var(text_disabled)",
+                "font.italic": True,
             },
-
             # ── Kind-icon badges (autocomplete left rail) ────────────────
             #   The "kind" badges are the colored letter chips next to each
             #   completion item. Tinted via interactive/info/success/etc.
@@ -625,47 +599,35 @@ def _ui_theme(name, palette, variant="dark", texture_id="dot"):
                 "layer0.opacity": 1.0,
                 "content_margin": [3, 0, 3, 0],
             },
-            {"class": "kind_label_control",
-             "color": "var(bg)", "font.bold": True},
-
-            {"class": "kind_function_control",
-             "layer0.tint": "var(interactive)", "layer0.opacity": 1.0},
-            {"class": "kind_keyword_control",
-             "layer0.tint": "var(interactive)", "layer0.opacity": 1.0},
-            {"class": "kind_namespace_control",
-             "layer0.tint": "var(info)", "layer0.opacity": 1.0},
-            {"class": "kind_navigation_control",
-             "layer0.tint": "var(info)", "layer0.opacity": 1.0},
-            {"class": "kind_markup_control",
-             "layer0.tint": "var(success)", "layer0.opacity": 1.0},
-            {"class": "kind_snippet_control",
-             "layer0.tint": "var(success)", "layer0.opacity": 1.0},
-            {"class": "kind_type_control",
-             "layer0.tint": "var(warning)", "layer0.opacity": 1.0},
-            {"class": "kind_variable_control",
-             "layer0.tint": "var(text_secondary)", "layer0.opacity": 1.0},
-            {"class": "kind_ambiguous_control",
-             "layer0.tint": "var(text_disabled)", "layer0.opacity": 1.0},
-
+            {"class": "kind_label_control", "color": "var(bg)", "font.bold": True},
+            {"class": "kind_function_control", "layer0.tint": "var(interactive)", "layer0.opacity": 1.0},
+            {"class": "kind_keyword_control", "layer0.tint": "var(interactive)", "layer0.opacity": 1.0},
+            {"class": "kind_namespace_control", "layer0.tint": "var(info)", "layer0.opacity": 1.0},
+            {"class": "kind_navigation_control", "layer0.tint": "var(info)", "layer0.opacity": 1.0},
+            {"class": "kind_markup_control", "layer0.tint": "var(success)", "layer0.opacity": 1.0},
+            {"class": "kind_snippet_control", "layer0.tint": "var(success)", "layer0.opacity": 1.0},
+            {"class": "kind_type_control", "layer0.tint": "var(warning)", "layer0.opacity": 1.0},
+            {"class": "kind_variable_control", "layer0.tint": "var(text_secondary)", "layer0.opacity": 1.0},
+            {"class": "kind_ambiguous_control", "layer0.tint": "var(text_disabled)", "layer0.opacity": 1.0},
             # ── Tooltips / hover popups ──────────────────────────────────
             #   popup_control is the window; its inner HTML is styled by
             #   the color scheme's popup_css.
             {
                 "class": "popup_control",
-                "layer0.tint":    "var(layer01)",
+                "layer0.tint": "var(layer01)",
                 "layer0.opacity": 1.0,
                 "content_margin": [1, 1, 1, 1],
             },
-
             # ── Menu (File/Edit/… on Windows + Linux; macOS uses native) ─
             {
                 "class": "menu",
-                "layer0.tint":    "var(layer01)",
+                "layer0.tint": "var(layer01)",
                 "layer0.opacity": 1.0,
             },
             {
-                "class": "label_control", "parents": [{"class": "menu"}],
-                "color":          "var(text_primary)",
+                "class": "label_control",
+                "parents": [{"class": "menu"}],
+                "color": "var(text_primary)",
             },
         ],
     }
@@ -678,6 +640,7 @@ def create_sublime_ui_theme(name, palette, variant="dark", texture_id="dot"):
 
 # ─── Texture PNG generation ──────────────────────────────────────────────────
 
+
 def create_sublime_texture_png(texture_def):
     """
     Render a single tiled texture as PNG bytes from a Texture entry in
@@ -688,15 +651,15 @@ def create_sublime_texture_png(texture_def):
     if not _PIL_OK:
         raise RuntimeError("Pillow is required to render Sublime textures")
 
-    tid     = texture_def["id"]
-    spacing = int(round(texture_def.get("spacing", 12)))
+    tid = texture_def["id"]
+    spacing = round(texture_def.get("spacing", 12))
     opacity = float(texture_def.get("opacity", 0.6))
-    alpha   = max(0, min(255, int(round(opacity * 255))))
-    sw      = max(1, int(round(texture_def.get("stroke_width", 1))))
+    alpha = max(0, min(255, round(opacity * 255)))
+    sw = max(1, round(texture_def.get("stroke_width", 1)))
 
-    img  = Image.new("RGBA", (spacing, spacing), (0, 0, 0, 0))
+    img = Image.new("RGBA", (spacing, spacing), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    ink  = (0, 0, 0, alpha)
+    ink = (0, 0, 0, alpha)
 
     if tid == "dot":
         r = texture_def.get("radius", 1.5)
@@ -723,8 +686,7 @@ def create_sublime_texture_png(texture_def):
     elif tid == "hatch-fwd":
         # forward diagonal /  — also draw wrap-around copies for seamless tile
         draw.line([(-1, spacing + 1), (spacing + 1, -1)], fill=ink, width=sw)
-        draw.line([(spacing - 1, spacing + 1), (spacing * 2 + 1, -1)],
-                  fill=ink, width=sw)
+        draw.line([(spacing - 1, spacing + 1), (spacing * 2 + 1, -1)], fill=ink, width=sw)
 
     elif tid == "hatch-bwd":
         # backward diagonal \
@@ -743,41 +705,54 @@ def create_sublime_texture_png(texture_def):
 
 # ─── Palette builders ────────────────────────────────────────────────────────
 
+
 def build_sublime_palette(
-    bg, layer01, layer02, layer03,
-    text_primary, text_secondary, text_disabled,
-    border, border_subtle,
-    interactive, interactive_hover, interactive_active,
-    info, success, warning, error, highlight,
-    move_start, move_hand, move_foot, move_finish,
+    bg,
+    layer01,
+    layer02,
+    layer03,
+    text_primary,
+    text_secondary,
+    text_disabled,
+    border,
+    border_subtle,
+    interactive,
+    interactive_hover,
+    interactive_active,
+    info,
+    success,
+    warning,
+    error,
+    highlight,
+    start,
+    end,
 ):
     """Assemble the flat palette dict consumed by _color_scheme / _ui_theme."""
     return {
-        "bg":              bg,
-        "layer01":         layer01,
-        "layer02":         layer02,
-        "layer03":         layer03,
-        "text_primary":    text_primary,
-        "text_secondary":  text_secondary,
-        "text_disabled":   text_disabled,
-        "border":          border,
-        "border_subtle":   border_subtle,
-        "interactive":          interactive,
-        "interactive_hover":    interactive_hover,
-        "interactive_active":   interactive_active,
-        "info":      info,
-        "success":   success,
-        "warning":   warning,
-        "error":     error,
+        "bg": bg,
+        "layer01": layer01,
+        "layer02": layer02,
+        "layer03": layer03,
+        "text_primary": text_primary,
+        "text_secondary": text_secondary,
+        "text_disabled": text_disabled,
+        "border": border,
+        "border_subtle": border_subtle,
+        "interactive": interactive,
+        "interactive_hover": interactive_hover,
+        "interactive_active": interactive_active,
+        "info": info,
+        "success": success,
+        "warning": warning,
+        "error": error,
         "highlight": highlight,
-        "move_start":  move_start,
-        "move_hand":   move_hand,
-        "move_foot":   move_foot,
-        "move_finish": move_finish,
+        "start": start,
+        "end": end,
     }
 
 
 # ─── README ──────────────────────────────────────────────────────────────────
+
 
 def create_sublime_readme():
     """Return the markdown installation guide for the Sublime package."""

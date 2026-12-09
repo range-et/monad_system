@@ -10,6 +10,7 @@ import re
 # Internal helpers
 # ---------------------------------------------------------------------------
 
+
 def _parse_bezier(css_value):
     """Extract (x1, y1, x2, y2) floats from a CSS cubic-bezier() string.
 
@@ -71,10 +72,7 @@ def create_motion_css_tokens(motion):
     for key, val in easings.items():
         css_name = key.replace("_", "-")
         # Avoid double "ease": key "ease_out" → "ease-out", not "ease-ease-out"
-        if css_name == "linear":
-            var_suffix = "ease-linear"
-        else:
-            var_suffix = css_name
+        var_suffix = "ease-linear" if css_name == "linear" else css_name
         css_val = val["css"]
         pad = max(1, 12 - len(var_suffix))
         lines.append(f"  --threshold-{var_suffix}:{' ' * pad}{css_val};")
@@ -85,10 +83,7 @@ def create_motion_css_tokens(motion):
         if key == "slower":
             continue
         pad = max(1, 10 - len(key))
-        lines.append(
-            f"  --threshold-{key}:{' ' * pad}"
-            f"var(--threshold-duration-{key})  var(--threshold-ease-linear);"
-        )
+        lines.append(f"  --threshold-{key}:{' ' * pad}var(--threshold-duration-{key})  var(--threshold-ease-linear);")
 
     return "\n".join(lines)
 
@@ -110,6 +105,7 @@ def create_motion_css_reduced():
 # ---------------------------------------------------------------------------
 # Python (appended to seaborn_palette.py)
 # ---------------------------------------------------------------------------
+
 
 def create_motion_python(motion):
     """Return a Python code fragment with duration and easing dicts."""
@@ -150,6 +146,7 @@ def create_motion_python(motion):
 # ---------------------------------------------------------------------------
 # C# / Unity
 # ---------------------------------------------------------------------------
+
 
 def create_motion_csharp(motion):
     """Return a complete MotionTokens.cs file."""
@@ -200,6 +197,7 @@ def create_motion_csharp(motion):
 # SwiftUI
 # ---------------------------------------------------------------------------
 
+
 def create_motion_swiftui(motion):
     """Return a complete MonadMotion.swift file."""
     if not motion:
@@ -236,10 +234,7 @@ def create_motion_swiftui(motion):
         if pts is None:
             continue  # linear is SwiftUI's .linear — no need to define
         name = _dur_key_to_camel(key)
-        lines.append(
-            f"    public static let {name} = Animation.timingCurve("
-            f"{pts[0]}, {pts[1]}, {pts[2]}, {pts[3]})"
-        )
+        lines.append(f"    public static let {name} = Animation.timingCurve({pts[0]}, {pts[1]}, {pts[2]}, {pts[3]})")
 
     lines.append("}")
     lines.append("")
@@ -250,6 +245,7 @@ def create_motion_swiftui(motion):
 # ---------------------------------------------------------------------------
 # JS (injected into monad.js IIFE)
 # ---------------------------------------------------------------------------
+
 
 def create_motion_js(motion):
     """Return a JS block that exposes motion tokens on ``window.MN.motion``."""

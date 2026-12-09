@@ -1,77 +1,85 @@
 def create_css_template(
-    background_color="#ffffff",
-    primary_text_color="#000000",
-    secondary_text_color="#212529",
-    information_1_color="#80ffdb",
-    information_2_color="#48bfe3",
-    information_3_color="#5390d9",
-    warning_color="#ffba08",
-    alert_color="#d00000",
-    highlight_color="#ffd60a",
-    disabled_color="#6c757d",
-    start_color="#00ff00",
-    end_color="#ff0000",
-    foot_color="#964B00",
-    hand_color="#FFCBA4"
+    background_color="#0D0D0C",
+    layer01_color="#151514",
+    layer02_color="#1E1E1C",
+    layer03_color="#282825",
+    primary_text_color="#F2F0E8",
+    secondary_text_color="#A6A49D",
+    disabled_color="#817F78",
+    border_color="#383734",
+    border_subtle_color="#242421",
+    information_color="#3586E8",
+    warning_color="#E0A419",
+    highlight_color="#E0A419",
+    start_color="#2FA35E",
+    end_color="#9B6BE0",
+    alert_color="#E4002B",
 ):
     return f"""
 :root {{
     --background: {background_color};
+    --layer-01: {layer01_color};
+    --layer-02: {layer02_color};
+    --layer-03: {layer03_color};
     --primary-text: {primary_text_color};
     --secondary-text: {secondary_text_color};
-    --information-1: {information_1_color}; 
-    --information-2: {information_2_color};
-    --information-3: {information_3_color};
-    --warning: {warning_color};
-    --alert: {alert_color};
-    --highlight: {highlight_color};
     --disabled: {disabled_color};
+    --border: {border_color};
+    --border-subtle: {border_subtle_color};
+    --information: {information_color};
+    --warning: {warning_color};
+    --highlight: {highlight_color};
     --start: {start_color};
-    --finish: {end_color};
-    --foot: {foot_color};
-    --hand: {hand_color};
+    --end: {end_color};
+    --alert: {alert_color};
 }}
 """
 
 
 def create_monad_system(
     # --- Dark theme backgrounds/text ---
-    bg_dark="#121212",
-    layer01_dark="#1e1e1e",
-    layer02_dark="#262626",
-    layer03_dark="#333333",
-    text_primary_dark="#E0E0E0",
-    text_secondary_dark="#B0B0B0",
-    text_disabled_dark="#757575",
-    border_dark="#3d3d3d",
-    border_subtle_dark="#2a2a2a",
+    bg_dark="#0D0D0C",
+    layer01_dark="#151514",
+    layer02_dark="#1E1E1C",
+    layer03_dark="#282825",
+    text_primary_dark="#F2F0E8",
+    text_secondary_dark="#A6A49D",
+    text_disabled_dark="#817F78",
+    border_dark="#383734",
+    border_subtle_dark="#242421",
     overlay_dark="rgba(0,0,0,0.72)",
     # --- Light theme backgrounds/text ---
-    bg_light="#f4f4f4",
-    layer01_light="#ffffff",
-    layer02_light="#f4f4f4",
-    layer03_light="#e8e8e8",
-    text_primary_light="#161616",
-    text_secondary_light="#525252",
-    text_disabled_light="#8d8d8d",
-    border_light="#c6c6c6",
-    border_subtle_light="#e0e0e0",
-    overlay_light="rgba(0,0,0,0.5)",
-    # --- Shared semantic colors ---
-    interactive="#03A9F4",
-    interactive_hover="#0288d1",
-    interactive_active="#0277bd",
-    support_info="#00BCD4",
-    support_success="#8BC34A",
-    support_warning="#FFC107",
-    support_error="#F44336",
-    highlight="#FFEB3B",
-    disabled="#757575",
-    # --- Movement / domain colors ---
-    move_start="#4CAF50",
-    move_hand="#03A9F4",
-    move_foot="#FFEB3B",
-    move_finish="#9C27B0",
+    bg_light="#F4F2EC",
+    layer01_light="#FAF9F5",
+    layer02_light="#EAE7DF",
+    layer03_light="#DDD9CE",
+    text_primary_light="#121210",
+    text_secondary_light="#5A5A56",
+    text_disabled_light="#706E68",
+    border_light="#B8B4A8",
+    border_subtle_light="#D8D4C9",
+    overlay_light="rgba(18,18,16,0.32)",
+    # --- Canonical agnostic signal colors ---
+    interactive="#3586E8",
+    interactive_hover="#2D71C5",
+    interactive_active="#2764AE",
+    support_info="#3586E8",
+    support_success="#2FA35E",
+    support_warning="#E0A419",
+    support_error="#E4002B",
+    start="#2FA35E",
+    end="#9B6BE0",
+    error_text_dark="#FF5263",
+    # --- Light-mode contrast-verified signal inks ---
+    interactive_text_light="#0047AB",
+    info_text_light="#0047AB",
+    success_text_light="#1A6B37",
+    warning_text_light="#855600",
+    start_text_light="#1A6B37",
+    end_text_light="#5E2D9C",
+    error_text_light="#C40024",
+    highlight="#E0A419",
+    disabled="#817F78",
     texture_css_fragment="",
     motion_css_tokens="",
     motion_css_reduced="",
@@ -81,21 +89,15 @@ def create_monad_system(
  * Generated from colors.json — do not edit directly.
  *
  * Tiers:
- *   Strata  — CSS custom properties (--strata-*)       connective state
- *   Monad   — Structural layout (.monad-*)              root containers
- *   Atomos  — Primitive components (.atomos-*)          indivisible units
- *   Threshold — Navigation & transitions (.threshold-*) state crossings
+ *   Strata    — CSS custom properties (--strata-*)       connective state
+ *   Monad     — Structural layout (.monad-*)             root containers & rules
+ *   Atomos    — Primitive components (.atomos-*)         indivisible units
+ *   Threshold — Navigation & transitions (.threshold-*)  state crossings
  */
 
 /* =========================================================================
-   FONTS — Helvetica (system, per the NASA standards manual) · Inter fallback
-           · JetBrains Mono (data) · Lora  (Google Fonts)
-   ========================================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
-
-/* =========================================================================
-   AKASHA — DARK (DEFAULT)
-   The connective state layer. All components read from these.
+   STRATA — DARK (DEFAULT)
+   Achromatic carbon ground with warm white ink. Color fires by exception.
    ========================================================================= */
 :root {{
   /* Ground */
@@ -104,58 +106,59 @@ def create_monad_system(
   --strata-layer-02:       {layer02_dark};
   --strata-layer-03:       {layer03_dark};
 
-  /* Type */
+  /* Type & Ink */
   --strata-text-primary:   {text_primary_dark};
   --strata-text-secondary: {text_secondary_dark};
   --strata-text-disabled:  {text_disabled_dark};
+  --strata-ink:            {text_primary_dark};
+  --strata-on-ink:         {bg_dark};
 
   /* Structure */
   --strata-border:         {border_dark};
   --strata-border-subtle:  {border_subtle_dark};
   --strata-overlay:        {overlay_dark};
 
-  /* Signal */
+  /* Signal (telemetry & code accents) */
   --strata-interactive:        {interactive};
   --strata-interactive-hover:  {interactive_hover};
   --strata-interactive-active: {interactive_active};
   --strata-on-interactive:     {bg_dark};
+  --strata-link:               {interactive};
 
-  /* Status */
-  --strata-info:     {support_info};
-  --strata-success:  {support_success};
-  --strata-warning:  {support_warning};
-  --strata-error:    {support_error};
+  /* Canonical signals (solid fills for callouts, markers, and progress bars) */
+  --strata-info:       {support_info};
+  --strata-warning:    {support_warning};
+  --strata-highlight:  {highlight};
+  --strata-start:      {start};
+  --strata-success:    {support_success};
+  --strata-end:        {end};
+  --strata-error:      {support_error};
   --strata-on-info:    {bg_dark};
+  --strata-on-warning: {text_primary_light};
+  --strata-on-start:   {bg_dark};
   --strata-on-success: {bg_dark};
-  --strata-on-warning: {bg_dark};
-  /* --strata-on-error is near-white (not near-black) — NASA-discipline:
-     the warning IS the red field, and white-on-red is the high-impact
-     pair the 1976 NASA Graphics Standards Manual reserves for stop-now
-     signaling. Other on-* tokens stay near-black because their bases
-     (info/success/warning) have luminance that pairs better with dark
-     foregrounds. */
-  --strata-on-error:   {bg_light};
-  --strata-info-bg:    {support_info}1a;
-  --strata-success-bg: {support_success}1a;
-  --strata-warning-bg: {support_warning}1a;
-  --strata-error-bg:   {support_error}1a;
+  --strata-on-end:     {bg_dark};
+  /* --strata-on-error uses warm white on NASA Red (#E4002B, PMS 179) per
+     Section 1.4 of the 1976 NASA Graphics Standards Manual. */
+  --strata-on-error:   {layer01_light};
 
-  /* Domain */
-  --strata-move-start:  {move_start};
-  --strata-move-hand:   {move_hand};
-  --strata-move-foot:   {move_foot};
-  --strata-move-finish: {move_finish};
+  /* Signal inks (WCAG AA >= 4.5:1 foreground text on surface layers) */
+  --strata-info-text:    {support_info};
+  --strata-warning-text: {support_warning};
+  --strata-start-text:   {start};
+  --strata-success-text: {support_success};
+  --strata-end-text:     {end};
+  --strata-error-text:   {error_text_dark};
 
   /* Misc */
-  --strata-highlight:  {highlight};
   --strata-disabled:   {disabled};
   --opacity-low:       0.2;
   --opacity-high:      0.8;
 
-  /* Type system */
-  --font-sans:   'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
-  --font-mono:   'JetBrains Mono', 'Menlo', 'Courier New', monospace;
-  --font-serif:  'Lora', 'Georgia', Times, serif;
+  /* Local typography stacks — zero external font network calls */
+  --font-sans:   'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:   'JetBrains Mono', 'SF Mono', 'Cascadia Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
+  --font-serif:  'Times New Roman', Times, Georgia, serif;
 
   /* Scale */
   --type-xs:   0.75rem;
@@ -169,8 +172,10 @@ def create_monad_system(
   --type-4xl:  2.625rem;
   --type-5xl:  3.375rem;
 
-  /* Grid (8px base unit) */
+  /* Grid (8px base unit + 4px/12px tactical subdivisions) */
+  --space-05: 4px;
   --space-1:  8px;
+  --space-15: 12px;
   --space-2:  16px;
   --space-3:  24px;
   --space-4:  32px;
@@ -182,7 +187,7 @@ def create_monad_system(
 }}
 
 /* =========================================================================
-   AKASHA — LIGHT
+   STRATA — LIGHT (WARM PRINT PAPER)
    ========================================================================= */
 [data-strata="light"] {{
   --strata-bg:             {bg_light};
@@ -192,9 +197,18 @@ def create_monad_system(
   --strata-text-primary:   {text_primary_light};
   --strata-text-secondary: {text_secondary_light};
   --strata-text-disabled:  {text_disabled_light};
+  --strata-ink:            {text_primary_light};
+  --strata-on-ink:         {layer01_light};
   --strata-border:         {border_light};
   --strata-border-subtle:  {border_subtle_light};
   --strata-overlay:        {overlay_light};
+  --strata-link:           {interactive_text_light};
+  --strata-info-text:      {info_text_light};
+  --strata-warning-text:   {warning_text_light};
+  --strata-start-text:     {start_text_light};
+  --strata-success-text:   {success_text_light};
+  --strata-end-text:       {end_text_light};
+  --strata-error-text:     {error_text_light};
 }}
 
 @media (prefers-color-scheme: light) {{
@@ -206,14 +220,23 @@ def create_monad_system(
     --strata-text-primary:   {text_primary_light};
     --strata-text-secondary: {text_secondary_light};
     --strata-text-disabled:  {text_disabled_light};
+    --strata-ink:            {text_primary_light};
+    --strata-on-ink:         {layer01_light};
     --strata-border:         {border_light};
     --strata-border-subtle:  {border_subtle_light};
     --strata-overlay:        {overlay_light};
+    --strata-link:           {interactive_text_light};
+    --strata-info-text:      {info_text_light};
+    --strata-warning-text:   {warning_text_light};
+    --strata-start-text:     {start_text_light};
+    --strata-success-text:   {success_text_light};
+    --strata-end-text:       {end_text_light};
+    --strata-error-text:     {error_text_light};
   }}
 }}
 
 /* =========================================================================
-   BASE RESET
+   BASE RESET & TYPOGRAPHY
    ========================================================================= */
 *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html {{ font-size: 16px; scroll-behavior: smooth; }}
@@ -232,7 +255,7 @@ body {{
 h1, h2, h3, h4, h5, h6 {{
   font-family: var(--font-sans);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--strata-text-primary);
   letter-spacing: normal;
 }}
@@ -243,31 +266,36 @@ h4 {{ font-size: clamp(1.125rem, 2vw + 0.125rem, var(--type-xl)); }}
 h5 {{ font-size: clamp(1rem,     1.5vw,          var(--type-lg)); }}
 h6 {{ font-size: var(--type-base); }}
 
-p {{ color: var(--strata-text-secondary); line-height: 1.65; }}
+p {{ color: var(--strata-text-secondary); line-height: 1.6; }}
 
 a {{
-  color: var(--strata-interactive);
-  text-decoration: none;
-  transition: color var(--threshold-fast);
+  color: var(--strata-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--strata-border);
+  text-underline-offset: 3px;
+  transition: color var(--threshold-fast), text-decoration-color var(--threshold-fast);
 }}
-a:hover {{ color: var(--strata-interactive-hover); text-decoration: underline; }}
+a:hover {{
+  color: var(--strata-text-primary);
+  text-decoration-color: var(--strata-text-primary);
+}}
 
 code, pre {{
   font-family: var(--font-mono);
   font-size: var(--type-sm);
-  background: var(--strata-layer-02);
+  background: var(--strata-layer-01);
   border: 1px solid var(--strata-border-subtle);
 }}
 code {{ padding: 1px 5px; }}
-pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--strata-interactive); }}
+pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--strata-text-primary); }}
 
 ::selection {{
-  background: {interactive};
-  color: {bg_dark};
+  background: var(--strata-text-primary);
+  color: var(--strata-bg);
 }}
 
 :focus-visible {{
-  outline: 2px solid var(--strata-interactive);
+  outline: 2px solid var(--strata-text-primary);
   outline-offset: 1px;
 }}
 
@@ -278,13 +306,13 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   background: var(--strata-border);
   border: 2px solid var(--strata-bg);
 }}
-::-webkit-scrollbar-thumb:hover {{ background: var(--strata-interactive); }}
+::-webkit-scrollbar-thumb:hover {{ background: var(--strata-text-secondary); }}
 
 /* Scrollbar — Firefox */
 * {{ scrollbar-width: thin; scrollbar-color: var(--strata-border) var(--strata-bg); }}
 
 /* =========================================================================
-   MONAD — GRID  (8px base unit, 16 columns)
+   MONAD — GRID, RULES & SWISS SECTIONS  (8px base unit, 16 columns)
    ========================================================================= */
 .monad-grid {{
   display: grid;
@@ -332,12 +360,70 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
 .monad-col-15 {{ grid-column: span 15; }}
 .monad-col-16 {{ grid-column: span 16; }}
 
+/* Print & architectural rules */
+.monad-rule {{
+  border: 0;
+  border-top: 1px solid var(--strata-border);
+  margin: 0;
+}}
+.monad-rule--ink {{ border-top: 1px solid var(--strata-text-primary); }}
+.monad-rule--heavy {{ border-top: 3px solid var(--strata-text-primary); }}
+
+/* Swiss / NASA manual hanging section (1:3 asymmetric grid, unboxed) */
+.monad-section {{
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 3fr;
+  gap: var(--space-4);
+  padding: var(--space-3) 0 var(--space-8);
+  border-top: 3px solid var(--strata-text-primary);
+  scroll-margin-top: 56px;
+}}
+@media (max-width: 860px) {{
+  .monad-section {{ grid-template-columns: 1fr; gap: var(--space-3); padding-bottom: var(--space-6); }}
+}}
+.monad-section__num {{
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--type-4xl);
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--strata-text-primary);
+}}
+.monad-section__title {{
+  margin-top: var(--space-15);
+  font-size: var(--type-xl);
+  font-weight: 500;
+}}
+.monad-section__intro {{
+  margin-top: var(--space-1);
+  font-size: var(--type-sm);
+  color: var(--strata-text-secondary);
+  max-width: 28ch;
+}}
+.monad-section__body {{ min-width: 0; }}
+
+/* Shared-hairline milspec matrix — 1px rules between cells, zero floating card gaps */
+.monad-matrix {{
+  display: grid;
+  gap: 1px;
+  background: var(--strata-border);
+  border: 1px solid var(--strata-border);
+}}
+.monad-matrix > * {{
+  background: var(--strata-bg);
+  min-width: 0;
+}}
+.monad-matrix--surface > * {{
+  background: var(--strata-layer-01);
+}}
+
 /* =========================================================================
    MONAD — SHELL  (structural layout)
    ========================================================================= */
 .monad-layout {{
   display: flex;
-  min-height: calc(100vh - 48px);
+  min-height: calc(100vh - 44px);
 }}
 
 .monad-header {{
@@ -347,13 +433,13 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: 48px;
+  height: 44px;
   padding-inline: var(--space-2);
-  background: var(--strata-layer-01);
-  border-bottom: 1px solid var(--strata-border);
+  background: var(--strata-bg);
+  border-bottom: 1px solid var(--strata-text-primary);
 }}
 .monad-header__name {{
-  font-size: var(--type-base);
+  font-size: var(--type-sm);
   font-weight: 700;
   color: var(--strata-text-primary);
   letter-spacing: -0.01em;
@@ -367,24 +453,25 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
 }}
 
 .monad-rail {{
-  width: 240px;
+  width: 220px;
   min-height: 100vh;
   padding: var(--space-2) 0;
-  background: var(--strata-layer-01);
+  background: var(--strata-bg);
   border-right: 1px solid var(--strata-border);
   flex-shrink: 0;
 }}
 .monad-rail__section {{
-  padding: var(--space-2) var(--space-2) var(--space-1);
-  font-size: var(--type-sm);
+  padding: var(--space-2) var(--space-2) var(--space-05);
+  font-size: var(--type-xs);
   font-weight: 500;
-  color: var(--strata-text-secondary);
+  color: var(--strata-text-disabled);
 }}
 .monad-rail__item {{
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-1);
-  padding: 9px var(--space-2);
+  padding: 7px var(--space-2);
   font-size: var(--type-sm);
   color: var(--strata-text-secondary);
   cursor: pointer;
@@ -396,13 +483,15 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   transition: background var(--threshold-fast), color var(--threshold-fast);
 }}
 .monad-rail__item:hover {{
-  background: var(--strata-layer-02);
+  background: var(--strata-layer-01);
   color: var(--strata-text-primary);
+  text-decoration: none;
 }}
 .monad-rail__item.active {{
-  background: var(--strata-layer-02);
-  color: var(--strata-interactive);
-  border-left: 2px solid var(--strata-interactive);
+  background: var(--strata-layer-01);
+  color: var(--strata-text-primary);
+  font-weight: 500;
+  border-left: 2px solid var(--strata-text-primary);
   padding-left: calc(var(--space-2) - 2px);
 }}
 
@@ -423,7 +512,7 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
 }}
 .threshold-nav a, .threshold-link {{
   display: inline-block;
-  padding: 6px var(--space-2);
+  padding: 6px var(--space-15);
   font-size: var(--type-sm);
   font-weight: 400;
   color: var(--strata-text-secondary);
@@ -436,8 +525,9 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   text-decoration: none;
 }}
 .threshold-nav a.active, .threshold-link.active {{
-  color: var(--strata-interactive);
-  border-bottom-color: var(--strata-interactive);
+  color: var(--strata-text-primary);
+  font-weight: 500;
+  border-bottom-color: var(--strata-text-primary);
 }}
 
 /* Hamburger toggle */
@@ -446,28 +536,28 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 5px;
-  width: 36px;
-  height: 36px;
+  gap: 4px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   background: transparent;
   border: 1px solid var(--strata-border);
   cursor: pointer;
-  color: var(--strata-text-secondary);
+  color: var(--strata-text-primary);
   transition: background var(--threshold-fast), color var(--threshold-fast);
   flex-shrink: 0;
 }}
-.threshold-toggle:hover {{ background: var(--strata-layer-02); color: var(--strata-text-primary); }}
+.threshold-toggle:hover {{ background: var(--strata-text-primary); color: var(--strata-bg); border-color: var(--strata-text-primary); }}
 .threshold-toggle__bar {{
   display: block;
-  width: 16px;
-  height: 2px;
+  width: 14px;
+  height: 1.5px;
   background: currentColor;
   transition: transform var(--threshold-fast), opacity var(--threshold-fast);
 }}
-.threshold-toggle[aria-expanded="true"] .threshold-toggle__bar:nth-child(1) {{ transform: translateY(7px) rotate(45deg); }}
+.threshold-toggle[aria-expanded="true"] .threshold-toggle__bar:nth-child(1) {{ transform: translateY(5.5px) rotate(45deg); }}
 .threshold-toggle[aria-expanded="true"] .threshold-toggle__bar:nth-child(2) {{ opacity: 0; }}
-.threshold-toggle[aria-expanded="true"] .threshold-toggle__bar:nth-child(3) {{ transform: translateY(-7px) rotate(-45deg); }}
+.threshold-toggle[aria-expanded="true"] .threshold-toggle__bar:nth-child(3) {{ transform: translateY(-5.5px) rotate(-45deg); }}
 
 /* Overlay backdrop */
 .threshold-overlay {{
@@ -484,11 +574,11 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   .threshold-nav {{
     display: none;
     position: fixed;
-    top: 48px;
+    top: 44px;
     left: 0;
     right: 0;
-    background: var(--strata-layer-01);
-    border-bottom: 2px solid var(--strata-border);
+    background: var(--strata-bg);
+    border-bottom: 2px solid var(--strata-text-primary);
     padding: var(--space-2);
     z-index: 98;
     flex-direction: column;
@@ -502,16 +592,17 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   }}
   .monad-rail {{
     position: fixed;
-    top: 48px;
+    top: 44px;
     left: 0;
     bottom: 0;
     z-index: 200;
     transform: translateX(-100%);
-    transition: transform var(--threshold-base);
+    visibility: hidden;
+    transition: transform var(--threshold-base), visibility var(--threshold-base);
     min-height: unset;
     overflow-y: auto;
   }}
-  .monad-rail.is-open {{ transform: translateX(0); }}
+  .monad-rail.is-open {{ transform: translateX(0); visibility: visible; }}
   .monad-content {{ padding: var(--space-3); }}
 }}
 @media (max-width: 672px) {{
@@ -519,38 +610,38 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
 }}
 
 /* =========================================================================
-   AKASHA TOGGLE  (theme switcher)
+   STRATA TOGGLE  (theme switcher)
    ========================================================================= */
 .strata-toggle {{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   background: transparent;
   border: 1px solid var(--strata-border);
-  color: var(--strata-text-secondary);
+  color: var(--strata-text-primary);
   cursor: pointer;
   font-size: var(--type-sm);
   font-family: var(--font-mono);
   transition: background var(--threshold-fast), color var(--threshold-fast), border-color var(--threshold-fast);
 }}
 .strata-toggle:hover {{
-  background: var(--strata-interactive);
-  color: var(--strata-on-interactive);
-  border-color: var(--strata-interactive);
+  background: var(--strata-text-primary);
+  color: var(--strata-bg);
+  border-color: var(--strata-text-primary);
 }}
 
 /* =========================================================================
-   ATOMOS — BUTTONS  (indivisible action units)
+   ATOMOS — BUTTONS  (Bauhaus / milspec ink inversion, danger in NASA Red)
    ========================================================================= */
 .atomos-btn {{
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  padding: 10px var(--space-2);
+  padding: 9px var(--space-2);
   font-family: var(--font-sans);
   font-size: var(--type-sm);
   font-weight: 500;
@@ -564,135 +655,184 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
     border-color var(--threshold-fast),
     color var(--threshold-fast);
 }}
+.atomos-btn:hover {{ text-decoration: none; }}
 .atomos-btn:disabled {{ opacity: 0.35; cursor: not-allowed; pointer-events: none; }}
-.atomos-btn--sm {{ padding: 6px var(--space-2); font-size: var(--type-xs); }}
-.atomos-btn--lg {{ padding: 14px var(--space-3); font-size: var(--type-base); }}
+.atomos-btn--sm {{ padding: 6px var(--space-15); font-size: var(--type-xs); }}
+.atomos-btn--lg {{ padding: 13px var(--space-3); font-size: var(--type-base); }}
 
 .atomos-btn--primary {{
-  background: var(--strata-interactive);
-  color: var(--strata-on-interactive);
-  border-color: var(--strata-interactive);
+  background: var(--strata-text-primary);
+  color: var(--strata-bg);
+  border-color: var(--strata-text-primary);
 }}
-.atomos-btn--primary:hover  {{ background: var(--strata-interactive-hover);  border-color: var(--strata-interactive-hover); }}
-.atomos-btn--primary:active {{ background: var(--strata-interactive-active); border-color: var(--strata-interactive-active); }}
+.atomos-btn--primary:hover {{
+  background: color-mix(in srgb, var(--strata-text-primary) 84%, var(--strata-bg));
+  border-color: color-mix(in srgb, var(--strata-text-primary) 84%, var(--strata-bg));
+  color: var(--strata-bg);
+}}
+.atomos-btn--primary:active {{
+  background: color-mix(in srgb, var(--strata-text-primary) 72%, var(--strata-bg));
+  border-color: color-mix(in srgb, var(--strata-text-primary) 72%, var(--strata-bg));
+  color: var(--strata-bg);
+}}
 
 .atomos-btn--secondary {{
   background: transparent;
-  color: var(--strata-interactive);
-  border-color: var(--strata-interactive);
+  color: var(--strata-text-primary);
+  border-color: var(--strata-text-primary);
 }}
-.atomos-btn--secondary:hover  {{ background: var(--strata-interactive); color: var(--strata-on-interactive); }}
-.atomos-btn--secondary:active {{ background: var(--strata-interactive-active); color: var(--strata-on-interactive); border-color: var(--strata-interactive-active); }}
+.atomos-btn--secondary:hover {{
+  background: var(--strata-text-primary);
+  color: var(--strata-bg);
+}}
+.atomos-btn--secondary:active {{
+  background: color-mix(in srgb, var(--strata-text-primary) 82%, var(--strata-bg));
+  color: var(--strata-bg);
+}}
 
 .atomos-btn--danger {{
   background: var(--strata-error);
   color: var(--strata-on-error);
   border-color: var(--strata-error);
 }}
-.atomos-btn--danger:hover  {{ background: color-mix(in srgb, var(--strata-error) 85%, black); border-color: color-mix(in srgb, var(--strata-error) 85%, black); }}
-.atomos-btn--danger:active {{ background: color-mix(in srgb, var(--strata-error) 75%, black); border-color: color-mix(in srgb, var(--strata-error) 75%, black); }}
+.atomos-btn--danger:hover  {{ background: color-mix(in srgb, var(--strata-error) 85%, black); border-color: color-mix(in srgb, var(--strata-error) 85%, black); color: var(--strata-on-error); }}
+.atomos-btn--danger:active {{ background: color-mix(in srgb, var(--strata-error) 75%, black); border-color: color-mix(in srgb, var(--strata-error) 75%, black); color: var(--strata-on-error); }}
 
 .atomos-btn--ghost {{
   background: transparent;
   color: var(--strata-text-secondary);
-  border-color: transparent;
+  border-color: var(--strata-border-subtle);
 }}
 .atomos-btn--ghost:hover {{
-  background: var(--strata-layer-02);
+  background: var(--strata-layer-01);
   color: var(--strata-text-primary);
   border-color: var(--strata-border);
 }}
 
 /* =========================================================================
-   ATOMOS — CARDS  (contained surface units)
+   ATOMOS — CARDS, TILES, STATS & KEY-VALUE TELEMETRY
    ========================================================================= */
 .atomos-card {{
   background: var(--strata-layer-01);
   border: 1px solid var(--strata-border);
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
 }}
-.atomos-card--interactive {{ cursor: pointer; }}
-.atomos-card--interactive:hover {{ border-color: var(--strata-interactive); }}
-.atomos-card--flat {{ border-color: var(--strata-border-subtle); }}
+.atomos-card--interactive {{ cursor: pointer; transition: border-color var(--threshold-fast), background var(--threshold-fast); }}
+.atomos-card--interactive:hover {{ border-color: var(--strata-text-primary); background: var(--strata-layer-02); }}
+.atomos-card--flat {{ background: var(--strata-bg); border-color: var(--strata-border-subtle); }}
 
 .atomos-card__header {{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-2);
-  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-15);
+  padding-bottom: var(--space-1);
   border-bottom: 1px solid var(--strata-border-subtle);
 }}
-.atomos-card__title {{ font-size: var(--type-base); font-weight: 500; color: var(--strata-text-primary); }}
+.atomos-card__title {{ font-size: var(--type-sm); font-weight: 500; color: var(--strata-text-primary); }}
 .atomos-card__body  {{ color: var(--strata-text-secondary); font-size: var(--type-sm); }}
 
 .atomos-tile {{
   background: var(--strata-layer-01);
   border: 1px solid var(--strata-border);
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   cursor: pointer;
+  text-decoration: none;
   transition: background var(--threshold-fast), border-color var(--threshold-fast);
 }}
-.atomos-tile:hover  {{ background: var(--strata-layer-02); border-color: var(--strata-interactive); }}
+.atomos-tile:hover  {{ background: var(--strata-layer-02); border-color: var(--strata-text-primary); text-decoration: none; }}
 .atomos-tile.active {{
   background: var(--strata-layer-02);
-  border-left: 2px solid var(--strata-interactive);
+  border-left: 2px solid var(--strata-text-primary);
   padding-left: calc(var(--space-3) - 2px);
 }}
 
-/* Stat variant */
+/* Stat readout — nominal metrics stay monochrome; warning/error fire by exception */
 .atomos-stat {{
-  background: var(--strata-layer-01);
+  background: var(--strata-bg);
   border: 1px solid var(--strata-border);
-  border-top: 2px solid var(--strata-border);
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
 }}
-.atomos-stat--signal   {{ border-top-color: var(--strata-interactive); }}
-.atomos-stat--success  {{ border-top-color: var(--strata-success); }}
-.atomos-stat--warning  {{ border-top-color: var(--strata-warning); }}
-.atomos-stat--error    {{ border-top-color: var(--strata-error); }}
+.monad-matrix > .atomos-stat {{ border: 0; }}
+.atomos-stat--signal,  .monad-matrix > .atomos-stat--signal  {{ border-top: 2px solid var(--strata-text-primary); }}
+.atomos-stat--success, .monad-matrix > .atomos-stat--success {{ border-top: 1px solid var(--strata-border); }}
+.atomos-stat--warning, .monad-matrix > .atomos-stat--warning {{ border-top: 2px solid var(--strata-warning); }}
+.atomos-stat--error,   .monad-matrix > .atomos-stat--error   {{ border-top: 2px solid var(--strata-error); }}
 
 .atomos-stat__eyebrow {{
-  font-size: var(--type-sm);
+  font-size: var(--type-xs);
   font-weight: 500;
   color: var(--strata-text-secondary);
   margin-bottom: var(--space-1);
 }}
 .atomos-stat__value {{
+  font-family: var(--font-mono);
   font-size: var(--type-3xl);
-  font-weight: 300;
+  font-weight: 500;
   color: var(--strata-text-primary);
   line-height: 1;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }}
-.atomos-stat__label {{ font-size: var(--type-sm); color: var(--strata-text-secondary); margin-top: 4px; }}
-.atomos-stat__delta {{ font-size: var(--type-xs); margin-top: 6px; font-family: var(--font-mono); }}
-.atomos-stat__delta--up   {{ color: var(--strata-success); }}
-.atomos-stat__delta--down {{ color: var(--strata-error); }}
+.atomos-stat__label {{ font-size: var(--type-xs); color: var(--strata-text-secondary); margin-top: var(--space-05); }}
+.atomos-stat__delta {{
+  font-size: var(--type-xs);
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--strata-text-secondary);
+}}
+.atomos-stat__delta--up   {{ color: var(--strata-success-text); }}
+.atomos-stat__delta--down {{ color: var(--strata-error-text); }}
+
+/* Compact milspec key-value telemetry row */
+.atomos-kv {{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--strata-border-subtle);
+  font-size: var(--type-xs);
+}}
+.atomos-kv:last-child {{ border-bottom: 0; }}
+.atomos-kv__key {{ color: var(--strata-text-secondary); font-weight: 400; }}
+.atomos-kv__val {{
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--strata-text-primary);
+  text-align: right;
+}}
 
 @media (max-width: 672px) {{
   .atomos-card, .atomos-tile, .atomos-stat {{ padding: var(--space-2); }}
 }}
 
 /* =========================================================================
-   ATOMOS — TAGS & BADGES
+   ATOMOS — TAGS & BADGES  (crisp hairline rectangles, zero pastel washes)
    ========================================================================= */
 .atomos-tag {{
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 1px 6px;
   font-size: var(--type-xs);
-  font-weight: 600;
-  font-family: var(--font-mono);
-  border: 1px solid transparent;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  color: var(--strata-text-secondary);
+  border: 1px solid var(--strata-border);
   white-space: nowrap;
 }}
-.atomos-tag--info    {{ background: var(--strata-info-bg);    color: var(--strata-info);    border-color: var(--strata-info); }}
-.atomos-tag--success {{ background: var(--strata-success-bg); color: var(--strata-success); border-color: var(--strata-success); }}
-.atomos-tag--warning {{ background: var(--strata-warning-bg); color: var(--strata-warning); border-color: var(--strata-warning); }}
-.atomos-tag--error   {{ background: var(--strata-error-bg);   color: var(--strata-error);   border-color: var(--strata-error); }}
-.atomos-tag--neutral {{ background: var(--strata-layer-02); color: var(--strata-text-secondary); border-color: var(--strata-border); }}
+.atomos-tag--neutral {{ background: transparent; color: var(--strata-text-secondary); border-color: var(--strata-border); }}
+.atomos-tag--info    {{ background: transparent; color: var(--strata-info-text);    border-color: var(--strata-info-text); }}
+.atomos-tag--start   {{ background: transparent; color: var(--strata-start-text);   border-color: var(--strata-start-text); }}
+.atomos-tag--success {{ background: transparent; color: var(--strata-success-text); border-color: var(--strata-success-text); }}
+.atomos-tag--warning {{ background: transparent; color: var(--strata-warning-text); border-color: var(--strata-warning-text); }}
+.atomos-tag--end     {{ background: transparent; color: var(--strata-end-text);     border-color: var(--strata-end-text); }}
+.atomos-tag--error   {{ background: var(--strata-error); color: var(--strata-on-error); border-color: var(--strata-error); font-weight: 600; }}
 
 .atomos-badge {{
   display: inline-flex;
@@ -704,23 +844,26 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   font-size: 10px;
   font-weight: 700;
   font-family: var(--font-mono);
-  background: var(--strata-interactive);
-  color: var(--strata-on-interactive);
+  font-variant-numeric: tabular-nums;
+  background: var(--strata-text-primary);
+  color: var(--strata-bg);
 }}
 .atomos-badge--error {{ background: var(--strata-error); color: var(--strata-on-error); }}
 
 /* =========================================================================
-   ATOMOS — NOTICES  (status communication)
+   ATOMOS — NOTICES  (peripheral technical status, clean surface + rule)
    ========================================================================= */
 .atomos-notice {{
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-left: 3px solid transparent;
+  padding: var(--space-15) var(--space-2);
+  background: var(--strata-layer-01);
+  border: 1px solid var(--strata-border);
+  border-left: 3px solid var(--strata-text-primary);
   font-size: var(--type-sm);
 }}
-.atomos-notice__icon  {{ flex-shrink: 0; margin-top: 1px; font-family: var(--font-mono); }}
+.atomos-notice__icon  {{ flex-shrink: 0; margin-top: 1px; font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); }}
 .atomos-notice__body  {{ flex: 1; }}
 .atomos-notice__title {{ font-weight: 500; color: var(--strata-text-primary); margin-bottom: 2px; }}
 .atomos-notice__msg   {{ color: var(--strata-text-secondary); }}
@@ -731,34 +874,29 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
 }}
 .atomos-notice__close:hover {{ color: var(--strata-text-primary); }}
 
-.atomos-notice--info    {{ background: var(--strata-info-bg);    border-color: var(--strata-info); }}
-.atomos-notice--success {{ background: var(--strata-success-bg); border-color: var(--strata-success); }}
-.atomos-notice--warning {{ background: var(--strata-warning-bg); border-color: var(--strata-warning); }}
-.atomos-notice--error   {{ background: var(--strata-error-bg);   border-color: var(--strata-error); }}
+.atomos-notice--info    {{ border-left-color: var(--strata-info); }}
+.atomos-notice--info .atomos-notice__icon    {{ color: var(--strata-info-text); }}
+.atomos-notice--success {{ border-left-color: var(--strata-success); }}
+.atomos-notice--success .atomos-notice__icon {{ color: var(--strata-success-text); }}
+.atomos-notice--warning {{ border-left-color: var(--strata-warning); }}
+.atomos-notice--warning .atomos-notice__icon {{ color: var(--strata-warning-text); }}
+.atomos-notice--error   {{ border-left-color: var(--strata-error); }}
+.atomos-notice--error .atomos-notice__icon   {{ color: var(--strata-error-text); }}
 
 /* =========================================================================
    ATOMOS — CALLOUTS  (high-priority state, NASA-discipline "fill not frame")
-   =========================================================================
-   Notices are *informational* — outlined, tinted bg, peripheral. Callouts
-   are *attention-claiming* — the state IS the field. Use callouts when the
-   user must look at this element first; use notices for ambient status.
-
-   Discipline: solid status field, on-* text token, flush-left, NO decorative
-   icon (the colour and the type are the signal). Type is Helvetica. The
-   headline is bold. The head and the action use medium weight. All text is
-   sentence case without added letter spacing.
-   Benchmark: the warning callout averages 86.2% UMSI++ mass-on-target in the
-   perception benchmark (benchmark/report.md, run of 13 October 2026). */
+   ========================================================================= */
 .atomos-callout {{
   padding: 0;
   text-align: left;
   border: 0;
 }}
 .atomos-callout *, .atomos-callout *::before, .atomos-callout *::after {{
-  /* The callout's tonal field IS the readability contract. Reset any
-     ambient text-color rules (e.g. global p tag color) so descendants
-     inherit the on-* token via currentColor. */
   color: inherit;
+}}
+.atomos-callout code, .atomos-callout pre {{
+  background: transparent;
+  border-color: currentColor;
 }}
 .atomos-callout__head {{
   display: flex; align-items: center; justify-content: space-between;
@@ -794,9 +932,10 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   font-family: var(--font-sans);
   font-size: var(--type-sm);
   font-weight: 500;
-  /* Inverted from the callout: text-color becomes bg, bg becomes text */
+  text-decoration: none;
   background: currentColor;
 }}
+.atomos-callout__action:hover {{ text-decoration: none; }}
 .atomos-callout__action > * {{ color: var(--callout-bg, var(--strata-bg)); }}
 
 .atomos-callout--error {{
@@ -827,7 +966,7 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }}
 .atomos-label {{
   font-size: var(--type-sm);
@@ -846,14 +985,14 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   -webkit-appearance: none;
   transition: border-color var(--threshold-fast);
 }}
-.atomos-input    {{ padding: 10px var(--space-2); }}
-.atomos-select   {{ padding: 10px var(--space-2); cursor: pointer; }}
-.atomos-textarea {{ padding: var(--space-2); resize: vertical; min-height: 96px; }}
+.atomos-input    {{ padding: 8px var(--space-15); }}
+.atomos-select   {{ padding: 8px var(--space-15); cursor: pointer; }}
+.atomos-textarea {{ padding: var(--space-15); resize: vertical; min-height: 88px; }}
 
-.atomos-input::placeholder {{ color: var(--strata-text-disabled); }}
+.atomos-input::placeholder, .atomos-textarea::placeholder {{ color: var(--strata-text-disabled); }}
 .atomos-input:focus, .atomos-select:focus, .atomos-textarea:focus {{
-  border-color: var(--strata-interactive);
-  box-shadow: inset 2px 0 0 var(--strata-interactive);
+  border-color: var(--strata-text-primary);
+  box-shadow: inset 2px 0 0 var(--strata-text-primary);
 }}
 .atomos-input:disabled {{
   opacity: 0.45;
@@ -861,23 +1000,23 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   background: var(--strata-layer-02);
 }}
 .atomos-input--error {{ border-color: var(--strata-error); }}
-.atomos-input--error:focus {{ box-shadow: inset 2px 0 0 var(--strata-error); }}
+.atomos-input--error:focus {{ border-color: var(--strata-error); box-shadow: inset 2px 0 0 var(--strata-error); }}
 
 .atomos-helper {{ font-size: var(--type-xs); color: var(--strata-text-disabled); font-family: var(--font-mono); }}
-.atomos-helper--error {{ color: var(--strata-error); }}
+.atomos-helper--error {{ color: var(--strata-error-text); }}
 
-/* Toggle switch */
+/* Toggle switch — stark ink inversion */
 .atomos-switch {{
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-15);
   cursor: pointer;
 }}
 .atomos-switch__track {{
   position: relative;
-  width: 36px;
-  height: 20px;
-  background: var(--strata-layer-03);
+  width: 34px;
+  height: 18px;
+  background: var(--strata-layer-02);
   border: 1px solid var(--strata-border);
   transition: background var(--threshold-fast), border-color var(--threshold-fast);
   flex-shrink: 0;
@@ -887,27 +1026,28 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 14px;
-  height: 14px;
-  background: var(--strata-text-disabled);
+  width: 12px;
+  height: 12px;
+  background: var(--strata-text-secondary);
   transition: transform var(--threshold-fast), background var(--threshold-fast);
 }}
-.atomos-switch input:checked + .atomos-switch__track {{ background: var(--strata-interactive); border-color: var(--strata-interactive); }}
-.atomos-switch input:checked + .atomos-switch__track::after {{ transform: translateX(16px); background: var(--strata-on-interactive); }}
+.atomos-switch input:checked + .atomos-switch__track {{ background: var(--strata-text-primary); border-color: var(--strata-text-primary); }}
+.atomos-switch input:checked + .atomos-switch__track::after {{ transform: translateX(16px); background: var(--strata-bg); }}
 .atomos-switch input {{ position: absolute; opacity: 0; width: 0; height: 0; }}
 .atomos-switch input:focus-visible + .atomos-switch__track {{
-  outline: 2px solid var(--strata-interactive);
+  outline: 2px solid var(--strata-text-primary);
   outline-offset: 2px;
 }}
-.atomos-switch__label {{ font-size: var(--type-sm); color: var(--strata-text-secondary); }}
+.atomos-switch__label {{ font-size: var(--type-sm); color: var(--strata-text-primary); }}
 
 /* =========================================================================
-   ATOMOS — TABLE
+   ATOMOS — TABLE  (Swiss / milspec tabular schedule)
    ========================================================================= */
 .atomos-table-wrap {{
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid var(--strata-border);
+  border-top: 2px solid var(--strata-text-primary);
+  border-bottom: 1px solid var(--strata-border);
 }}
 .atomos-table-wrap > .atomos-table {{ border: none; min-width: 480px; }}
 
@@ -915,27 +1055,35 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
   width: 100%;
   border-collapse: collapse;
   font-size: var(--type-sm);
+  font-variant-numeric: tabular-nums;
 }}
 .atomos-table th {{
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-15);
   text-align: left;
-  font-size: var(--type-sm);
+  font-size: var(--type-xs);
   font-weight: 500;
   color: var(--strata-text-secondary);
   border-bottom: 1px solid var(--strata-text-primary);
-  background: var(--strata-layer-01);
+  background: transparent;
 }}
 .atomos-table td {{
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-15);
   color: var(--strata-text-primary);
   border-bottom: 1px solid var(--strata-border-subtle);
   vertical-align: middle;
 }}
+.atomos-table tbody tr:last-child td {{ border-bottom: none; }}
 .atomos-table tbody tr {{ transition: background var(--threshold-fast); }}
-.atomos-table tbody tr:hover {{ background: var(--strata-layer-02); }}
+.atomos-table tbody tr:hover {{ background: var(--strata-layer-01); }}
 .atomos-table--zebra tbody tr:nth-child(even) {{ background: var(--strata-layer-01); }}
 .atomos-table--zebra tbody tr:nth-child(odd)  {{ background: var(--strata-bg); }}
 .atomos-table--zebra tbody tr:hover {{ background: var(--strata-layer-02); }}
+
+.atomos-table--compact th,
+.atomos-table--compact td {{
+  padding: 5px 8px;
+  font-size: var(--type-xs);
+}}
 
 @media (max-width: 672px) {{
   .atomos-table {{ display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
@@ -945,45 +1093,50 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
    ATOMOS — PROGRESS
    ========================================================================= */
 .atomos-progress {{
-  height: 4px;
+  height: 3px;
   background: var(--strata-layer-03);
   overflow: hidden;
 }}
 .atomos-progress__fill {{
   height: 100%;
   width: var(--progress, 0%);
-  background: var(--strata-interactive);
+  background: var(--strata-text-primary);
   transition: width var(--threshold-slow);
 }}
+.atomos-progress__fill--signal  {{ background: var(--strata-interactive); }}
 .atomos-progress__fill--success {{ background: var(--strata-success); }}
 .atomos-progress__fill--warning {{ background: var(--strata-warning); }}
 .atomos-progress__fill--error   {{ background: var(--strata-error); }}
 
 /* =========================================================================
-   ATOMOS — DOMAIN HOLDS  (movement-specific, never reuse for status)
+   ATOMOS — SIGNAL MARKERS  (agnostic pigment key for state or domain views)
    ========================================================================= */
-.atomos-hold {{
+.atomos-marker {{
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   padding: 3px 8px;
   font-size: var(--type-xs);
-  font-weight: 600;
+  font-weight: 500;
   font-family: var(--font-mono);
-  border: 1px solid transparent;
+  background: var(--strata-layer-01);
+  color: var(--strata-text-primary);
+  border: 1px solid var(--strata-border);
 }}
-.atomos-hold::before {{
+.atomos-marker::before {{
   content: '';
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: currentColor;
+  width: 8px;
+  height: 8px;
+  background: var(--marker-swatch, currentColor);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
 }}
 
-.atomos-hold--start  {{ color: var(--strata-move-start);  background: {move_start}18;  border-color: var(--strata-move-start); }}
-.atomos-hold--hand   {{ color: var(--strata-move-hand);   background: {move_hand}18;   border-color: var(--strata-move-hand); }}
-.atomos-hold--foot   {{ color: var(--strata-move-foot);   background: {move_foot}18;   border-color: var(--strata-move-foot); }}
-.atomos-hold--finish {{ color: var(--strata-move-finish); background: {move_finish}18; border-color: var(--strata-move-finish); }}
+.atomos-marker--info    {{ --marker-swatch: var(--strata-info);    color: var(--strata-info-text); }}
+.atomos-marker--warning {{ --marker-swatch: var(--strata-warning); color: var(--strata-warning-text); }}
+.atomos-marker--start   {{ --marker-swatch: var(--strata-start);   color: var(--strata-start-text); }}
+.atomos-marker--end     {{ --marker-swatch: var(--strata-end);     color: var(--strata-end-text); }}
+.atomos-marker--error   {{ --marker-swatch: var(--strata-error);   color: var(--strata-error-text); }}
 
 /* =========================================================================
    UTILITIES
@@ -998,11 +1151,13 @@ pre  {{ padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--
 .mn-text-primary   {{ color: var(--strata-text-primary); }}
 .mn-text-secondary {{ color: var(--strata-text-secondary); }}
 .mn-text-disabled  {{ color: var(--strata-text-disabled); }}
-.mn-text-info      {{ color: var(--strata-info); }}
-.mn-text-success   {{ color: var(--strata-success); }}
-.mn-text-warning   {{ color: var(--strata-warning); }}
-.mn-text-error     {{ color: var(--strata-error); }}
-.mn-text-mono      {{ font-family: var(--font-mono); }}
+.mn-text-info      {{ color: var(--strata-info-text); }}
+.mn-text-start     {{ color: var(--strata-start-text); }}
+.mn-text-success   {{ color: var(--strata-success-text); }}
+.mn-text-warning   {{ color: var(--strata-warning-text); }}
+.mn-text-end       {{ color: var(--strata-end-text); }}
+.mn-text-error     {{ color: var(--strata-error-text); }}
+.mn-text-mono      {{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }}
 .mn-truncate       {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
 .mn-sr-only        {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }}
 

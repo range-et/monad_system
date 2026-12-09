@@ -1,21 +1,19 @@
 def create_csharp_template(
-    background_color="#0F1113",
-    primary_text_color="#EEF2F6",
-    secondary_text_color="#B6BFCC",
-    information_1_color="#2B9ED1",
-    information_2_color="#1E88C8",
-    information_3_color="#6EAD45",
-    warning_color="#D7A12A",
-    alert_color="#D64C45",
-    highlight_color="#FFEB3B",
-    disabled_color="#7D8794",
-    start_color="#4CAF50",
-    end_color="#9C27B0",
-    foot_color="#FFEB3B",
-    hand_color="#1E88C8",
-    layer01_color="#181B1F",
-    layer02_color="#1F232A",
-    layer03_color="#262B33",
+    background_color="#0D0D0C",
+    primary_text_color="#F2F0E8",
+    secondary_text_color="#A6A49D",
+    disabled_color="#817F78",
+    border_color="#383734",
+    border_subtle_color="#242421",
+    layer01_color="#151514",
+    layer02_color="#1E1E1C",
+    layer03_color="#282825",
+    information_color="#3586E8",
+    warning_color="#E0A419",
+    highlight_color="#E0A419",
+    start_color="#2FA35E",
+    end_color="#9B6BE0",
+    alert_color="#E4002B",
     class_name="ColorPalette",
 ):
     template = f"""// GENERATED — DO NOT EDIT
@@ -26,67 +24,56 @@ namespace Monad
 {{
     public static class {class_name}
     {{
-        // Predefined colors
+        // Ground, ink, and rules
         public static readonly Color Background;
         public static readonly Color PrimaryText;
         public static readonly Color SecondaryText;
+        public static readonly Color Disabled;
+        public static readonly Color Border;
+        public static readonly Color BorderSubtle;
 
         // Layered backgrounds (depth tiers — see colors.json General_UI_Colors)
         public static readonly Color Layer_01;
         public static readonly Color Layer_02;
         public static readonly Color Layer_03;
 
-        // Annotation colors
-        public static readonly Color Information1;
-        public static readonly Color Information2;
-        public static readonly Color Information3;
-
-        public static readonly Color Warning1;
-
+        // Canonical agnostic signals
+        public static readonly Color Information;
+        public static readonly Color Warning;
+        public static readonly Color Highlight;
+        public static readonly Color Start;
+        public static readonly Color End;
         public static readonly Color Alert;
 
-        public static readonly Color Highlight;
-        public static readonly Color Disabled;
-
-        public static readonly Color Start;
-        public static readonly Color Hand;
-        public static readonly Color Foot;
-        public static readonly Color Finish;
-
-        // Other predefined properties
+        // Opacity steps
         public static readonly float LowOpacity;
         public static readonly float HighOpacity;
 
         // Static constructor to initialize colors
         static {class_name}()
         {{
-            // Base
+            // Ground, ink, and rules
             Background = ColorFromHex("{background_color}");
             PrimaryText = ColorFromHex("{primary_text_color}");
             SecondaryText = ColorFromHex("{secondary_text_color}");
+            Disabled = ColorFromHex("{disabled_color}");
+            Border = ColorFromHex("{border_color}");
+            BorderSubtle = ColorFromHex("{border_subtle_color}");
 
             // Layered backgrounds
             Layer_01 = ColorFromHex("{layer01_color}");
             Layer_02 = ColorFromHex("{layer02_color}");
             Layer_03 = ColorFromHex("{layer03_color}");
 
-            // Annotation colors
-            Information1 = ColorFromHex("{information_1_color}");
-            Information2 = ColorFromHex("{information_2_color}");
-            Information3 = ColorFromHex("{information_3_color}");
-
-            Warning1 = ColorFromHex("{warning_color}");
+            // Canonical agnostic signals
+            Information = ColorFromHex("{information_color}");
+            Warning = ColorFromHex("{warning_color}");
+            Highlight = ColorFromHex("{highlight_color}");
+            Start = ColorFromHex("{start_color}");
+            End = ColorFromHex("{end_color}");
             Alert = ColorFromHex("{alert_color}");
 
-            Highlight = ColorFromHex("{highlight_color}");
-            Disabled = ColorFromHex("{disabled_color}");
-
-            Start = ColorFromHex("{start_color}");
-            Hand = ColorFromHex("{hand_color}");
-            Foot = ColorFromHex("{foot_color}");
-            Finish = ColorFromHex("{end_color}");
-
-            // Set the available opacities.
+            // Opacity steps
             LowOpacity = 0.2f;
             HighOpacity = 0.8f;
         }}
@@ -101,25 +88,24 @@ namespace Monad
             return new Color(r / 255f, g / 255f, b / 255f);
         }}
 
-        // Converts a hex color code to a Color object
+        // Convert a hex color code to a Color object
         public static Color ColorFromHex(string hexCode)
         {{
             if (hexCode.StartsWith("#"))
             {{
-                hexCode = hexCode.Substring(1); // Remove the '#' if present.
+                hexCode = hexCode.Substring(1);
             }}
 
             if (hexCode.Length != 6)
             {{
-                throw new System.ArgumentException("Invalid hex color code. It should be 6 characters long.");
+                throw new System.ArgumentException("Invalid hex color code. Use 6 hex digits.");
             }}
 
-            // Parse the red, green, and blue components from the hex string.
             float r = int.Parse(hexCode.Substring(0, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
             float g = int.Parse(hexCode.Substring(2, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
             float b = int.Parse(hexCode.Substring(4, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
 
-            return new Color(r, g, b, 1f); // Default alpha is 1 (fully opaque).
+            return new Color(r, g, b, 1f);
         }}
     }}
 }}

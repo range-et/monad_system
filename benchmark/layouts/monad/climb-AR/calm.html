@@ -45,7 +45,7 @@
       color: var(--strata-text-secondary);
       display: flex; align-items: center; gap: 6px;
     }
-    .pip { width: 6px; height: 6px; background: var(--strata-success); }
+    .pip { width: 6px; height: 6px; background: var(--strata-text-secondary); }
 
     .hud {
       position: absolute; left: 50%; bottom: var(--space-6);
@@ -71,7 +71,7 @@
 
     /* Focal: primary cadence — heart-rate is the at-a-glance datum
        for the climbing-calm context. First among equals. */
-    #focal-target { padding: var(--space-3) var(--space-6); min-width: 320px; }
+    #focal-target { padding: var(--space-3) var(--space-6); min-width: 320px; border-top: 3px solid var(--strata-text-primary); }
     #focal-target .tile__value { font-size: 5.5rem; letter-spacing: -0.02em; }
 
     .tile--sec .tile__value { font-size: var(--type-3xl); }

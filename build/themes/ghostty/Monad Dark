@@ -1,41 +1,40 @@
 # Monad Dark
-# Generated from Monad System colors.json
-# Generated 2026-06-03
+# Generated from Monad System colors.json — do not edit directly.
 #
 # Install:  cp "Monad Dark" ~/.config/ghostty/themes/
 # Activate: theme = Monad Dark
 # OS sync:  theme = light:Monad Light,dark:Monad Dark
 
 # ── Canvas ───────────────────────────────────────────────────────────────────
-background = #0F1113
-foreground = #EEF2F6
+background = #0D0D0C
+foreground = #F2F0E8
 
 # ── Cursor ───────────────────────────────────────────────────────────────────
-cursor-color       = #1E88C8
-cursor-text        = #0F1113
+cursor-color       = #3586E8
+cursor-text        = #0D0D0C
 cursor-style       = block
 cursor-style-blink = false
 
 # ── Selection ────────────────────────────────────────────────────────────────
-selection-background = #133449
-selection-foreground = #EEF2F6
+selection-background = #19314E
+selection-foreground = #F2F0E8
 
 # ── ANSI palette — normal (0-7) ───────────────────────────────────────────────
-palette = 0=#0F1113
+palette = 0=#0D0D0C
 palette = 1=#E4002B
-palette = 2=#6EAD45
-palette = 3=#D7A12A
-palette = 4=#1E88C8
-palette = 5=#9C27B0
-palette = 6=#2B9ED1
-palette = 7=#B6BFCC
+palette = 2=#2FA35E
+palette = 3=#E0A419
+palette = 4=#3586E8
+palette = 5=#9B6BE0
+palette = 6=#3586E8
+palette = 7=#A6A49D
 
 # ── ANSI palette — bright (8-15) ──────────────────────────────────────────────
-palette = 8=#2A313A
+palette = 8=#282825
 palette = 9=#EF002D
-palette = 10=#4CAF50
-palette = 11=#FFEB3B
-palette = 12=#329CDC
-palette = 13=#5D1769
-palette = 14=#195E7D
-palette = 15=#EEF2F6
+palette = 10=#43B772
+palette = 11=#F4B82D
+palette = 12=#499AFC
+palette = 13=#B383F8
+palette = 14=#4D9EFF
+palette = 15=#F2F0E8

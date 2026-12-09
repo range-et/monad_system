@@ -1,232 +1,230 @@
 """
-Generate animated GIF visualizations of the Monad Design System motion tokens.
+Generate animated GIF visualizations of the Monad System motion tokens.
 
-Reads colors.json for Motion definitions, produces:
-  build/motion_easing_curves.gif  — 4 easing curves with animated dot
+Reads colors.json for Motion and Default_Colors definitions, produces:
+  build/motion_easing_curves.gif  — 4 easing curves with animated square marker
   build/motion_durations.gif      — 4 duration bars filling at real speed
 
+Pure Pillow implementation — no matplotlib dependency required.
 Usage:  python src/gen_motion_gifs.py
 """
 
 import json
-import os
 import re
-import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation
 from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[1]
 BUILD = REPO / "build"
 
-# ── Design system colors ────────────────────────────────────────────────────
-BG       = "#0F1113"
-GRID     = "#2A313A"
-TEXT     = "#B6BFCC"
-DOT      = "#EEF2F6"
-CURVE_COLORS = {
-    "linear":      "#7D8794",
-    "ease_out":    "#2B9ED1",
-    "ease_in":     "#D64C45",
-    "ease_in_out": "#1E88C8",
-}
-BAR_COLOR = "#1E88C8"
-
 LABELS = {
-    "linear":      "linear",
-    "ease_out":    "ease-out",
-    "ease_in":     "ease-in",
+    "linear": "linear",
+    "ease_out": "ease-out",
+    "ease_in": "ease-in",
     "ease_in_out": "ease-in-out",
 }
 
 
-# ── Cubic bezier math ───────────────────────────────────────────────────────
+def _hex_rgb(hex_str: str | None, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
+    h = (hex_str or "").strip().lstrip("#")
+    if len(h) == 6:
+        return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return fallback
 
-def parse_bezier(css_val):
+
+def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for name in ("JetBrainsMono-Regular.ttf", "Consolas.ttf", "consola.ttf", "Menlo.ttc", "arial.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def parse_bezier(css_val: str) -> tuple[float, float, float, float] | None:
     m = re.match(r"cubic-bezier\(\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\)", css_val.strip())
     if not m:
         return None
-    return tuple(float(v) for v in m.groups())
+    vals = [float(v) for v in m.groups()]
+    return (vals[0], vals[1], vals[2], vals[3])
 
 
-def bezier_y(pts, x):
-    """Evaluate y at progress x for a cubic-bezier curve."""
+def bezier_y(pts: tuple[float, float, float, float] | None, x: float) -> float:
     if pts is None:
         return x
     x1, y1, x2, y2 = pts
-    # Newton's method: find t such that B_x(t) = x
     t = x
     for _ in range(12):
-        bx = 3*x1*t*(1-t)**2 + 3*x2*t**2*(1-t) + t**3
-        dx = 3*x1*(1-t)**2 - 6*x1*t*(1-t) + 6*x2*t*(1-t) - 3*x2*t**2 + 3*t**2
+        bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t**2 * (1 - t) + t**3
+        dx = 3 * x1 * (1 - t) ** 2 - 6 * x1 * t * (1 - t) + 6 * x2 * t * (1 - t) - 3 * x2 * t**2 + 3 * t**2
         if abs(dx) < 1e-10:
             break
         t -= (bx - x) / dx
         t = max(0.0, min(1.0, t))
-    return 3*y1*t*(1-t)**2 + 3*y2*t**2*(1-t) + t**3
+    return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t**2 * (1 - t) + t**3
 
 
-def curve_points(pts, n=200):
-    xs = np.linspace(0, 1, n)
-    ys = np.array([bezier_y(pts, x) for x in xs])
-    return xs, ys
+def _ui_hex(ui: dict | None, key: str, default: str) -> str:
+    entry = ui.get(key, {}) if isinstance(ui, dict) else {}
+    return entry.get("hex", default) if isinstance(entry, dict) else default
 
 
-# ── GIF 1: Easing curves ───────────────────────────────────────────────────
-
-def gen_easing_gif(motion, out_path):
-    easings = motion["easings"]
+def gen_easing_gif(motion: dict, ui: dict, out_path: Path) -> None:
+    easings = motion.get("easings") or {}
+    if not easings:
+        return
     keys = list(easings.keys())
-    pts_map = {k: parse_bezier(v["css"]) for k, v in easings.items()}
+    pts_map = {k: parse_bezier((v.get("css") if isinstance(v, dict) else None) or "linear") for k, v in easings.items()}
 
-    fig, axes = plt.subplots(1, 4, figsize=(8, 2.8), facecolor=BG)
-    fig.subplots_adjust(left=0.04, right=0.96, top=0.88, bottom=0.18, wspace=0.35)
+    bg = _hex_rgb(_ui_hex(ui, "Background", "#0D0D0C"), (13, 13, 12))
+    panel = _hex_rgb(_ui_hex(ui, "Layer_01", "#151514"), (21, 21, 20))
+    grid = _hex_rgb(_ui_hex(ui, "Border_Subtle", "#242421"), (36, 36, 33))
+    rule = _hex_rgb(_ui_hex(ui, "Border", "#383734"), (56, 55, 52))
+    ink = _hex_rgb(_ui_hex(ui, "Primary_Text", "#F2F0E8"), (242, 240, 232))
+    sub = _hex_rgb(_ui_hex(ui, "Secondary_Text", "#A6A49D"), (166, 164, 157))
 
-    lines = {}
-    dots = {}
+    w, h = 880, 250
+    cell_size = 164
+    gap = 36
+    left_x = (w - (4 * cell_size + 3 * gap)) // 2
+    top_y = 48
+    font = _load_font(14)
 
-    for i, key in enumerate(keys):
-        ax = axes[i]
-        ax.set_facecolor(BG)
-        xs, ys = curve_points(pts_map[key])
-        color = CURVE_COLORS.get(key, TEXT)
+    n_move = 32
+    n_hold = 10
+    total = n_move + n_hold
+    frames = []
 
-        # grid
-        ax.set_xlim(-0.05, 1.05)
-        ax.set_ylim(-0.1, 1.1)
-        for g in [0, 0.25, 0.5, 0.75, 1.0]:
-            ax.axhline(g, color=GRID, linewidth=0.5, zorder=0)
-            ax.axvline(g, color=GRID, linewidth=0.5, zorder=0)
+    curve_samples = {}
+    for k in keys:
+        pts = pts_map[k]
+        curve_samples[k] = [(i / 80.0, bezier_y(pts, i / 80.0)) for i in range(81)]
 
-        # diagonal reference
-        ax.plot([0, 1], [0, 1], color=GRID, linewidth=0.8, linestyle="--", zorder=1)
-
-        # curve
-        ax.plot(xs, ys, color=color, linewidth=2, zorder=2)
-
-        # dot (animated)
-        dot, = ax.plot([], [], "s", color=DOT, markersize=5, zorder=3)
-        dots[key] = dot
-
-        # label
-        ax.set_title(LABELS[key], fontsize=9, fontfamily="monospace", color=TEXT, pad=6)
-
-        # clean axes
-        ax.tick_params(colors=GRID, labelsize=6)
-        ax.set_xticks([0, 1])
-        ax.set_yticks([0, 1])
-        for spine in ax.spines.values():
-            spine.set_color(GRID)
-            spine.set_linewidth(0.5)
-        ax.tick_params(axis="both", which="both", length=0)
-        for label in ax.get_xticklabels() + ax.get_yticklabels():
-            label.set_fontfamily("monospace")
-            label.set_color(GRID)
-
-    total_frames = 90  # 3s at 30fps
-    anim_frames = 60   # 2s animation
-    pause_frames = total_frames - anim_frames
-
-    def update(frame):
-        if frame < anim_frames:
-            progress = frame / (anim_frames - 1)
-        else:
-            progress = -1  # hide dot during pause
-
-        for key in keys:
-            if progress < 0:
-                dots[key].set_data([], [])
-            else:
-                y = bezier_y(pts_map[key], progress)
-                dots[key].set_data([progress], [y])
-        return list(dots.values())
-
-    anim = FuncAnimation(fig, update, frames=total_frames, interval=33, blit=True)
-    anim.save(str(out_path), writer="pillow", dpi=100)
-    plt.close(fig)
-    print(f"Saved -> {out_path}")
-
-
-# ── GIF 2: Duration bars ───────────────────────────────────────────────────
-
-def gen_duration_gif(motion, out_path):
-    durations = motion["durations"]
-    keys = list(durations.keys())
-    ms_vals = [v["ms"] for v in durations.values()]
-    max_ms = max(ms_vals)
-
-    fig, ax = plt.subplots(figsize=(6, 2.4), facecolor=BG)
-    fig.subplots_adjust(left=0.18, right=0.88, top=0.92, bottom=0.08)
-    ax.set_facecolor(BG)
-    ax.set_xlim(0, 1.05)
-    ax.set_ylim(-0.5, len(keys) - 0.5)
-    ax.invert_yaxis()
-
-    # track backgrounds
-    for i in range(len(keys)):
-        ax.barh(i, 1.0, height=0.55, color="#171A1E", edgecolor=GRID, linewidth=0.5)
-
-    # fill bars (animated)
-    bars = []
-    for i in range(len(keys)):
-        bar = ax.barh(i, 0, height=0.55, color=BAR_COLOR)
-        bars.append(bar[0])
-
-    # labels
-    ax.set_yticks(range(len(keys)))
-    ax.set_yticklabels([f"{k}  {ms_vals[i]}ms" for i, k in enumerate(keys)],
-                       fontfamily="monospace", fontsize=9, color=TEXT)
-    ax.set_xticks([])
-
-    for spine in ax.spines.values():
-        spine.set_visible(False)
-    ax.tick_params(axis="y", length=0)
-
-    # title
-    ax.set_title("duration comparison", fontsize=9, fontfamily="monospace",
-                 color=TEXT, pad=8, loc="left")
-
-    # Scale: slowest bar takes 2s (60 frames at 30fps)
-    total_frames = 90
-    scale_frames = 60
-
-    def update(frame):
-        if frame >= total_frames - 10:
-            # reset pause
-            for bar in bars:
-                bar.set_width(0)
-            return bars
+    for frame_idx in range(total):
+        t_norm = min(frame_idx / max(1, n_move - 1), 1.0)
+        im = Image.new("RGB", (w, h), bg)
+        dr = ImageDraw.Draw(im)
 
         for i, key in enumerate(keys):
-            ms = ms_vals[i]
-            bar_frames = (ms / max_ms) * scale_frames
-            if frame < bar_frames:
-                progress = frame / bar_frames
-            else:
-                progress = 1.0
-            bars[i].set_width(progress)
-        return bars
+            x0 = left_x + i * (cell_size + gap)
+            y0 = top_y
+            dr.text((x0, y0 - 24), LABELS.get(key, key), fill=sub, font=font)
+            dr.rectangle((x0, y0, x0 + cell_size, y0 + cell_size), fill=panel, outline=rule, width=1)
 
-    anim = FuncAnimation(fig, update, frames=total_frames, interval=33, blit=True)
-    anim.save(str(out_path), writer="pillow", dpi=100)
-    plt.close(fig)
-    print(f"Saved -> {out_path}")
+            for g in (1, 2, 3):
+                gx = x0 + int(cell_size * g / 4)
+                gy = y0 + int(cell_size * g / 4)
+                dr.line((gx, y0 + 1, gx, y0 + cell_size - 1), fill=grid, width=1)
+                dr.line((x0 + 1, gy, x0 + cell_size - 1, gy), fill=grid, width=1)
+
+            # Diagonal linear reference (dashed)
+            for s in range(0, cell_size, 8):
+                s2 = min(cell_size, s + 4)
+                dr.line((x0 + s, y0 + cell_size - s, x0 + s2, y0 + cell_size - s2), fill=rule, width=1)
+
+            poly = [(x0 + int(px * cell_size), y0 + cell_size - int(py * cell_size)) for px, py in curve_samples[key]]
+            dr.line(poly, fill=ink, width=2)
+
+            my = bezier_y(pts_map[key], t_norm)
+            mx_px = x0 + int(t_norm * cell_size)
+            my_px = y0 + cell_size - int(my * cell_size)
+            dr.rectangle((mx_px - 4, my_px - 4, mx_px + 4, my_px + 4), fill=ink, outline=bg, width=1)
+
+        frames.append(im)
+
+    frames[0].save(
+        out_path,
+        save_all=True,
+        append_images=frames[1:],
+        duration=40,
+        loop=0,
+        optimize=True,
+    )
+    print(f"Saved → {out_path}")
 
 
-# ── Main ────────────────────────────────────────────────────────────────────
+def gen_duration_gif(motion: dict, ui: dict, out_path: Path) -> None:
+    durations = motion.get("durations") or {}
+    if not durations:
+        return
+    keys = list(durations.keys())
+    ms_map = {k: int((durations[k].get("ms") if isinstance(durations[k], dict) else 0) or 0) for k in keys}
+    max_ms = max(ms_map.values())
 
-if __name__ == "__main__":
-    with open(REPO / "colors.json", "r") as f:
+    bg = _hex_rgb(_ui_hex(ui, "Background", "#0D0D0C"), (13, 13, 12))
+    track = _hex_rgb(_ui_hex(ui, "Layer_01", "#151514"), (21, 21, 20))
+    rule = _hex_rgb(_ui_hex(ui, "Border", "#383734"), (56, 55, 52))
+    ink = _hex_rgb(_ui_hex(ui, "Primary_Text", "#F2F0E8"), (242, 240, 232))
+    sub = _hex_rgb(_ui_hex(ui, "Secondary_Text", "#A6A49D"), (166, 164, 157))
+    dis = _hex_rgb(_ui_hex(ui, "Disabled_Text", "#817F78"), (129, 127, 120))
+
+    w, h = 880, 250
+    bar_x = 128
+    bar_w = 620
+    bar_h = 28
+    row_gap = 18
+    top_y = 38
+    font = _load_font(14)
+
+    fps = 25
+    frame_ms = 1000.0 / fps
+    n_anim = int(max_ms / frame_ms) + 2
+    n_hold = 14
+    total = n_anim + n_hold
+    frames = []
+
+    for frame_idx in range(total):
+        elapsed = frame_idx * frame_ms
+        im = Image.new("RGB", (w, h), bg)
+        dr = ImageDraw.Draw(im)
+
+        for i, key in enumerate(keys):
+            y0 = top_y + i * (bar_h + row_gap)
+            ms = ms_map[key]
+            progress = min(elapsed / max(1, ms), 1.0)
+
+            dr.text((32, y0 + 6), key, fill=sub, font=font)
+            dr.rectangle((bar_x, y0, bar_x + bar_w, y0 + bar_h), fill=track, outline=rule, width=1)
+            fill_px = int((bar_w - 2) * progress)
+            if fill_px > 0:
+                dr.rectangle((bar_x + 1, y0 + 1, bar_x + 1 + fill_px, y0 + bar_h - 1), fill=ink)
+            dr.text((bar_x + bar_w + 18, y0 + 6), f"{ms}ms", fill=dis, font=font)
+
+        frames.append(im)
+
+    frames[0].save(
+        out_path,
+        save_all=True,
+        append_images=frames[1:],
+        duration=int(frame_ms),
+        loop=0,
+        optimize=True,
+    )
+    print(f"Saved → {out_path}")
+
+
+def main(json_path: Path | None = None, out_dir: Path | None = None) -> int:
+    src_json = Path(json_path) if json_path is not None else (REPO / "colors.json")
+    target_dir = Path(out_dir) if out_dir is not None else BUILD
+
+    with open(src_json, encoding="utf-8") as f:
         data = json.load(f)
 
     motion = data.get("Motion")
-    if not motion:
+    if not isinstance(motion, dict) or not motion:
         print("No Motion section in colors.json, skipping GIF generation.")
-        exit(0)
+        return 0
 
-    os.makedirs(BUILD, exist_ok=True)
-    gen_easing_gif(motion, BUILD / "motion_easing_curves.gif")
-    gen_duration_gif(motion, BUILD / "motion_durations.gif")
+    default_colors = data.get("Default_Colors")
+    ui = (default_colors.get("General_UI_Colors") if isinstance(default_colors, dict) else None) or {}
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    gen_easing_gif(motion, ui, target_dir / "motion_easing_curves.gif")
+    gen_duration_gif(motion, ui, target_dir / "motion_durations.gif")
     print("Done.")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover — CLI entrypoint; behavior tested via main()
+    raise SystemExit(main())

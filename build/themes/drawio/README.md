@@ -29,18 +29,15 @@ cell_style = styles["monad.layer-02"]
 Surface containers:
   monad.surface, monad.layer-01, monad.layer-02, monad.layer-03
 
-Signal-bearing nodes:
-  monad.interactive, monad.info, monad.success, monad.warning, monad.error,
-  monad.highlight, monad.disabled
+Canonical signal nodes:
+  monad.interactive, monad.info, monad.warning, monad.highlight, monad.start,
+  monad.success, monad.end, monad.error, monad.disabled
 
 Text-only labels:
   monad.text-primary, monad.text-secondary, monad.text-disabled
 
 Edges:
   monad.edge, monad.edge-subtle, monad.edge-interactive, monad.edge-dashed
-
-Movement (domain-specific — never repurpose for UI status):
-  monad.move-start, monad.move-hand, monad.move-foot, monad.move-finish
 
 ## Design rules enforced
 
