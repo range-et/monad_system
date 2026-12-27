@@ -1049,6 +1049,11 @@ class CompileColorPipelineTests(unittest.TestCase):
             ".atomos-btn--primary {\n  background: var(--strata-text-primary);\n  color: var(--strata-bg);",
             css,
         )
+        # No decorative side accent borders or nested-card chrome
+        self.assertNotIn("border-left:", css)
+        self.assertNotIn("inset 2px 0 0", css)
+        self.assertNotIn("inset 2px 0 0", outputs["streamlit_helper"])
+        self.assertIn(".atomos-card .atomos-card {", css)
 
     def test_all_foreground_text_and_signal_inks_meet_wcag_aa_in_both_themes(self):
         data = self._load_colors()

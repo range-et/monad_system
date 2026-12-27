@@ -155,7 +155,7 @@ small, .caption, [data-testid="stCaptionContainer"] {{
 .stNumberInput input:focus {{
   outline: none !important;
   border-color: var(--strata-text-primary) !important;
-  box-shadow: inset 2px 0 0 var(--strata-text-primary) !important;
+  box-shadow: none !important;
 }}
 
 /* ── Buttons (monochrome ink inversion) ────────────────────────────────── */
@@ -233,7 +233,7 @@ input[type="radio"] {{
 code, pre, kbd, samp, .stCode {{
   background-color: var(--strata-layer-01) !important;
   color: var(--strata-text-primary) !important;
-  border: 1px solid var(--strata-border-subtle);
+  border: none;
   border-radius: 0;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }}
@@ -255,9 +255,10 @@ code, pre, kbd, samp, .stCode {{
 
 /* ── Metrics (sentence-case label, tabular mono value) ─────────────────── */
 [data-testid="stMetric"] {{
-  background-color: var(--strata-background);
-  border: 1px solid var(--strata-border);
-  padding: 0.75rem 1rem;
+  background-color: transparent;
+  border: none;
+  border-top: 1px solid var(--strata-border);
+  padding: 0.75rem 0;
 }}
 [data-testid="stMetricLabel"] {{
   color: var(--strata-text-secondary) !important;

@@ -73,6 +73,9 @@ colors.json → src/compile_color.py → src/templates/*_template.py → build/
 - Components NEVER hardcode hex colors — always use `--strata-*` tokens
 - Dark theme is `:root` default; light theme uses `[data-strata="light"]`
 - No border-radius, no decorative shadows, no gradients
+- No decorative side accent borders (`border-left` or `inset 2px 0 0` box-shadows) on code blocks, notices, cards, tiles, inputs, or navigation items
+- No cards inside cards. Keep containment to at most one surface level and separate nested sections with horizontal rules and whitespace.
+- Tags pair a 6px status square with plain text (solid red only on errors). Ambient notices use horizontal rules without tinted boxes.
 - All transitions use `var(--threshold-fast)` (80ms linear)
 - Type follows the NASA Graphics Standards Manual: Helvetica (`--font-sans`), flush left, sentence case. Headings and labels use Helvetica Medium (500). Do not use uppercase letter-spaced labels or overlines.
 - Mono font (`--font-mono`) only for data: numeric values, IDs, tokens, code, timestamps
