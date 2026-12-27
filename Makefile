@@ -1,4 +1,4 @@
-.PHONY: venv bench-venv bench build format format-check lint typecheck test coverage mutate audit-deps scan-secrets lint-prose check serve open dev clean install install-vscode install-ghostty install-xcode install-unity install-zsh package-vscode publish-vscode
+.PHONY: venv bench-venv bench build beamer check-updates format format-check lint typecheck test coverage mutate audit-deps scan-secrets lint-prose check serve open dev clean install install-vscode install-ghostty install-xcode install-unity install-zsh package-vscode publish-vscode
 
 # Use the project venv (Python 3.15) when it exists. Create it with `make venv`.
 PYTHON    := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
@@ -11,8 +11,9 @@ OUT       := build
 PORT      := 8000
 PUBLISHER := monad-system
 
-VSCODE_EXT_DIR    := $(HOME)/.vscode/extensions/monad-system.monad-system-theme-1.0.0
-CURSOR_EXT_DIR    := $(HOME)/.cursor/extensions/monad-system.monad-system-theme-1.0.0
+MONAD_VERSION     := $(shell $(PYTHON) -c "import json; print(json.load(open('version.json'))['monadVersion'])")
+VSCODE_EXT_DIR    := $(HOME)/.vscode/extensions/monad-system.monad-system-theme-$(MONAD_VERSION)
+CURSOR_EXT_DIR    := $(HOME)/.cursor/extensions/monad-system.monad-system-theme-$(MONAD_VERSION)
 VSCODE_BUILD_DIR  := $(OUT)/themes/vscode
 GHOSTTY_THEME_DIR := $(HOME)/.config/ghostty/themes
 XCODE_THEME_DIR   := $(HOME)/Library/Developer/Xcode/UserData/FontAndColorThemes
@@ -25,6 +26,14 @@ build:
 	$(PYTHON) src/gen_icon.py
 	$(PYTHON) $(SRC) --json_path $(JSON) --output_path $(OUT)/
 	$(PYTHON) src/gen_motion_gifs.py
+
+## beamer          — build, then compile the Beamer demo deck → build/themes/beamer/monad-demo.pdf
+beamer: build
+	cd $(OUT)/themes/beamer && latexmk -xelatex -interaction=nonstopmode -halt-on-error monad-demo.tex && latexmk -c monad-demo.tex && rm -f monad-demo.nav monad-demo.snm monad-demo.vrb
+
+## check-updates   — compare local version.json against the published GitHub Pages manifest
+check-updates:
+	$(PYTHON) src/version_check.py
 
 ## format          — format Python sources and tests with ruff
 format:

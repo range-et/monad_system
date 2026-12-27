@@ -18,7 +18,7 @@ Pipeline tests check this contract:
 python -m unittest discover -s tests -p 'test_*.py' -q
 ```
 
-The tests check token propagation across CSS, C#, Python, SwiftUI, VS Code, Ghostty, Xcode, C++/Arduino, and Streamlit outputs.
+The tests check token propagation across CSS, C#, Python, SwiftUI, VS Code, Ghostty, Xcode, C++/Arduino, Streamlit, and Beamer outputs.
 
 ## Tiers
 
@@ -42,6 +42,7 @@ python src/compile_color.py --json_path colors.json --output_path build/
 
 | Output | Target |
 |---|---|
+| `build/version.json` | Master version manifest copy |
 | `build/monad.css` | HTML/CSS — full system |
 | `build/monad.js` | HTML/JS — theme + nav |
 | `build/ColorPalette.css` | HTML/CSS — tokens only |
@@ -54,6 +55,7 @@ python src/compile_color.py --json_path colors.json --output_path build/
 | `build/themes/xcode/` | Xcode editor themes |
 | `build/cpp/Monad/` | C++ / Arduino — header-only library (TFT, OLED, e-ink) |
 | `build/themes/streamlit/` | Streamlit — `config.toml` + `monad_streamlit.py` helper |
+| `build/themes/beamer/` | LaTeX Beamer — `beamerthememonad.sty` + demo deck |
 | `terminal/zsh/` | Zsh / Oh My Zsh + Powerlevel10k profile (tracked dotfiles, not compiled) |
 
 ```bash
@@ -62,6 +64,8 @@ make mutate         # AST mutation testing across changed compiler modules
 make check          # format, lint, types, 100% branch coverage, mutate, audit, gitleaks, prose lint
 make serve          # localhost:8000
 make dev            # build + serve + open
+make beamer         # build + compile the Beamer demo deck to monad-demo.pdf
+make check-updates  # compare local version.json against GitHub Pages version.json
 make clean
 make install        # VS Code + Ghostty + Xcode themes
 make install-vscode
@@ -145,6 +149,17 @@ apply_monad_theme("dark")        # or "light"
 
 `config.toml` sets the native Streamlit `[theme]` block. `apply_monad_theme()` then injects the `--strata-*` variables and Atomos component styles (square corners, mono labels, focus bars, and reduced-motion rules). `get_tokens(mode)` returns the same colors as a dict for Plotly, Altair, or Matplotlib.
 
+## LaTeX Beamer
+
+Copy `build/themes/beamer/beamerthememonad.sty` next to your `.tex` file. Then load the theme:
+
+```latex
+\documentclass[aspectratio=169]{beamer}
+\usetheme[strata=dark, accent=info]{monad}
+```
+
+`strata` selects the dark or light palette. `accent` selects one of the five signals. `\monadaccentcolor{strata-info!50!strata-end}` sets the accent to any xcolor mix. `\monadset{...}` changes these keys between frames. The theme works with pdfLaTeX, XeLaTeX, and LuaLaTeX. `build/themes/beamer/README.md` lists every key and command.
+
 ## Samples
 
 | Path |
@@ -173,6 +188,26 @@ apply_monad_theme("dark")        # or "light"
 ```bash
 git submodule add https://github.com/range-et/monad_system.git design-tokens
 ```
+
+## Versioning and update checks
+
+`version.json` at the repository root defines the release version (`monadVersion`). GitHub Pages publishes this file at `https://range-et.github.io/monad_system/version.json`.
+
+Every consuming repository can check if its local Monad copy is current:
+
+```bash
+python3 design-tokens/src/version_check.py --project-dir . --json
+```
+
+The script uses only the Python standard library. It compares the local submodule `version.json`, an optional `monad.json` pin in the consuming repository, and the remote GitHub Pages manifest.
+
+```json
+{
+  "monadVersion": "1.1.0"
+}
+```
+
+Pass `--strict` in CI to fail the job when an update is available, a `monad.json` pin differs, or the remote check fails. Repositories that copy `build/` files without a submodule can pass `--local-manifest path/to/version.json` or fetch `https://range-et.github.io/monad_system/version.json` directly.
 
 ## References
 

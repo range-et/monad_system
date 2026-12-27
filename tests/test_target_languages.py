@@ -1246,3 +1246,72 @@ struct MonadSwiftVerify {
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BeamerTexCompileTests(unittest.TestCase):
+    """Compile the generated Beamer theme with pdfLaTeX when TeX is installed."""
+
+    outputs: dict[str, Any]
+    pdflatex: str
+
+    @classmethod
+    def setUpClass(cls):
+        pdflatex = shutil.which("pdflatex")
+        if not pdflatex:
+            raise unittest.SkipTest("pdflatex is not installed")
+        cls.pdflatex = pdflatex
+        cls.outputs = cc.prepare_templates(_load_colors())
+
+    def _compile(self, tmp: str, tex: str) -> subprocess.CompletedProcess[str]:
+        Path(tmp, "beamerthememonad.sty").write_text(self.outputs["beamer_theme"], encoding="utf-8")
+        Path(tmp, "deck.tex").write_text(tex, encoding="utf-8")
+        return subprocess.run(
+            [self.pdflatex, "-interaction=nonstopmode", "-halt-on-error", "deck.tex"],
+            cwd=tmp,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=180,
+        )
+
+    def test_demo_deck_compiles_to_twenty_three_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = self._compile(tmp, self.outputs["beamer_demo"])
+            self.assertEqual(proc.returncode, 0, proc.stdout[-3000:])
+            self.assertIn("Output written on deck.pdf (23 pages", proc.stdout)
+
+    def test_invalid_option_values_stop_with_named_errors(self):
+        cases = {
+            ("strata=blue", "x"): "Unknown strata `blue'",
+            ("accent=pink", "x"): "Unknown accent `pink'",
+            ("", "\\monadtexture{zigzag}{1cm}{1cm}"): "Unknown texture `zigzag'",
+        }
+        for (option, body), message in cases.items():
+            with self.subTest(option=option, body=body), tempfile.TemporaryDirectory() as tmp:
+                tex = f"\\documentclass{{beamer}}\\usetheme[{option}]{{monad}}\\begin{{document}}\\begin{{frame}}{body}\\end{{frame}}\\end{{document}}\n"
+                proc = self._compile(tmp, tex)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn(message, proc.stdout)
+
+    def test_strata_switch_inside_document_recolors_body_text(self):
+        pdftoppm = shutil.which("pdftoppm")
+        if not pdftoppm:
+            self.skipTest("pdftoppm is not installed")
+        # A rule takes the current text colour. After \\monadset{strata=light}
+        # it must be the light primary ink (#121210), not the dark ink (#F2F0E8).
+        tex = (
+            "\\documentclass{beamer}\\usetheme[sectionpages=false]{monad}\\begin{document}"
+            "\\begin{frame}\\centering\\rule{6cm}{3cm}\\end{frame}"
+            "\\monadset{strata=light}"
+            "\\begin{frame}\\centering\\rule{6cm}{3cm}\\end{frame}"
+            "\\end{document}\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = self._compile(tmp, tex)
+            self.assertEqual(proc.returncode, 0, proc.stdout[-3000:])
+            subprocess.run([pdftoppm, "-r", "30", "-png", "deck.pdf", "page"], cwd=tmp, check=True)
+            pixels = []
+            for page in sorted(Path(tmp).glob("page-*.png")):
+                img = Image.open(page).convert("RGB")
+                pixels.append(img.getpixel((img.width // 2, img.height // 2)))
+        self.assertEqual(pixels, [(242, 240, 232), (18, 18, 16)])

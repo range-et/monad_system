@@ -37,6 +37,8 @@ COMPILER_MODULES = [
     ("gen_icon", SRC_DIR / "gen_icon.py"),
     ("gen_motion_gifs", SRC_DIR / "gen_motion_gifs.py"),
     ("preview_render", SRC_DIR / "preview_render.py"),
+    ("version_check", SRC_DIR / "version_check.py"),
+    ("templates.beamer_template", SRC_DIR / "templates" / "beamer_template.py"),
     ("templates.c_sharp_template", SRC_DIR / "templates" / "c_sharp_template.py"),
     ("templates.cpp_template", SRC_DIR / "templates" / "cpp_template.py"),
     ("templates.css_template", SRC_DIR / "templates" / "css_template.py"),
@@ -443,6 +445,16 @@ def evaluate_mutant(
                     t_branch.CompleteBranchAndErrorPathTests("test_preview_render_texture_tiles_and_board_pixels"),
                 ]
             )
+        elif spec.module_name == "version_check":
+            from tests import test_version_updates as t_ver
+
+            loader = unittest.TestLoader()
+            suite = unittest.TestSuite(
+                [
+                    loader.loadTestsFromTestCase(t_ver.VersionCoreAndManifestTests),
+                    loader.loadTestsFromTestCase(t_ver.VersionUpdateHttpAndCliTests),
+                ]
+            )
         else:
             if spec.module_name != "compile_color":
                 cc_ns = {
@@ -493,6 +505,7 @@ def run_mutation_suite(
     import gen_icon  # noqa: F401
     import gen_motion_gifs  # noqa: F401
     import preview_render  # noqa: F401
+    import version_check  # noqa: F401
 
     changed_paths = _changed_module_paths() if changed_only else set()
 

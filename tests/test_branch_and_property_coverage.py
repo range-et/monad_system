@@ -470,6 +470,35 @@ class CompleteBranchAndErrorPathTests(unittest.TestCase):
         ):
             self.assertEqual(repo_checks.check_scan_secrets(), 1)
 
+    def test_repo_checks_audit_deps_passes_reviewed_unfixed_ignores(self) -> None:
+        invoked: list[list[str]] = []
+
+        def _fake_run(cmd: list[str], **_kwargs: object) -> types.SimpleNamespace:
+            invoked.append(cmd)
+            return types.SimpleNamespace(returncode=0)
+
+        with mock.patch.object(repo_checks.subprocess, "run", side_effect=_fake_run):
+            self.assertEqual(repo_checks.check_audit_deps(), 0)
+
+        self.assertEqual(len(invoked), 1)
+        cmd = invoked[0]
+        self.assertIn("pip_audit", cmd)
+        self.assertIn("--skip-editable", cmd)
+        for vuln_id in sorted(repo_checks.IGNORED_UNFIXED_VULNS):
+            idx = cmd.index(vuln_id)
+            self.assertEqual(cmd[idx - 1], "--ignore-vuln")
+
+        # Unconstrained and insecure http:// lines must fail before invoking pip_audit.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            (tmp_root / "requirements.txt").write_text("pillow\n", encoding="utf-8")
+            with mock.patch.object(repo_checks, "REPO_ROOT", tmp_root):
+                self.assertEqual(repo_checks.check_audit_deps(), 1)
+
+            (tmp_root / "requirements.txt").write_text("http://example.com/pkg.whl\n", encoding="utf-8")
+            with mock.patch.object(repo_checks, "REPO_ROOT", tmp_root):
+                self.assertEqual(repo_checks.check_audit_deps(), 1)
+
     def test_preview_render_texture_tiles_and_board_pixels(self) -> None:
         def _count_rgb(img: Image.Image, box: tuple[int, int, int, int], target: tuple[int, int, int]) -> int:
             raw = img.crop(box).tobytes()

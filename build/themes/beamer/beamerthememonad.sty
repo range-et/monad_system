@@ -1,0 +1,405 @@
+% beamerthememonad.sty — Monad System theme for LaTeX Beamer
+% Generated from colors.json by src/compile_color.py. Do not edit directly.
+%
+%   \usetheme[strata=dark, accent=info]{monad}
+%
+% Options (also keys of \monadset{...}):
+%   strata      = dark | light
+%   accent      = info | warning | start | end | error
+%   accent color= <any xcolor expression>, e.g. strata-info!50!strata-end
+%   numbering   = fraction | counter | none
+%   sectionpages= true | false
+%   fonts       = true | false
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthememonad}[2026/12/10 Monad System Beamer theme]
+
+\RequirePackage{iftex}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% ── Theme options ────────────────────────────────────────────────────────────
+\def\monad@opt@strata{dark}
+\def\monad@opt@accent{info}
+\def\monad@opt@numbering{fraction}
+\def\monad@opt@sectionpages{true}
+\def\monad@opt@fonts{true}
+\DeclareOptionBeamer{strata}{\def\monad@opt@strata{#1}}
+\DeclareOptionBeamer{accent}{\def\monad@opt@accent{#1}}
+\DeclareOptionBeamer{numbering}{\def\monad@opt@numbering{#1}}
+\DeclareOptionBeamer{sectionpages}{\def\monad@opt@sectionpages{#1}}
+\DeclareOptionBeamer{fonts}{\def\monad@opt@fonts{#1}}
+\ProcessOptionsBeamer
+
+% ── Palettes (from colors.json) ──────────────────────────────────────────────
+% Dark strata: Default_Colors. Signals are the base signal colours.
+\definecolor{monad@dark@bg}{HTML}{0D0D0C}
+\definecolor{monad@dark@layer-01}{HTML}{151514}
+\definecolor{monad@dark@layer-02}{HTML}{1E1E1C}
+\definecolor{monad@dark@layer-03}{HTML}{282825}
+\definecolor{monad@dark@text-primary}{HTML}{F2F0E8}
+\definecolor{monad@dark@text-secondary}{HTML}{A6A49D}
+\definecolor{monad@dark@text-disabled}{HTML}{817F78}
+\definecolor{monad@dark@border}{HTML}{383734}
+\definecolor{monad@dark@border-subtle}{HTML}{242421}
+\definecolor{monad@dark@info}{HTML}{3586E8}
+\definecolor{monad@dark@warning}{HTML}{E0A419}
+\definecolor{monad@dark@start}{HTML}{2FA35E}
+\definecolor{monad@dark@end}{HTML}{9B6BE0}
+\definecolor{monad@dark@error}{HTML}{FF5263}
+\definecolor{monad@dark@error-field}{HTML}{E4002B}
+\definecolor{monad@dark@on-error}{HTML}{FAF9F5}
+\definecolor{monad@dark@on-signal}{HTML}{0D0D0C}
+% Light strata: Light_Mode. Signals are the contrast-checked text inks.
+\definecolor{monad@light@bg}{HTML}{F4F2EC}
+\definecolor{monad@light@layer-01}{HTML}{FAF9F5}
+\definecolor{monad@light@layer-02}{HTML}{EAE7DF}
+\definecolor{monad@light@layer-03}{HTML}{DDD9CE}
+\definecolor{monad@light@text-primary}{HTML}{121210}
+\definecolor{monad@light@text-secondary}{HTML}{5A5A56}
+\definecolor{monad@light@text-disabled}{HTML}{706E68}
+\definecolor{monad@light@border}{HTML}{B8B4A8}
+\definecolor{monad@light@border-subtle}{HTML}{D8D4C9}
+\definecolor{monad@light@info}{HTML}{0047AB}
+\definecolor{monad@light@warning}{HTML}{855600}
+\definecolor{monad@light@start}{HTML}{1A6B37}
+\definecolor{monad@light@end}{HTML}{5E2D9C}
+\definecolor{monad@light@error}{HTML}{C40024}
+\definecolor{monad@light@error-field}{HTML}{E4002B}
+\definecolor{monad@light@on-error}{HTML}{FAF9F5}
+\definecolor{monad@light@on-signal}{HTML}{FAF9F5}
+
+\def\monad@palette@dark{}
+\def\monad@palette@light{}
+\def\monad@tokens{bg,layer-01,layer-02,layer-03,text-primary,text-secondary,text-disabled,border,border-subtle,info,warning,start,end,error,error-field,on-error,on-signal}
+\def\monad@signals{info,warning,start,end,error}
+
+% ── Textures (from colors.json, sizes in pt) ─────────────────────────────────
+\def\monad@texturelist{}
+\newcommand\monad@deftexture[4]{% id, spacing, dot radius or stroke width, opacity
+  \@namedef{monad@tex@#1@spacing}{#2}%
+  \@namedef{monad@tex@#1@size}{#3}%
+  \@namedef{monad@tex@#1@opacity}{#4}%
+  \g@addto@macro\monad@texturelist{ #1}}
+\monad@deftexture{dot}{9pt}{1.125pt}{0.6}
+\monad@deftexture{hatch-v}{6pt}{0.75pt}{0.6}
+\monad@deftexture{hatch-h}{6pt}{0.75pt}{0.6}
+\monad@deftexture{hatch-x}{6pt}{0.75pt}{0.6}
+\monad@deftexture{hatch-fwd}{7.5pt}{0.75pt}{0.6}
+\monad@deftexture{hatch-bwd}{7.5pt}{0.75pt}{0.6}
+
+% ── Colour control ───────────────────────────────────────────────────────────
+% Public colour names: strata-<token>, strata-highlight, strata-texture,
+% strata-accent. They follow the active strata.
+\def\monad@strata{dark}
+\def\monad@accentexpr{strata-info}
+
+\newcommand\monadstrata[1]{%
+  \ifcsname monad@palette@#1\endcsname\else
+    \PackageError{beamerthememonad}{Unknown strata `#1'}{Use dark or light.}%
+  \fi
+  \edef\monad@strata{#1}%
+  \@for\monad@tok:=\monad@tokens\do{\colorlet{strata-\monad@tok}{monad@\monad@strata @\monad@tok}}%
+  \colorlet{strata-highlight}{strata-warning}%
+  \colorlet{strata-texture}{strata-border}%
+  \monad@applyaccent}
+
+\newcommand\monadaccent[1]{%
+  \monad@ifsignal{#1}{}{%
+    \PackageError{beamerthememonad}{Unknown accent `#1'}%
+      {Use info, warning, start, end or error. Use \string\monadaccentcolor\space for a mix.}}%
+  \def\monad@accentexpr{strata-#1}%
+  \monad@applyaccent}
+
+\newcommand\monadaccentcolor[1]{\def\monad@accentexpr{#1}\monad@applyaccent}
+
+\newcommand\monad@ifsignal[1]{%
+  \def\monad@found{0}%
+  \@for\monad@sig:=\monad@signals\do{\def\monad@arg{#1}\ifx\monad@sig\monad@arg\def\monad@found{1}\fi}%
+  \ifnum\monad@found=1 \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+\def\monad@applyaccent{\colorlet{strata-accent}{\monad@accentexpr}\monad@applycolors}
+
+\def\monad@applycolors{%
+  \setbeamercolor{normal text}{fg=strata-text-primary,bg=strata-bg}%
+  \setbeamercolor{background canvas}{bg=strata-bg}%
+  \setbeamercolor{structure}{fg=strata-accent}%
+  \setbeamercolor{alerted text}{fg=strata-error}%
+  \setbeamercolor{example text}{fg=strata-start}%
+  \setbeamercolor{title}{fg=strata-text-primary}%
+  \setbeamercolor{subtitle}{fg=strata-text-secondary}%
+  \setbeamercolor{author}{fg=strata-text-primary}%
+  \setbeamercolor{institute}{fg=strata-text-secondary}%
+  \setbeamercolor{date}{fg=strata-text-secondary}%
+  \setbeamercolor{titlegraphic}{fg=strata-text-primary}%
+  \setbeamercolor{frametitle}{fg=strata-text-primary,bg=}%
+  \setbeamercolor{framesubtitle}{fg=strata-text-secondary}%
+  \setbeamercolor{section title}{fg=strata-text-primary}%
+  \setbeamercolor{section number}{fg=strata-accent}%
+  \setbeamercolor{item}{fg=strata-accent}%
+  \setbeamercolor{subitem}{fg=strata-text-secondary}%
+  \setbeamercolor{block title}{fg=strata-text-primary,bg=strata-layer-02}%
+  \setbeamercolor{block body}{fg=strata-text-primary,bg=strata-layer-01}%
+  \setbeamercolor{block title example}{fg=strata-start,bg=strata-layer-02}%
+  \setbeamercolor{block body example}{fg=strata-text-primary,bg=strata-layer-01}%
+  \setbeamercolor{block title alerted}{fg=strata-on-error,bg=strata-error-field}%
+  \setbeamercolor{block body alerted}{fg=strata-text-primary,bg=strata-layer-01}%
+  \setbeamercolor{footline}{fg=strata-text-secondary}%
+  \setbeamercolor{page number in head/foot}{fg=strata-text-secondary}%
+  \setbeamercolor{section in toc}{fg=strata-text-primary}%
+  \setbeamercolor{subsection in toc}{fg=strata-text-secondary}%
+  \setbeamercolor{caption name}{fg=strata-text-secondary}%
+  \setbeamercolor{footnote}{fg=strata-text-secondary}%
+  \setbeamercolor{footnote mark}{fg=strata-accent}%
+  \setbeamercolor{bibliography item}{fg=strata-accent}%
+  \setbeamercolor{bibliography entry author}{fg=strata-text-primary}%
+  \setbeamercolor{bibliography entry title}{fg=strata-text-primary}%
+  \setbeamercolor{bibliography entry location}{fg=strata-text-secondary}%
+  \setbeamercolor{bibliography entry note}{fg=strata-text-secondary}%
+  % Beamer sets the normal text colour once at \begin{document}. Set it again
+  % when the palette changes inside the document.
+  \ifx\@onlypreamble\@notprerr\usebeamercolor[fg]{normal text}\fi}
+
+% ── \monadset key interface ──────────────────────────────────────────────────
+\newif\ifmonad@sectionpages
+\newif\ifmonad@fonts
+\def\monad@numbering{fraction}
+\pgfkeys{/monad/.cd,
+  strata/.code={\monadstrata{#1}},
+  accent/.code={\monadaccent{#1}},
+  accent color/.code={\monadaccentcolor{#1}},
+  numbering/.is choice,
+  numbering/fraction/.code={\def\monad@numbering{fraction}},
+  numbering/counter/.code={\def\monad@numbering{counter}},
+  numbering/none/.code={\def\monad@numbering{none}},
+  sectionpages/.is choice,
+  sectionpages/true/.code={\monad@sectionpagestrue},
+  sectionpages/false/.code={\monad@sectionpagesfalse},
+  fonts/.is choice,
+  fonts/true/.code={\monad@fontstrue},
+  fonts/false/.code={\monad@fontsfalse},
+}
+\newcommand\monadset[1]{\pgfkeys{/monad/.cd,#1}}
+
+\edef\monad@tmp{\noexpand\monadset{%
+  strata=\monad@opt@strata, accent=\monad@opt@accent,
+  numbering=\monad@opt@numbering,
+  sectionpages=\monad@opt@sectionpages, fonts=\monad@opt@fonts}}
+\monad@tmp
+
+% ── Type: Helvetica for text, a monospace face for data ──────────────────────
+\ifmonad@fonts
+  \ifPDFTeX
+    \RequirePackage[T1]{fontenc}
+    \RequirePackage[scaled=0.92]{helvet}
+    \RequirePackage[varqu,scaled=0.95]{inconsolata}
+  \else
+    \RequirePackage{fontspec}
+    \IfFontExistsTF{Helvetica Neue}{%
+      \setsansfont{Helvetica Neue}[BoldFont={Helvetica Neue Medium},
+        ItalicFont={Helvetica Neue Italic}, BoldItalicFont={Helvetica Neue Medium Italic}]%
+    }{\setsansfont{TeX Gyre Heros}}%
+    \setmonofont{Inconsolatazi4}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, Scale=MatchLowercase]%
+  \fi
+\fi
+
+\setbeamerfont{title}{size=\huge,series=\bfseries}
+\setbeamerfont{subtitle}{size=\large,series=\mdseries}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\small}
+\setbeamerfont{date}{size=\footnotesize,family=\ttfamily}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small,series=\mdseries}
+\setbeamerfont{section title}{size=\huge,series=\bfseries}
+\setbeamerfont{section number}{size=\large,family=\ttfamily}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamerfont{page number in head/foot}{size=\scriptsize,family=\ttfamily}
+\setbeamerfont{caption}{size=\footnotesize}
+\setbeamerfont{footnote}{size=\scriptsize}
+
+% ── Layout ───────────────────────────────────────────────────────────────────
+\newlength\monad@margin
+\setlength\monad@margin{1.1cm}
+\setbeamersize{text margin left=\monad@margin, text margin right=\monad@margin}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{caption}[default]
+\setbeamertemplate{caption label separator}{\quad}
+
+% Two-digit section numbers, set in the data face.
+\def\monad@twodigit#1{\ifnum#1<10 0\fi#1}
+
+% No headline.
+\setbeamertemplate{headline}{}
+
+% Frame title: flush left, sentence case, a hairline rule under it.
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \vskip1.1em
+  \vbox{\hsize=\textwidth\raggedright
+    {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\strut\insertframetitle\par}%
+    \ifx\insertframesubtitle\@empty\else
+      {\usebeamercolor[fg]{framesubtitle}\usebeamerfont{framesubtitle}\insertframesubtitle\par}%
+    \fi
+    \vskip0.45em
+    {\color{strata-border-subtle}\hrule height 0.4pt}}%
+  \vskip0.4em}
+
+% Footline: short title left, frame number right in the data face.
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hskip\monad@margin
+    {\usebeamercolor[fg]{footline}\usebeamerfont{footline}\insertshorttitle}\hfill
+    {\usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+      \def\monad@arg{fraction}\ifx\monad@numbering\monad@arg
+        \insertframenumber\,/\,\inserttotalframenumber
+      \else\def\monad@arg{counter}\ifx\monad@numbering\monad@arg
+        \insertframenumber
+      \fi\fi}%
+    \hskip\monad@margin}%
+  \vskip0.75em}
+
+\setbeamertemplate{title page}{%
+  \vbox to 0.86\textheight{%
+    \vfill
+    \begin{minipage}{0.6\textwidth}\raggedright
+      {\usebeamercolor[fg]{title}\usebeamerfont{title}\inserttitle\par}%
+      \ifx\insertsubtitle\@empty\else
+        \vskip0.6em{\usebeamercolor[fg]{subtitle}\usebeamerfont{subtitle}\insertsubtitle\par}%
+      \fi
+      \vskip2.2em
+      {\usebeamercolor[fg]{author}\usebeamerfont{author}\insertauthor\par}%
+      \vskip0.2em
+      {\usebeamercolor[fg]{institute}\usebeamerfont{institute}\insertinstitute\par}%
+      \vskip0.8em
+      {\usebeamercolor[fg]{date}\usebeamerfont{date}\insertdate\par}%
+    \end{minipage}
+    \vfill
+    \ifx\inserttitlegraphic\@empty\else
+      {\usebeamercolor[fg]{titlegraphic}\inserttitlegraphic\par}%
+    \fi}}
+
+\setbeamertemplate{section page}{%
+  \vbox to 0.86\textheight{%
+    \vfill
+    \begin{minipage}{0.6\textwidth}\raggedright
+      {\usebeamercolor[fg]{section number}\usebeamerfont{section number}\monad@twodigit{\insertsectionnumber}\par}%
+      \vskip0.6em
+      {\usebeamercolor[fg]{section title}\usebeamerfont{section title}\insertsectionhead\par}%
+    \end{minipage}
+    \vfill}}
+
+\AtBeginSection{%
+  \ifmonad@sectionpages
+    \begin{frame}[plain,noframenumbering]\sectionpage\end{frame}%
+  \fi}
+
+% Lists: square accent markers, numbers in the data face.
+\setbeamertemplate{itemize item}{\raisebox{0.2em}{\usebeamercolor[fg]{item}\rule{0.38em}{0.38em}}}
+\setbeamertemplate{itemize subitem}{\usebeamercolor[fg]{subitem}\textendash}
+\setbeamertemplate{itemize subsubitem}{\usebeamercolor[fg]{subitem}\textendash}
+\setbeamertemplate{enumerate item}{\usebeamercolor[fg]{item}\ttfamily\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\usebeamercolor[fg]{subitem}\ttfamily\insertsubenumlabel.}
+\setbeamertemplate{description item}{\usebeamercolor[fg]{item}\insertdescriptionitem}
+
+% Table of contents: two-digit numbers, flush left.
+\setbeamertemplate{section in toc}{%
+  {\usebeamercolor[fg]{item}\ttfamily\monad@twodigit{\inserttocsectionnumber}}\hskip1em\inserttocsection\par}
+\setbeamertemplate{subsection in toc}{%
+  \hskip2.6em{\usebeamercolor[fg]{subsection in toc}\small\inserttocsubsection\par}}
+
+% ── Drawing helpers ──────────────────────────────────────────────────────────
+% \monad@drawtexture{id}{width}{height} draws inside a tikzpicture from (0,0).
+\newcommand\monad@drawtexture[3]{%
+  \edef\monad@sp{\csname monad@tex@#1@spacing\endcsname}%
+  \edef\monad@sz{\csname monad@tex@#1@size\endcsname}%
+  \edef\monad@op{\csname monad@tex@#1@opacity\endcsname}%
+  \pgfmathsetlengthmacro\monad@w{#2}%
+  \pgfmathsetlengthmacro\monad@h{#3}%
+  \pgfmathtruncatemacro\monad@nx{ceil(\monad@w/\monad@sp)}%
+  \pgfmathtruncatemacro\monad@ny{ceil(\monad@h/\monad@sp)}%
+  \begin{scope}
+    \clip (0,0) rectangle (\monad@w,\monad@h);
+    \csname monad@draw@#1\endcsname
+  \end{scope}}
+\@namedef{monad@draw@dot}{%
+  \foreach \i in {0,...,\monad@nx}{\foreach \j in {0,...,\monad@ny}{%
+    \fill[strata-texture,opacity=\monad@op] ({(\i+0.5)*\monad@sp},{(\j+0.5)*\monad@sp}) circle[radius=\monad@sz];}}}
+\@namedef{monad@draw@hatch-v}{%
+  \foreach \i in {0,...,\monad@nx}{%
+    \draw[strata-texture,opacity=\monad@op,line width=\monad@sz] ({(\i+0.5)*\monad@sp},0) -- ++(0,\monad@h);}}
+\@namedef{monad@draw@hatch-h}{%
+  \foreach \j in {0,...,\monad@ny}{%
+    \draw[strata-texture,opacity=\monad@op,line width=\monad@sz] (0,{(\j+0.5)*\monad@sp}) -- ++(\monad@w,0);}}
+\@namedef{monad@draw@hatch-x}{\@nameuse{monad@draw@hatch-v}\@nameuse{monad@draw@hatch-h}}
+\@namedef{monad@draw@hatch-fwd}{%
+  \foreach \i in {-\monad@ny,...,\monad@nx}{%
+    \draw[strata-texture,opacity=\monad@op,line width=\monad@sz] ({\i*\monad@sp},0) -- ++(\monad@h,\monad@h);}}
+\@namedef{monad@draw@hatch-bwd}{%
+  \pgfmathtruncatemacro\monad@nxy{\monad@nx+\monad@ny}%
+  \foreach \i in {0,...,\monad@nxy}{%
+    \draw[strata-texture,opacity=\monad@op,line width=\monad@sz] ({\i*\monad@sp},0) -- ++(-\monad@h,\monad@h);}}
+
+% \monadtexture{id}{width}{height}: a texture swatch inside the text.
+\newcommand\monadtexture[3]{%
+  \ifcsname monad@tex@#1@spacing\endcsname\else
+    \PackageError{beamerthememonad}{Unknown texture `#1'}{Use one of:\monad@texturelist.}%
+  \fi
+  \begin{tikzpicture}[baseline=0pt]
+    \useasboundingbox (0,0) rectangle (#2,#3);
+    \monad@drawtexture{#1}{#2}{#3}
+    \draw[strata-border,line width=0.4pt] (0,0) rectangle (#2,#3);
+  \end{tikzpicture}}
+
+% \monadtag{signal}{text}: a small signal field with mono text.
+\newcommand\monadtag[2]{%
+  \monad@ifsignal{#1}{}{\PackageError{beamerthememonad}{Unknown signal `#1'}{Use info, warning, start, end or error.}}%
+  \def\monad@arg{#1}\def\monad@err{error}%
+  \ifx\monad@arg\monad@err
+    \def\monad@tagfill{strata-error-field}\def\monad@tagink{strata-on-error}%
+  \else
+    \def\monad@tagfill{strata-#1}\def\monad@tagink{strata-on-signal}%
+  \fi
+  {\setlength\fboxsep{2pt}\colorbox{\monad@tagfill}{\color{\monad@tagink}\ttfamily\scriptsize\strut#2}}}
+
+% \monadsignal{signal}{text}: text in a signal colour.
+\newcommand\monadsignal[2]{{\color{strata-#1}#2}}
+
+% \monadalert{text}: a full-width stop-now field. The red field is the warning.
+\newcommand\monadalert[1]{%
+  \par\noindent{\setlength\fboxsep{0.8em}%
+  \colorbox{strata-error-field}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright
+    \color{strata-on-error}\bfseries#1}}}\par}
+
+% \monaddata{text}: numeric values, IDs, tokens and code in the data face.
+\newcommand\monaddata[1]{{\ttfamily#1}}
+
+% TikZ styles.
+\tikzset{
+  monad node/.style={draw=strata-border,fill=strata-layer-01,text=strata-text-primary,
+    line width=0.4pt,inner sep=6pt,font=\small},
+  monad signal/.style={draw=strata-#1,fill=strata-layer-01,text=strata-text-primary,
+    line width=0.8pt,inner sep=6pt,font=\small},
+  monad edge/.style={draw=strata-text-secondary,line width=0.6pt,-{Stealth[length=5pt]}},
+  monad accent/.style={draw=strata-accent,line width=0.8pt},
+}
+
+% pgfplots: five signal series and quiet axes, when the deck loads pgfplots.
+\AtBeginDocument{%
+  \@ifpackageloaded{pgfplots}{%
+    \pgfplotscreateplotcyclelist{monad}{%
+      {strata-info,line width=1.2pt,mark=none},{strata-warning,line width=1.2pt,mark=none},
+      {strata-start,line width=1.2pt,mark=none},{strata-end,line width=1.2pt,mark=none},
+      {strata-error,line width=1.2pt,mark=none}}%
+    \pgfplotsset{every axis/.append style={
+      cycle list name=monad,
+      axis line style={strata-border},
+      tick style={strata-border},
+      major grid style={strata-border-subtle,line width=0.3pt},
+      tick label style={font=\scriptsize\ttfamily,text=strata-text-secondary},
+      label style={font=\footnotesize,text=strata-text-secondary},
+      title style={font=\small\bfseries,text=strata-text-primary},
+      legend style={draw=none,fill=none,font=\scriptsize,text=strata-text-primary},
+      legend cell align=left}}%
+  }{}}
+
+\mode<all>

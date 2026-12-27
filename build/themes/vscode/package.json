@@ -2,7 +2,7 @@
   "name": "monad-system-theme",
   "displayName": "Monad System",
   "description": "Dark and light color themes generated from Monad System colors.json.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "monad-system",
   "license": "MIT",
   "icon": "icon.png",

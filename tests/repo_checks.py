@@ -42,6 +42,8 @@ TEXT_EXTENSIONS = {
     ".toml",
     ".xml",
     ".drawio",
+    ".sty",
+    ".tex",
     ".xccolortheme",
     ".sublime-color-scheme",
     ".sublime-theme",
@@ -51,6 +53,16 @@ TEXT_EXTENSIONS = {
 }
 
 CONFLICT_MARKER_RE = re.compile(r"^(?:<<<<<<< |>>>>>>> )", flags=re.MULTILINE)
+
+# Reviewed upstream vulnerabilities that have no patched PyPI release yet.
+# Remove each entry after a patched release ships and requirements.txt requires it.
+IGNORED_UNFIXED_VULNS: dict[str, str] = {
+    "CVE-2026-137940": (
+        "Pillow 13.0.0 is the latest release on PyPI. "
+        "This bug affects PIL.ImageMath on untrusted mode-I TIFF files. "
+        "This repository does not import or call PIL.ImageMath."
+    ),
+}
 
 GITLEAKS_VERSION = "8.24.2"
 GITLEAKS_ARCHIVES: dict[tuple[str, str], tuple[str, str]] = {
@@ -212,8 +224,11 @@ def check_audit_deps() -> int:
             print(f"DEPENDENCY AUDIT ERROR: unconstrained requirement {line!r} at line {idx}", file=sys.stderr)
             return 1
 
+    cmd = [sys.executable, "-m", "pip_audit", "--skip-editable"]
+    for vuln_id in sorted(IGNORED_UNFIXED_VULNS):
+        cmd.extend(["--ignore-vuln", vuln_id])
     proc = subprocess.run(
-        [sys.executable, "-m", "pip_audit", "--skip-editable"],
+        cmd,
         cwd=str(REPO_ROOT),
         check=False,
     )

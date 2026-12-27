@@ -4,7 +4,7 @@ This file provides guidance to coding agents (Claude Code, Amp, Cursor, etc.) wh
 
 ## Project Overview
 
-Monad System is a multi-platform design system built from a single source of truth (`colors.json`). A Python compiler transforms color definitions into artifacts for 8+ platforms: CSS/JS (web), Unity C#, Python/Seaborn, VS Code themes, Ghostty terminal themes, Xcode themes, SwiftUI, and header-only C++/Arduino (TFT, OLED, e-ink).
+Monad System is a multi-platform design system built from a single source of truth (`colors.json`). A Python compiler transforms color definitions into artifacts for 8+ platforms: CSS/JS (web), Unity C#, Python/Seaborn, VS Code themes, Ghostty terminal themes, Xcode themes, SwiftUI, LaTeX Beamer, and header-only C++/Arduino (TFT, OLED, e-ink).
 
 Core philosophy: "Form follows Function. If it doesn't facilitate a function, delete it."
 
@@ -30,6 +30,9 @@ make mutate             # or: .venv/bin/python -m tests.mutation_runner --min-sc
 # Full verification gate (build + test + mutate + ASD-STE100 prose lint)
 make check
 
+# Check local version.json against the published GitHub Pages manifest
+make check-updates
+
 # Run a single test
 .venv/bin/python -m unittest tests.test_compile_color_pipeline.CompileColorPipelineTests.test_name
 
@@ -53,8 +56,10 @@ colors.json → src/compile_color.py → src/templates/*_template.py → build/
 ```
 
 - `colors.json` — All color definitions (dark default + light overrides)
+- `version.json` — Master SemVer manifest published at `https://range-et.github.io/monad_system/version.json`
 - `src/compile_color.py` — Main compiler, color math utilities (`_darken`, `_blend`, `_shift_bg`, `_rgba_alpha`), and `prepare_templates()` orchestrator
-- `src/templates/` — Per-platform generators (css, js, c_sharp, python, vscode, ghostty, xcode, swiftui, cpp, motion, texture)
+- `src/version_check.py` — Stdlib-only version checker for consuming repositories and CI
+- `src/templates/` — Per-platform generators (css, js, c_sharp, python, vscode, ghostty, xcode, swiftui, cpp, beamer, motion, texture)
 - `src/gen_icon.py` — PNG icon generator
 - `src/preview_render.py` — Palette visualization renderer
 - `build/` — All generated output (17 artifacts across platform subdirectories)
@@ -70,6 +75,7 @@ colors.json → src/compile_color.py → src/templates/*_template.py → build/
 
 ### Key Conventions
 
+- **Check versions first in consuming repos.** Before editing UI code in any repository that depends on Monad, run `python3 <monad-path>/src/version_check.py --project-dir . --json` (or fetch `https://range-et.github.io/monad_system/version.json`). If `status` is `update_available` or `project_mismatch` (`askUserToUpdate: true`), stop and ask the user whether to update Monad or `monad.json` before continuing.
 - Components NEVER hardcode hex colors — always use `--strata-*` tokens
 - Dark theme is `:root` default; light theme uses `[data-strata="light"]`
 - No border-radius, no decorative shadows, no gradients

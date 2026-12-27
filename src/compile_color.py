@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 
+from templates.beamer_template import create_beamer_demo, create_beamer_readme, create_beamer_theme
 from templates.c_sharp_template import create_csharp_template
 from templates.cpp_template import (
     create_cpp_keywords,
@@ -68,6 +69,7 @@ from templates.xcode_template import (
     create_xcode_dark_theme,
     create_xcode_light_theme,
 )
+from version_check import load_local_manifest, load_local_version
 
 
 def load_json(json_path):
@@ -402,9 +404,12 @@ def prepare_templates(json_data):
         vivid_end=end_color,
     )
 
+    monad_version = load_local_version()
+    version_manifest = json.dumps(load_local_manifest(), indent=2) + "\n"
+
     vscode_dark = create_vscode_dark_theme(palette=dark_pal)
     vscode_light = create_vscode_light_theme(palette=light_pal)
-    vscode_pkg = create_vscode_package_json()
+    vscode_pkg = create_vscode_package_json(version=monad_version)
     vscode_readme = create_vscode_readme(dark_pal, light_pal)
     vscode_license = create_vscode_license()
 
@@ -627,7 +632,7 @@ def prepare_templates(json_data):
     )
     cpp_motion = create_cpp_motion_header(motion)
     cpp_umbrella = create_cpp_umbrella_header()
-    cpp_library_properties = create_cpp_library_properties()
+    cpp_library_properties = create_cpp_library_properties(version=monad_version)
     cpp_keywords = create_cpp_keywords()
 
     # --- Build: Streamlit theme (config.toml + helper module) ────────────────
@@ -761,6 +766,42 @@ def prepare_templates(json_data):
     )
     drawio_readme = create_drawio_readme()
 
+    # --- Build: LaTeX Beamer theme (theme .sty + demo deck) ──────────────────
+    beamer_theme = create_beamer_theme(
+        bg_dark=background_color,
+        layer01_dark=layer01_dark,
+        layer02_dark=layer02_dark,
+        layer03_dark=layer03_dark,
+        text_primary_dark=primary_text_color,
+        text_secondary_dark=secondary_text_color,
+        text_disabled_dark=text_disabled_dark,
+        border_dark=border_dark,
+        border_subtle_dark=border_subtle_dark,
+        bg_light=bg_light,
+        layer01_light=layer01_light,
+        layer02_light=layer02_light,
+        layer03_light=layer03_light,
+        text_primary_light=text_primary_light,
+        text_secondary_light=text_secondary_light,
+        text_disabled_light=text_disabled_light,
+        border_light=border_light,
+        border_subtle_light=border_subtle_light,
+        info=info_color,
+        warning=warning_color,
+        start=start_color,
+        end=end_color,
+        alert=alert_color,
+        error_text_dark=error_text_dark,
+        info_text_light=info_text_light,
+        warning_text_light=warning_text_light,
+        start_text_light=start_text_light,
+        end_text_light=end_text_light,
+        error_text_light=error_text_light,
+        textures=textures,
+    )
+    beamer_demo = create_beamer_demo()
+    beamer_readme = create_beamer_readme()
+
     # --- Build: Sublime Text color schemes + UI theme + textures ────────────
     sublime_dark_pal = build_sublime_palette(
         bg=background_color,
@@ -873,12 +914,16 @@ def prepare_templates(json_data):
         "drawio_stylesheet": drawio_stylesheet,
         "drawio_example": drawio_example,
         "drawio_readme": drawio_readme,
+        "beamer_theme": beamer_theme,
+        "beamer_demo": beamer_demo,
+        "beamer_readme": beamer_readme,
         "sublime_dark_scheme": sublime_dark_scheme,
         "sublime_light_scheme": sublime_light_scheme,
         "sublime_dark_theme": sublime_dark_theme,
         "sublime_light_theme": sublime_light_theme,
         "sublime_readme": sublime_readme,
         "sublime_texture_pngs": sublime_texture_pngs,  # dict[id -> bytes]
+        "version_manifest": version_manifest,
     }
 
 
@@ -915,6 +960,7 @@ def main(argv: list[str] | None = None) -> int:
 
         outputs = {
             # ── Existing artifacts ────────────────────────────────────────────
+            "version.json": code["version_manifest"],
             "ColorPalette.css": code["css_tokens"],
             "monad.css": code["css_library"],
             "monad.js": code["js"],
@@ -953,6 +999,10 @@ def main(argv: list[str] | None = None) -> int:
             "themes/drawio/monad-drawio-stylesheet.xml": code["drawio_stylesheet"],
             "themes/drawio/monad-drawio-example.drawio": code["drawio_example"],
             "themes/drawio/README.md": code["drawio_readme"],
+            # ── LaTeX Beamer theme ────────────────────────────────────────────
+            "themes/beamer/beamerthememonad.sty": code["beamer_theme"],
+            "themes/beamer/monad-demo.tex": code["beamer_demo"],
+            "themes/beamer/README.md": code["beamer_readme"],
             # ── Sublime Text package ──────────────────────────────────────────
             "themes/sublime/Monad Dark.sublime-color-scheme": code["sublime_dark_scheme"],
             "themes/sublime/Monad Light.sublime-color-scheme": code["sublime_light_scheme"],
@@ -978,7 +1028,7 @@ def main(argv: list[str] | None = None) -> int:
 
         print("\nDone. Artifacts in build/:")
         groups = [
-            ("Core", ["ColorPalette.css", "monad.css", "monad.js"]),
+            ("Core", ["version.json", "ColorPalette.css", "monad.css", "monad.js"]),
             ("C#", ["ColorPalette.cs", "ColorPaletteLight.cs", "TexturePatterns.cs", "MotionTokens.cs"]),
             ("Python", ["seaborn_palette.py"]),
             (
@@ -1027,6 +1077,14 @@ def main(argv: list[str] | None = None) -> int:
                     "themes/drawio/monad-drawio-stylesheet.xml",
                     "themes/drawio/monad-drawio-example.drawio",
                     "themes/drawio/README.md",
+                ],
+            ),
+            (
+                "LaTeX Beamer",
+                [
+                    "themes/beamer/beamerthememonad.sty",
+                    "themes/beamer/monad-demo.tex",
+                    "themes/beamer/README.md",
                 ],
             ),
             (

@@ -354,10 +354,10 @@ def create_cpp_umbrella_header():
 # ---------------------------------------------------------------------------
 
 
-def create_cpp_library_properties():
-    return """\
+def create_cpp_library_properties(version="1.1.0"):
+    return f"""\
 name=Monad
-version=1.0.0
+version={version}
 author=Monad System
 maintainer=Monad System
 sentence=Monad Design System palette and motion tokens for embedded C++.

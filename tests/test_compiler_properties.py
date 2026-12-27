@@ -231,6 +231,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Background"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -247,6 +248,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Layer_01"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -262,6 +264,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Layer_02"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -276,6 +279,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Layer_03"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -291,6 +295,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Primary_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -307,6 +312,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Secondary_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -322,6 +328,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Disabled_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -336,6 +343,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Border"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -350,6 +358,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Default_Colors", "General_UI_Colors", "Border_Subtle"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_dark",
                     "python",
@@ -445,6 +454,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Background"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -461,6 +471,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Layer_01"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -477,6 +488,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Layer_02"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -492,6 +504,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Layer_03"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -505,6 +518,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Primary_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -521,6 +535,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Secondary_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -536,6 +551,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Disabled_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -551,6 +567,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Border"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -566,6 +583,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "General_UI_Colors", "Border_Subtle"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "c_sharp_light",
                     "python",
@@ -580,6 +598,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "Signal_Text_Colors", "Information_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "python",
                     "vscode_light",
@@ -593,6 +612,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "Signal_Text_Colors", "Warning_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "python",
                     "vscode_light",
@@ -605,6 +625,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "Signal_Text_Colors", "Start_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "python",
                     "vscode_light",
@@ -617,6 +638,7 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             (
                 ("Light_Mode", "Signal_Text_Colors", "End_Text"),
                 {
+                    "beamer_theme",
                     "css_library",
                     "python",
                     "vscode_light",
@@ -628,7 +650,15 @@ class InputMutationTokenSensitivityTests(unittest.TestCase):
             ),
             (
                 ("Light_Mode", "Signal_Text_Colors", "Alert_Text"),
-                {"css_library", "python", "vscode_light", "ghostty_light", "swiftui_strata", "sublime_light_scheme"},
+                {
+                    "beamer_theme",
+                    "css_library",
+                    "python",
+                    "vscode_light",
+                    "ghostty_light",
+                    "swiftui_strata",
+                    "sublime_light_scheme",
+                },
             ),
         ]
 
@@ -756,6 +786,7 @@ class FallbackResilienceAndCliDeterminismTests(unittest.TestCase):
             self.assertTrue((tmp_root / "rendered_palette.png").is_file())
 
             text_artifacts = [
+                "version.json",
                 "ColorPalette.css",
                 "monad.css",
                 "monad.js",
@@ -789,6 +820,9 @@ class FallbackResilienceAndCliDeterminismTests(unittest.TestCase):
                 "themes/drawio/monad-drawio-stylesheet.xml",
                 "themes/drawio/monad-drawio-example.drawio",
                 "themes/drawio/README.md",
+                "themes/beamer/beamerthememonad.sty",
+                "themes/beamer/monad-demo.tex",
+                "themes/beamer/README.md",
                 "themes/sublime/Monad Dark.sublime-color-scheme",
                 "themes/sublime/Monad Light.sublime-color-scheme",
                 "themes/sublime/Monad.sublime-theme",

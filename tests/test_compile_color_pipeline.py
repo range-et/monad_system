@@ -1012,6 +1012,75 @@ class CompileColorPipelineTests(unittest.TestCase):
         ids = [c.get("id") for c in root.iter("mxCell")]
         self.assertEqual(len(ids), len(set(ids)), "duplicate mxCell ids in example")
 
+    # ── LaTeX Beamer theme tests ───────────────────────────────────────────
+
+    def test_beamer_artifacts_emitted_without_placeholders(self):
+        outputs = cc.prepare_templates(self._load_colors())
+        for key in ("beamer_theme", "beamer_demo", "beamer_readme"):
+            self.assertIn(key, outputs)
+            self.assertNotIn("<<", outputs[key])
+        self.assertIn("\\ProvidesPackage{beamerthememonad}", outputs["beamer_theme"])
+        self.assertIn("\\usetheme[strata=dark, accent=info]{monad}", outputs["beamer_demo"])
+
+    def test_beamer_theme_defines_both_strata_from_colors_json(self):
+        theme = cc.prepare_templates(self._load_colors())["beamer_theme"]
+        expected = [
+            # Dark strata uses Default_Colors and the base signals.
+            "\\definecolor{monad@dark@bg}{HTML}{0D0D0C}",
+            "\\definecolor{monad@dark@text-primary}{HTML}{F2F0E8}",
+            "\\definecolor{monad@dark@info}{HTML}{3586E8}",
+            # Alert text on dark ground is the lighter Alert_Text_Dark red.
+            "\\definecolor{monad@dark@error}{HTML}{FF5263}",
+            "\\definecolor{monad@dark@error-field}{HTML}{E4002B}",
+            # Light strata uses Light_Mode and the contrast-checked inks.
+            "\\definecolor{monad@light@bg}{HTML}{F4F2EC}",
+            "\\definecolor{monad@light@info}{HTML}{0047AB}",
+            "\\definecolor{monad@light@error}{HTML}{C40024}",
+            "\\definecolor{monad@light@error-field}{HTML}{E4002B}",
+            # Warm white on NASA Red in both strata, as --strata-on-error.
+            "\\definecolor{monad@dark@on-error}{HTML}{FAF9F5}",
+            "\\definecolor{monad@light@on-error}{HTML}{FAF9F5}",
+            # Tag ink: carbon on dark signals, warm white on light inks.
+            "\\definecolor{monad@dark@on-signal}{HTML}{0D0D0C}",
+            "\\definecolor{monad@light@on-signal}{HTML}{FAF9F5}",
+        ]
+        for line in expected:
+            self.assertIn(line, theme)
+
+    def test_beamer_textures_convert_px_to_pt(self):
+        theme = cc.prepare_templates(self._load_colors())["beamer_theme"]
+        # dot: spacing 12 px = 9 pt, radius 1.5 px = 1.125 pt.
+        self.assertIn("\\monad@deftexture{dot}{9pt}{1.125pt}{0.6}", theme)
+        # hatch-fwd: spacing 10 px = 7.5 pt, stroke 1 px = 0.75 pt.
+        self.assertIn("\\monad@deftexture{hatch-fwd}{7.5pt}{0.75pt}{0.6}", theme)
+        self.assertNotIn("texture     =", theme)
+
+    def test_beamer_skips_unknown_textures(self):
+        data = self._load_colors()
+        data["Textures"] = {
+            "zig": {"id": "zigzag", "spacing": 4, "opacity": 0.5},
+            "lines": {"id": "hatch-h", "spacing": 7, "stroke_width": 2, "opacity": 0.25},
+            "dots": {"id": "dot", "spacing": 16, "radius": 2, "opacity": 1},
+        }
+        theme = cc.prepare_templates(data)["beamer_theme"]
+        self.assertNotIn("zigzag", theme)
+        self.assertIn("\\monad@deftexture{hatch-h}{5.25pt}{1.5pt}{0.25}", theme)
+        self.assertIn("\\monad@deftexture{dot}{12pt}{1.5pt}{1}", theme)
+
+    def test_beamer_without_textures_defines_none(self):
+        data = self._load_colors()
+        data["Textures"] = {}
+        theme = cc.prepare_templates(data)["beamer_theme"]
+        self.assertNotIn(
+            "\\monad@deftexture{", theme.split("\\newcommand\\monad@deftexture")[1].split("% ── Colour")[0]
+        )
+
+    def test_beamer_normalizes_lowercase_hex(self):
+        data = self._load_colors()
+        data["Default_Colors"]["Signal_Colors"]["End"]["hex"] = "#a1b2c3"
+        theme = cc.prepare_templates(data)["beamer_theme"]
+        self.assertIn("\\definecolor{monad@dark@end}{HTML}{A1B2C3}", theme)
+
     # ── Print / milspec discipline & WCAG AA contrast tests ────────────────
 
     @staticmethod
